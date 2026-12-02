@@ -630,6 +630,7 @@ extern int16 LinesBeforeMore;
   MARTIAN.EXE runs the ending ("!")*/
 /*C_2F75_16A8*/GameEnd() {
 	MUS_PlaySong(0xc);
+	HOOK_EXEC();/*the replay build and the port: a session ends here (hookgame.h)*/
 	OBJ_DeleteTmpBlocks();
 	ShutdownSound();
 	MEM_shutdown(8);

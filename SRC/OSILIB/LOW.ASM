@@ -18,7 +18,8 @@ DSegStart
 segment_0	dw 0	;D_2A7C
 PUBLIC CpuSpeed
 CpuSpeed	dw 0	;D_2A7E computer speed (loops in a timer tick, scaled)
-MemorySizeKB	dw 0	;D_2A80 conventional memory, in KB (int 12h)
+PUBLIC MemorySizeKB	;recorded by the replay build and the port (main.c's RECORD_VAR)
+MemorySizeKB	dw 0	;D_2A80 conventional memory, in KB (int 12h), read nowhere
 SpeedTicks	dw 0	;D_2A82 timer ticks, while the speed is measured
 PUBLIC CriticalError
 CriticalError	dw 0	;D_2A84 set by the critical-error handler (DRVLOAD: the error code)

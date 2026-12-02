@@ -301,7 +301,7 @@ extern char far AarghMsg[];/*"Aargh!\n"*/
 		CON_printf(PressKeysToPlayMsg);
 		done = 0;
 		while(!done) {
-			while((key = KBD_GetKey(1)) == 0)
+			while((key = KEY(1)) == 0)/*KBD_GetKey(1) (hookgame.h)*/
 				;
 			if(key >= '0' && key <= '9')
 				MUS_PlaySfx(key - 10);

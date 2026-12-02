@@ -286,7 +286,7 @@ extern int16 MUS_LoadSongs();
 			FadeToSong(Songs[song], 60, 0);
 			CurSong = song;
 		} else {
-			if(musicStopped) {
+			if(RECORDED16(RV_MUSIC_STOPPED, musicStopped)) {/*set by the player's timer interrupt: recorded (hookgame.h)*/
 				SetMusicVolume(SongVolume[song]);
 				PlaySong(Songs[song]);
 				CurSong = song;

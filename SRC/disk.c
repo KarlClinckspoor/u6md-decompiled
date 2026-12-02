@@ -71,6 +71,8 @@ static DISK_NullCallback();
 	/*get dos version*/
 	regs.h.ah = 0x30;
 	intdos(&regs, &regs);
-	DosVerMajor = regs.h.al;
-	DosVerMinor = regs.h.ah;
+	/*each value read from DOS goes through RECORDED16: the original tokens in the DOS build,
+	  recorded or replayed in the replay build (hookgame.h)*/
+	DosVerMajor = RECORDED16(RV_DOSVER_MAJOR, regs.h.al);
+	DosVerMinor = RECORDED16(RV_DOSVER_MINOR, regs.h.ah);
 }

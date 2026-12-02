@@ -332,7 +332,7 @@ extern char far *ChunkIndexBuf;/*0x600 bytes*/
 			CON_printf(OSI_ErrorFile);
 			CON_printf("\n");
 			/*wait for a key (flushing the keyboard buffer)*/
-			while(!(key = KBD_GetKey(1)));
+			while(!(key = KEY(1)));/*KBD_GetKey(1) (hookgame.h)*/
 		}
 		CON_setClip(savedClip);
 	}
@@ -514,6 +514,26 @@ extern char far *ChunkIndexBuf;/*0x600 bytes*/
 	}
 }
 
+/*set by OSI_lowInit (LOW.ASM) from outside the program, recorded in main
+  (RECORD_VAR, hookgame.h) in the replay build and the port*/
+#if !defined(__TURBOC__) || defined(REPLAY)
+extern uint16 CpuSpeed;/*D_2A7E: the delay loop calibration, timed on int 1Ch*/
+extern uint16 MemorySizeKB;/*D_2A80: int 12h, the memory size in KB, read nowhere*/
+#endif
+
+#ifdef REPLAY
+/*the replay build: what main does at its end (below), which Exhume's replay.c
+  calls when a recording or a replay stops (RP_SHUTDOWN, rpgame.h)*/
+rp_md_shutdown() {
+	MUS_PlaySong(0);
+	OBJ_DeleteTmpBlocks();
+	ShutdownSound();
+	MEM_shutdown(8);
+	UnhookAll();
+	GR_SHUTDOWN();
+}
+#endif
+
 /*program entry: initialization, game loop, exit*/
 /*C_02CD_0942*/cdecl main(int16 argc, char **argv) {
 	char cfgString[7];
@@ -525,6 +545,8 @@ extern char far *ChunkIndexBuf;/*0x600 bytes*/
 
 	/*seed the random generator from the time of day*/
 	gettime((struct time *)now);
+	RECORD_VAR(RV_TIME_HM, now[0]);/*the replay build and the port (hookgame.h)*/
+	RECORD_VAR(RV_SEED, now[1]);
 	MEM_init(8);
 	OSI_randomize(now[1]);
 	for(i = 0; i < now[1]; i++)
@@ -547,6 +569,8 @@ extern char far *ChunkIndexBuf;/*0x600 bytes*/
 
 	DISK_init();
 	OSI_lowInit();
+	RECORD_VAR(RV_CPUSPEED, CpuSpeed);/*the replay build and the port (hookgame.h)*/
+	RECORD_VAR(RV_MEMSIZE, MemorySizeKB);
 	/*install the file error handler*/
 	OSI_ErrorHandler.f = FileErrorHandler;
 	/*the surfaces (scanline offset tables) are only used by the mouse code:
@@ -701,6 +725,7 @@ extern char far *ChunkIndexBuf;/*0x600 bytes*/
 		CON_printf("You must first create a character. ");
 		AnimateAtPrompt = 0;
 		CON_getch();
+		HOOK_EXEC();/*the replay build and the port: a session ends here (hookgame.h)*/
 		ShutdownSound();
 		BuildConfigString(cfgString);
 		MEM_shutdown(8);

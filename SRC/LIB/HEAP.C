@@ -29,6 +29,17 @@ extern struct heapent far * pascal LinearToPtr(int32 linear);
 extern int32 pascal PtrToLinear(void far *p);
 extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 
+/* farcoreleft(), recorded. The library is compiled without -p, GAME's C with it, so replay.c's
+   rp_value is pascal: under Turbo C (the replay build) this module calls it by its pascal link
+   name, RP_VALUE, which is a C identifier of its own (portable.h's rp_value declaration is C
+   here). The host has one convention: portable.h's RECORDED. Savage Empire's HEAP.C's */
+#if defined(__TURBOC__) && defined(REPLAY)
+extern uint32 far pascal RP_VALUE(int id, uint32 v);
+#define HEAP_FARCORE() ((int32)RP_VALUE(RV_FARCORE, farcoreleft()))
+#else
+#define HEAP_FARCORE() ((int32)RECORDED(RV_FARCORE, farcoreleft()))
+#endif
+
 /*2E62*/int16 heapReady = 0;  /* 1: the heap is set up */
 /*2E64*/int16 heapSpareEntries = 0x80;	/* table entries kept at the top */
 /*2E66*/int32 heapStart = 0;  /* linear address of the heap */
@@ -103,7 +114,9 @@ extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 /*C_2924_0290*/int HEAP_init(void)
 {
 	if (!heapReady) {
-		heapLength = farcoreleft();
+		/* the free DOS memory, an input (GAME.EXE's replay build records it: SRC/hookgame.h's
+		   RV_FARCORE; in the DOS build the original tokens) */
+		heapLength = HEAP_FARCORE();
 		heapBlock = 0;
 		if (heapSpareEntries * 8 < heapLength)
 			heapBlock = farmalloc(heapLength);
