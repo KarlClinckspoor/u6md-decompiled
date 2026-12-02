@@ -10,6 +10,10 @@
 #include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
 
 #include <dos.h>
+#ifndef __TURBOC__
+#include "tm.h"		/*the host: the driver in C (port/martian)*/
+void m_wait_retrace(void);
+#endif
 
 typedef void (far *tDrvFunc)();
 
@@ -17,7 +21,12 @@ typedef void (far *tDrvFunc)();
 #define ENTRY(seg, off) ((tDrvFunc)MK_FP(seg, off))
 
 /*LZC_load: load a file (into buf, or allocated when buf is 0)*/
+#ifdef __TURBOC__
 extern void far * pascal LZC_load(char far *name, int kind, void far *buf, int flags, int32 x);
+#else
+/*the host: LZC.C's own types (GAME.EXE's music.c)*/
+extern void far * pascal LZC_load(char far *name, int kind, void far *buf, int flags, char far *work);
+#endif
 extern void far *EMS_map(void far *p);/*map an EMS pointer: handed to the drivers (header +2E / +0C)*/
 
 extern char tmDrvName[];/*"TM.DRV"*/
@@ -56,6 +65,44 @@ extern tDrvFunc drvPutChar;/*+02*/
 	else
 		k = kind;
 	tmDrvCode = LZC_load(tmDrvName, k, 0L, 0x12, 0L);
+#ifndef __TURBOC__
+	/*the host: the driver is C (port/martian/tm.c, Savage Empire's: TM.DRV's VGA entry is the
+	  same file), given its image (loaded as in DOS, the heap as DOS's); its entries by header
+	  offset*/
+	if(tmDrvCode) {
+		(void)seg;
+		TM_attach(tmDrvCode);
+		/*header +2E would get EMS_map's far pointer: an 8-byte one on the host would run into
+		  the driver's run buffer at CS:0034; the C driver is handed it instead. And the frame
+		  wait its dissolve (+2C) paces itself with (port/martian/mrun.c)*/
+		TM_set_ems_map((TmEmsMapFn *)EMS_map);
+		tm_set_retrace(m_wait_retrace);
+		drvPutChar = (tDrvFunc)TM_02;
+		drvCopyLine = (tDrvFunc)TM_04;
+		drvFillLine = (tDrvFunc)TM_06;
+		drvColorsUsed = (tDrvFunc)TM_08;
+		drvGetPalette = (tDrvFunc)TM_0A;
+		drvSetPalette = (tDrvFunc)TM_0C;
+		drvDrawShape = (tDrvFunc)TM_0E;
+		drvSaveBG = (tDrvFunc)TM_10;
+		drvRestoreBG = (tDrvFunc)TM_12;
+		tmEntry14 = (tDrvFunc)TM_14;
+		drvCopySurface = (tDrvFunc)TM_16;
+		drvClearSurface = (tDrvFunc)TM_18;
+		drvPutPixel = (tDrvFunc)TM_1A;
+		drvGetPixel = (tDrvFunc)TM_1C;
+		tmEntry1E = (tDrvFunc)TM_1E;
+		tmEntry20 = (tDrvFunc)TM_20;
+		tmEntry22 = (tDrvFunc)TM_22;
+		drvFillRect = (tDrvFunc)TM_24;
+		tmEntry26 = (tDrvFunc)TM_26;
+		tmEntry28 = (tDrvFunc)TM_28;
+		tmEntry2A = (tDrvFunc)TM_2A;
+		tmEntry2C = (tDrvFunc)TM_2C;
+		tmEntry32 = (tDrvFunc)TM_32;
+		return 1;
+	}
+#else
 	if(tmDrvCode) {
 		seg = FP_SEG(tmDrvCode);
 		drvPutChar = ENTRY(seg, tmDrvCode[0x02 / 2]);
@@ -84,5 +131,6 @@ extern tDrvFunc drvPutChar;/*+02*/
 		*(tDrvFunc far *)(tmDrvCode + 0x2E / 2) = (tDrvFunc)EMS_map;
 		return 1;
 	}
+#endif
 	return 0;
 }

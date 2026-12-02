@@ -6,6 +6,9 @@
  * is TM.DRV's, and the index of the store goes through AX)
  */
 #include <stdlib.h>
+#ifndef __TURBOC__
+static unsigned _AX;/*the host: Turbo C's pseudo-register*/
+#endif
 
 struct tSurface;
 extern void (far pascal *drvColorsUsed)(struct tSurface *s, char *used);/*TM.DRV +08: used[c] = 1 for each color c in s's window*/

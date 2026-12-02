@@ -8,6 +8,9 @@
 #include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
 
 #include <dos.h>
+#ifndef __TURBOC__
+#include "supertm.h"	/*the host: the driver in C (port/martian)*/
+#endif
 
 typedef void (far *tDrvFunc)();
 
@@ -15,7 +18,12 @@ typedef void (far *tDrvFunc)();
 #define ENTRY(seg, off) ((tDrvFunc)MK_FP(seg, off))
 
 /*LZC_load: load a file (into buf, or allocated when buf is 0)*/
+#ifdef __TURBOC__
 extern void far * pascal LZC_load(char far *name, int kind, void far *buf, int flags, int32 x);
+#else
+/*the host: LZC.C's own types (GAME.EXE's music.c)*/
+extern void far * pascal LZC_load(char far *name, int kind, void far *buf, int flags, char far *work);
+#endif
 extern void far *EMS_map(void far *p);/*map an EMS pointer: handed to the drivers (header +2E / +0C)*/
 
 extern char superTmDrvName[];/*"SUPERTM.DRV"*/
@@ -39,6 +47,19 @@ extern int LoadTM(int kind);/*LIB/tmdrv.c*/
 		else
 			k = kind;
 		superTmDrvCode = LZC_load(superTmDrvName, k, 0L, 0x12, 0L);
+#ifndef __TURBOC__
+		/*the host: port/martian/supertm.c (Savage Empire's: the same file)*/
+		if(superTmDrvCode) {
+			(void)seg;
+			STM_attach(superTmDrvCode);
+			drvDrawScaled = (tDrvFunc)STM_02;
+			superTmEntry04 = (tDrvFunc)STM_04;
+			drvDrawScaledRect = (tDrvFunc)STM_06;
+			superTmEntry08 = (tDrvFunc)STM_08;
+			superTmEntry0A = (tDrvFunc)STM_0A;
+			return 1;
+		}
+#else
 		if(superTmDrvCode) {
 			seg = FP_SEG(superTmDrvCode);
 			drvDrawScaled = ENTRY(seg, superTmDrvCode[0x02 / 2]);
@@ -49,6 +70,7 @@ extern int LoadTM(int kind);/*LIB/tmdrv.c*/
 			*(tDrvFunc far *)(superTmDrvCode + 0x0C / 2) = (tDrvFunc)EMS_map;
 			return 1;
 		}
+#endif
 	}
 	return 0;
 }

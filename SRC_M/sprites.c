@@ -34,7 +34,11 @@ extern void far *PlaySound(void far *snd, int, int, int pan, int, int);/*plays a
 }
 
 /*draws and moves the first n sparkles; returns how many of them are free*/
+#ifdef __TURBOC__
 /*C_0DBF_0020*/DrawSprites(int surf, int n) {
+#else
+DrawSprites(void *surf, int n) {/*the host: the surface (title.c's struct tSurface *) is a pointer*/
+#endif
 	int i;
 	int nFree = 0;
 

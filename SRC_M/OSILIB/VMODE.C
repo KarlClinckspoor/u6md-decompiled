@@ -10,6 +10,11 @@
 
 #pragma inline
 #include <stdio.h>
+#ifndef __TURBOC__
+#include <dos.h>
+/*the host: Turbo C's pseudo-registers, which PAL_alloc and PAL_free keep their counts in*/
+static uint16 _AX, _CX, _DX;
+#endif
 
 extern void far VID_initPort(void);/*the CRT status port*/
 
@@ -26,6 +31,17 @@ extern void far VID_initPort(void);/*the CRT status port*/
 		for(i = 0; i < 256; i++)
 			palAlloc[i] = 0;
 	}
+#ifndef __TURBOC__
+	{
+		/*the host: the BIOS equipment word as DOS, then int 10h AH=0 (the port's dosint.c)*/
+		union REGS r;
+		unsigned char far *equip = (unsigned char far *)MK_FP(0x40, 0x10);
+
+		*equip = (*equip & 0xcf) | ((mode & 7) == 7 ? 0x30 : 0x20);
+		r.x.ax = mode & 0xff;
+		int86(0x10, &r, &r);
+	}
+#else
 	asm mov ax,mode
 	asm push ds
 	asm mov cx,40h
@@ -44,6 +60,7 @@ color:
 	asm int 10h
 	asm pop bp
 	asm pop ds
+#endif
 	VID_initPort();
 }
 

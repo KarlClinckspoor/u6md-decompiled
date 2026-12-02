@@ -1098,8 +1098,23 @@ PlaySong(void far *);
 /*C_2710_1B1E*/void WaitMusicFlags(register int mask)
 {
 	if (soundCard) {
+#ifndef __TURBOC__
+		/*the host (MARTIAN.EXE's intro; GAME.EXE does not call it): the timer interrupt that
+		  plays the music and sets the flags runs where the platform is pumped (runtime/wou/pit.c),
+		  so the wait pumps it; as DOS's empty loop it would never end (and the compiler, seeing
+		  nothing change musicFlags, makes it a jump to itself)*/
+		{
+			extern void plat_pump(void);
+			extern void plat_sleep_ms(unsigned ms);
+			while (!(*(volatile int16 *)&musicFlags & mask)) {
+				plat_pump();
+				plat_sleep_ms(1);
+			}
+		}
+#else
 		while (!(musicFlags & mask))
 			;
+#endif
 		musicFlags &= ~mask;
 	}
 }

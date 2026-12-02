@@ -13,6 +13,12 @@ extern void (pascal *drvSetPalette)(int index, struct tRGB *c);/*driver: set a p
 extern struct tRGB savedPalette[256];/*the saved palette*/
 extern void far VID_waitRetrace(void);
 
+#ifdef __TURBOC__
+#define ENTRY(i) ((struct tRGB *)((int)savedPalette + (i) * sizeof(struct tRGB)))
+#else
+#define ENTRY(i) (&savedPalette[i])/*the host: a pointer is not an int*/
+#endif
+
 /*save the 256 colors (waiting for the retrace every 16)*/
 /*C_0E62_0008*/PAL_save() {
 	register int i;
@@ -20,7 +26,7 @@ extern void far VID_waitRetrace(void);
 	for(i = 0; i < 256; i++) {
 		if(!(i & 15))
 			VID_waitRetrace();
-		(*drvGetPalette)(i, (struct tRGB *)((int)savedPalette + i * sizeof(struct tRGB)));
+		(*drvGetPalette)(i, ENTRY(i));
 	}
 }
 
@@ -31,6 +37,6 @@ extern void far VID_waitRetrace(void);
 	for(i = 0; i < 256; i++) {
 		if(!(i & 15))
 			VID_waitRetrace();
-		(*drvSetPalette)(i, (struct tRGB *)((int)savedPalette + i * sizeof(struct tRGB)));
+		(*drvSetPalette)(i, ENTRY(i));
 	}
 }

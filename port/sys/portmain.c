@@ -4,11 +4,10 @@
  *
  *   md [--data DIR] [--home DIR] [--record DIR] [--dos-replay FILE] [--hidden] [--scale N]
  *      [--fullscreen] [--no-aspect] [--no-integer] [--no-audio] [--screenshot FILE] [--run-ms N]
- *      [--keys SCRIPT] [--cpuspeed N] [--game-args ARGS] [--date DATE] [--help]
+ *      [--keys SCRIPT] [--cpuspeed N] [--game] [--game-args ARGS] [--date DATE] [--help]
  *
- * GAME.EXE only, for now: MARTIAN.EXE (the character creation and the ending, which GAME.EXE runs
- * with execl) joins in docs/PORT_PLAN.md's Phase F, as SAVAGE.EXE did in Savage Empire's port; until
- * then the port needs a saved game with a character, and an exec ends the run. */
+ * It starts with MARTIAN.EXE (port/martian: the title, the introduction, the menu, character
+ * creation, the ending), which runs GAME.EXE, as in DOS. Not yet: the black box. */
 #include "dosfs.h"
 #include "dosmem.h"
 #include "dosint.h"
@@ -25,6 +24,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #endif
+#include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -92,20 +92,107 @@ static const char *find_game(const char *given)
 	return 0;
 }
 
-/* GAME.EXE runs MARTIAN.EXE without a character (main.c) and for the ending (cutscene.c), with
- * execl. The port has no MARTIAN.EXE yet (Phase F): the run ends there. */
+/* The two programs in one process, as DOS runs them one after the other (Savage Empire's
+ * port/sys/portmain.c): MARTIAN.EXE (port/martian, its names M_*) runs GAME.EXE (the main menu's
+ * execl); GAME.EXE runs MARTIAN.EXE without a character (main.c) and for the ending (cutscene.c,
+ * "martian.exe !"). An exec jumps back to main, which runs the program asked for, from a fresh DOS
+ * arena, with its command line. A recording or a replay is GAME.EXE's alone: an exec ends it. */
+enum { PROG_MARTIAN, PROG_GAME };
+int M_main(int argc, char **argv);
+static jmp_buf prog_jmp;
+static int next_prog = -1;
+static int next_argc;
+static char next_args[8][128];
+static char *next_argv[9];
+static int session_only_game;          /* --dos-replay, --record: GAME.EXE alone */
+static int exit_on_exec;               /* --exit-on-exec: an exec ends the run (tests) */
+static int exec_limit, exec_count;     /* --exec-limit N: the Nth exec ends the run (tests) */
+
 void kbd_set_feed(const char *script); /* runtime/wou/kbd.c: KEYFEED's mode bios (GAME's KBD_GetKey) */
 extern int wou_ems_alloc_follows;      /* runtime/wou/ems.c */
+void m_set_feed(const char *script);   /* port/martian/mrun.c: its mode dos (MARTIAN's kbhit, getch) */
+void m_set_dump(const char *path);     /* port/martian/mrun.c: the screen at each fed key */
+void m_set_clock_tick(unsigned n);     /* port/martian/mrun.c: KEYFEED's tick of the fixed clock */
+
+/* Each program starts with its data as DOS loads it, as it was before the first program ran:
+ * GAME.EXE's whole DGROUP (port/game/rpport.c's md_dg_keep, over the replay dumps' table: its
+ * initialised data, its BSS and the shared library's: music.c, LZC.C, HEAP.C, whose initial values
+ * are the same in both programs), MARTIAN.EXE's own variables (mkeep.c, from
+ * port/tools/gen_martian.py), both BSS blocks zeroed (C0's start-up) and the port's C of the
+ * library's assembly (ems.c, pit.c, dosfile.c). 0 keeps that data at the start, 1 gives it back at
+ * an exec. What stands for the machine stays as the program before left it: the EMM's pages, the
+ * interrupt vectors, the AdLib chip, the files. */
+extern uint8_t md_bss[], m_bss[];
+extern const unsigned md_bss_size, m_bss_size;
+void ems_program_reset(void);
+void pit_program_reset(void);
+void dosfile_program_reset(void);
+void md_dg_keep(int restore);          /* port/game/rpport.c: GAME.EXE's DGROUP (its whole table) */
+void m_program_data(int restore);      /* port/martian/mkeep.c: MARTIAN.EXE's own variables */
+
+static void program_data(int restore)
+{
+	md_dg_keep(restore);
+	m_program_data(restore);
+	if (restore) {
+		memset(md_bss, 0, md_bss_size);
+		memset(m_bss, 0, m_bss_size);
+		ems_program_reset();
+		pit_program_reset();
+		dosfile_program_reset();
+	}
+}
+
+static int is_prog(const char *path, const char *name)
+{
+	const char *b = path, *p;
+	for (p = path; *p; p++)
+		if (*p == '\\' || *p == '/' || *p == ':')
+			b = p + 1;
+	for (; *b && *name; b++, name++)
+		if ((*b >= 'a' && *b <= 'z' ? *b - 32 : *b) != (*name >= 'a' && *name <= 'z' ? *name - 32 : *name))
+			return 0;
+	return *b == 0 && *name == 0;
+}
 
 static void on_exec(const char *path, int argc, const char *const *argv)
 {
-	(void)argc;
-	(void)argv;
-	plat_log("the game asked to run %s, which the port does not have yet: the run ends", path);
-	if (!hidden)
-		plat_message("Martian Dreams' character creation and ending (MARTIAN.EXE) are not in the port "
-			"yet: start it with a saved game that has a character.");
-	port_exit(0);
+	int i, prog;
+
+	if (is_prog(path, "GAME.EXE"))
+		prog = PROG_GAME;
+	else if (is_prog(path, "MARTIAN.EXE"))
+		prog = PROG_MARTIAN;
+	else {
+		plat_log("the game asked to run %s, which the port does not have: it fails as in DOS", path);
+		return;
+	}
+	if (exec_limit && ++exec_count >= exec_limit) {
+		plat_log("exec %d: %s, the run ends (--exec-limit)", exec_count, prog == PROG_GAME ? "GAME.EXE" : "MARTIAN.EXE");
+		port_exit(0);
+	}
+	if (session_only_game || exit_on_exec) {
+		plat_log("the game asked to run %s: a recording or a replay ends there", path);
+		port_exit(0);
+	}
+	/* argv: the program's own name (DOS gives the program its path as argv[0], whatever execl's
+	 * arg0: MARTIAN.EXE's execl("game.exe", 0) passes none), then the arguments */
+	{
+		static char tmp[8][128];
+		int n = 1;
+		for (i = 1; i < argc && i < 8 && argv[i]; i++, n++)
+			snprintf(tmp[i], sizeof tmp[i], "%s", argv[i]);
+		snprintf(next_args[0], sizeof next_args[0], "%s", prog == PROG_GAME ? "GAME.EXE" : "MARTIAN.EXE");
+		next_argv[0] = next_args[0];
+		for (i = 1; i < n; i++) {
+			memcpy(next_args[i], tmp[i], sizeof next_args[i]);
+			next_argv[i] = next_args[i];
+		}
+		next_argc = n;
+		next_argv[next_argc] = 0;
+	}
+	next_prog = prog;
+	longjmp(prog_jmp, 1);
 }
 
 static void write_screenshot(const char *path)
@@ -259,9 +346,17 @@ static void usage(void)
 		"                      off by default (fixes= in mdport.cfg, or the settings screen)\n"
 		"  --enhance LIST      changes to the original's design (none yet; --enhance list)\n"
 		"  --feed SCRIPT       keys typed at GAME.EXE's polls, KEYFEED's mode bios: \"GAP:AX ...\" (tests)\n"
-		"  --game-args ARGS    GAME.EXE's command line (in tests a recording's; N: no music card)\n"
+		"  --game              start with GAME.EXE (a saved game with a character), not MARTIAN.EXE\n"
+		"  --feed-dos SCRIPT   keys typed at MARTIAN.EXE's polls, its mode dos: \"GAP:BYTE ...\" (tests)\n"
+		"  --exit-on-exec      end the run where one program would run the other (tests)\n"
+		"  --exec-limit N      end the run at the Nth time one program runs the other (tests)\n"
+		"  --dump-screens FILE the screen and DAC at each key of --feed-dos, appended to FILE (tests)\n"
+		"  --game-args ARGS    the first program's command line (GAME.EXE's in tests: a recording's;\n"
+		"                      N, no music card; MARTIAN.EXE's: X, no introduction)\n"
 		"  --date DATE         a fixed clock, \"YYYY-MM-DD[ HH:MM[:SS[.hh]]]\" (time 12:00 if left out);\n"
 		"                      it seeds the random generator\n"
+		"  --clock-tick N      with --date, the clock goes on a second every N reads of the time\n"
+		"                      (MARTIAN.EXE's; KEYFEED's tick, tests)\n"
 		"  --scale N, --fullscreen, --no-aspect, --no-integer, --no-audio\n"
 		"F11 opens the settings screen in the game.\n");
 }
@@ -277,9 +372,7 @@ int main(int argc, char **argv)
 	PlatConfig cfg;
 	const char *game;
 	char *game_args = 0;
-	static char args[2][128];
-	char *gargv[3];
-	int gargc = 1;
+	int start_game = 0;
 	const char *fixes_opt = 0, *enhance_opt = 0, *video_path = 0;
 
 	for (i = 1; i < argc; i++) {
@@ -301,6 +394,12 @@ int main(int argc, char **argv)
 		else if (!strcmp(a, "--cpuspeed")) osi_cpu_speed = (uint16_t)strtoul(ARG, 0, 0);
 		else if (!strcmp(a, "--run-ms")) run_ms = (uint32_t)atol(ARG);
 		else if (!strcmp(a, "--game-args")) game_args = ARG;
+		else if (!strcmp(a, "--game")) start_game = 1;
+		else if (!strcmp(a, "--feed-dos")) m_set_feed(ARG);
+		else if (!strcmp(a, "--exit-on-exec")) exit_on_exec = 1;
+		else if (!strcmp(a, "--exec-limit")) exec_limit = atoi(ARG);
+		else if (!strcmp(a, "--dump-screens")) m_set_dump(ARG);
+		else if (!strcmp(a, "--clock-tick")) m_set_clock_tick((unsigned)atoi(ARG));
 		else if (!strcmp(a, "--fixes") || !strcmp(a, "--enhance")) {
 			int kind = !strcmp(a, "--fixes") ? KIND_FIX : KIND_ENHANCE;
 			const char *v = ARG;
@@ -426,18 +525,57 @@ int main(int argc, char **argv)
 	if (video_path && video_open(video_path) != 0)
 		exit(1);
 
-	/* GAME.EXE, its command line: none (CONFIG.MD then picks the cards: VGA, the mouse, AdLib,
-	 * whose driver is runtime/wou/strax.c), or --game-args (a replay's: the DOS recording's,
-	 * rp.py's args.txt; N, no music card) */
-	snprintf(args[0], sizeof args[0], "GAME.EXE");
-	gargv[0] = args[0];
-	if (game_args && game_args[0]) {
-		snprintf(args[1], sizeof args[1], "%s", game_args);
-		gargv[gargc++] = args[1];
+	/* The first program: MARTIAN.EXE, as in DOS (the title, the introduction, the menu, character
+	 * creation; it runs GAME.EXE), or with --game, and always for a recording or a replay, GAME.EXE.
+	 * Its command line: none (CONFIG.MD then picks the cards: VGA, the mouse, AdLib, whose driver
+	 * is runtime/wou/strax.c), or --game-args, split at its spaces as DOS splits a command line (a
+	 * replay's: the DOS recording's, rp.py's args.txt; N, no music card; MARTIAN.EXE's: X, no
+	 * introduction) */
+	session_only_game = dos_replay || record;
+	next_prog = start_game || session_only_game ? PROG_GAME : PROG_MARTIAN;
+	snprintf(next_args[0], sizeof next_args[0], "%s", next_prog == PROG_GAME ? "GAME.EXE" : "MARTIAN.EXE");
+	next_argv[0] = next_args[0];
+	next_argc = 1;
+	if (game_args) {
+		const char *p = game_args;
+		while (*p && next_argc < 8) {
+			size_t n;
+			while (*p == ' ')
+				p++;
+			n = strcspn(p, " ");
+			if (!n)
+				break;
+			snprintf(next_args[next_argc], sizeof next_args[next_argc], "%.*s", (int)n, p);
+			next_argv[next_argc] = next_args[next_argc];
+			next_argc++;
+			p += n;
+		}
 	}
-	gargv[gargc] = 0;
-	plat_log("running GAME.EXE%s%s", gargc > 1 ? " " : "", gargc > 1 ? gargv[1] : "");
-	port_exit(game_main(gargc, gargv));
+	next_argv[next_argc] = 0;
+	program_data(0);
+	if (setjmp(prog_jmp)) {
+		/* an exec: the next program from a fresh DOS arena, as DOS loads it */
+		dosmem_reset();
+		dos_base[0x413] = 0x80;
+		dos_base[0x414] = 0x02;
+		program_data(1);
+	}
+	/* farcoreleft() as DOS gives each program: GAME.EXE's 55E50h (the replay build's, see above);
+	 * MARTIAN.EXE loads 27AC0h bytes less than that build (both EXE headers: load image 1BAD0h
+	 * against 43590h, no extra paragraphs, the stack at the image's end), so 27AC0h more is
+	 * free: 7D910h */
+	dos_farcore_cap = next_prog == PROG_GAME ? 0x55E50 : 0x7D910;
+	{
+		char line[600];
+		int k;
+		snprintf(line, sizeof line, "running %s", next_argv[0]);
+		for (k = 1; k < next_argc; k++)
+			snprintf(line + strlen(line), sizeof line - strlen(line), " %s", next_argv[k]);
+		plat_log("%s", line);
+	}
+	if (next_prog == PROG_GAME)
+		port_exit(game_main(next_argc, next_argv));
+	port_exit(M_main(next_argc, next_argv));
 	return 0;
 }
 

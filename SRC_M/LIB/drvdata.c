@@ -44,5 +44,12 @@ typedef void (far *tDrvFunc)();
 /*0EE6*/tDrvFunc superTmEntry08 = 0;/*SUPERTM.DRV +08*/
 /*0EEA*/tDrvFunc tmEntry2C = 0;/*TM.DRV +2C*/
 /*0EEE*/tDrvFunc superTmEntry0A = 0;/*SUPERTM.DRV +0A*/
+#ifndef __TURBOC__
+/*the host: one array of 600h bytes (DOS's pointer and D_0EF6 lie together; two host variables
+  need not, and the pointer is 8 bytes)*/
+/*0EF2*/int16 savedPalette[0x300] = {0};/*OSILIB/PALSAVE.C's saved palette*/
+char D_0EF6[1] = {0};/*(inside savedPalette)*/
+#else
 /*0EF2*/tDrvFunc savedPalette = 0;/*OSILIB/PALSAVE.C's saved palette (600h bytes, through D_0EF6)*/
 /*0EF6*/char D_0EF6[0x5FA] = {0};/*the rest of savedPalette (not referred to by name)*/
+#endif

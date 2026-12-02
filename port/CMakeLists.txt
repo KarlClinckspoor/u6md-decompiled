@@ -1,8 +1,8 @@
 # Martian Dreams, native port: GAME.EXE's C from ../SRC (shared with the DOS build, its library C in
-# ../SRC/LIB and ../SRC/OSILIB), the port's own C in this folder, and the shared runtime of the
-# engine's ports (../runtime, the u6-runtime submodule: its Worlds of Ultima layer too), on SDL2.
-# Savage Empire's port/CMakeLists.txt is the model (docs/PORT_PLAN.md); MARTIAN.EXE, the
-# character creation, joins in Phase F.
+# ../SRC/LIB and ../SRC/OSILIB), MARTIAN.EXE's from ../SRC_M (the title, the introduction, character
+# creation, the endgame), the port's own C in this folder, and the shared runtime of the engine's
+# ports (../runtime, the u6-runtime submodule: its Worlds of Ultima layer too), on SDL2. Savage
+# Empire's port/CMakeLists.txt is the model (docs/PORT_PLAN.md).
 #
 #   cmake -S port -B build/port -DCMAKE_BUILD_TYPE=Release
 #   cmake --build build/port
@@ -91,11 +91,53 @@ if(CMAKE_C_COMPILER_ID MATCHES "Clang")
 	target_compile_options(mdgame PRIVATE -Wno-everything)
 endif()
 
+# ---- MARTIAN.EXE's C (SRC_M: its own modules; its library is GAME.EXE's above, the same code),
+# its names renamed M_* (martian/mport.h, force-included; martian/mrename.h and mbss.c from
+# port/tools/gen_martian.py), and the port's C of its drivers and assembly (martian/) ----
+set(MARTIAN_SRC ${CMAKE_CURRENT_SOURCE_DIR}/../SRC_M)
+set(MARTIAN_C ${MARTIAN_SRC}/main.c ${MARTIAN_SRC}/title.c ${MARTIAN_SRC}/sprites.c ${MARTIAN_SRC}/LIB/drvdata.c
+	${MARTIAN_SRC}/LIB/screen.c ${MARTIAN_SRC}/LIB/surface.c ${MARTIAN_SRC}/LIB/tmdrv.c ${MARTIAN_SRC}/LIB/supertm.c
+	${MARTIAN_SRC}/LIB/palfile.c)
+file(GLOB MARTIAN_OSI_C ${MARTIAN_SRC}/OSILIB/*.C)
+set_source_files_properties(${MARTIAN_OSI_C} PROPERTIES LANGUAGE C COMPILE_OPTIONS "-xc")
+file(GLOB MARTIAN_PORT_C martian/*.c martian/osilib/*.c)
+# the sources whose variables MARTIAN.EXE's next run gets back (martian/mkeep.c) are compiled
+# through martian/keep/stu_*.c instead (port/tools/gen_martian.py): out of the lists by name
+include(${CMAKE_CURRENT_SOURCE_DIR}/martian/keep/keep.cmake)
+foreach(orig ${MARTIAN_KEEP_GAME_ORIG} ${MARTIAN_KEEP_PORT_ORIG})
+	get_filename_component(n ${orig} NAME)
+	string(REPLACE "." "\\." n ${n})
+	list(FILTER MARTIAN_C EXCLUDE REGEX "/${n}$")
+	list(FILTER MARTIAN_OSI_C EXCLUDE REGEX "/${n}$")
+	list(FILTER MARTIAN_PORT_C EXCLUDE REGEX "/${n}$")
+endforeach()
+list(APPEND MARTIAN_C ${MARTIAN_KEEP_GAME})
+list(APPEND MARTIAN_PORT_C ${MARTIAN_KEEP_PORT})
+set(MARTIAN_INC ${CMAKE_CURRENT_SOURCE_DIR}/martian ${CMAKE_CURRENT_SOURCE_DIR}/martian/osilib ${MARTIAN_SRC}
+	${CMAKE_CURRENT_SOURCE_DIR}/include ${RT_INCLUDE} ${EXHUME_INC} ${RT_DIR}/sys ${CMAKE_CURRENT_SOURCE_DIR}/sys
+	${RT_WOU_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/gfx
+	${CMAKE_CURRENT_SOURCE_DIR} ${RT_HOST_INC})
+add_library(mmartian OBJECT ${MARTIAN_C} ${MARTIAN_OSI_C})
+target_include_directories(mmartian PRIVATE ${MARTIAN_INC})
+target_compile_options(mmartian PRIVATE -std=gnu89 -fsigned-char -fwrapv -fno-strict-aliasing
+	"SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/martian/mport.h" -w)
+add_library(mmartport OBJECT ${MARTIAN_PORT_C})
+target_include_directories(mmartport PRIVATE ${MARTIAN_INC})
+target_compile_options(mmartport PRIVATE -fsigned-char -fwrapv -fno-strict-aliasing
+	"SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/martian/mport.h")
+if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+	target_compile_options(mmartian PRIVATE -Wno-everything)
+endif()
+if(NOT WIN32)
+	target_compile_definitions(mmartport PRIVATE _POSIX_C_SOURCE=200809L _DEFAULT_SOURCE)
+endif()
+
 # ---- the port: its own C, and the runtime's Worlds of Ultima layer (runtime/wou: the OSI, timer,
 # input, DOS calls, STRAX.DRV, the library's EMS, PIT, file and LZW routines) ----
 file(GLOB PORT_C sys/*.c gfx/*.c)
 list(APPEND PORT_C ${RT_WOU_C})
-add_executable(md ${PORT_C} $<TARGET_OBJECTS:rt> $<TARGET_OBJECTS:mdgame>)
+add_executable(md ${PORT_C} $<TARGET_OBJECTS:rt> $<TARGET_OBJECTS:mdgame> $<TARGET_OBJECTS:mmartian>
+	$<TARGET_OBJECTS:mmartport>)
 target_include_directories(md PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/sys ${RT_WOU_DIR}
 	${CMAKE_CURRENT_SOURCE_DIR}/gfx ${CMAKE_CURRENT_SOURCE_DIR}/include ${RT_HOST_INC})
 target_compile_options(md PRIVATE -fsigned-char -fwrapv -fno-strict-aliasing "SHELL:-iquote ${RT_INCLUDE}")

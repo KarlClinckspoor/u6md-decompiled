@@ -23,9 +23,17 @@
 
 /*a drawing surface of the OSI library (16 bytes)*/
 struct tSurface {
+#ifdef __TURBOC__
 	int16 _00, _02;
+#else
+	uint16 _00; uint16 *_02;/*the host: surface.c's segment and line table (a pointer)*/
+#endif
 	int16 left, top, right, bottom;/*+04..+0A the clipping rectangle*/
+#ifdef __TURBOC__
 	int16 _0c, _0e;
+#else
+	char huge *_0c;/*the host: surface.c's pixels (a pointer)*/
+#endif
 };
 
 /*a text window of the OSI library (17 bytes)*/
@@ -157,7 +165,12 @@ extern int16 D_41F8;/*set (1), never read*/
 /*422C*/extern void far *textFont;/*the font*/
 
 extern int32 pascal LIB_entrySize(char far *name, int n);
+#ifdef __TURBOC__
 extern void far * pascal LZC_loadType(char far *name, int n, void far *buf, int a, int32 b);
+#else
+/*the host: LZCTYPE.C's own type, a work area (passed as 0L: a 4-byte 0 where a pointer is read)*/
+extern void far * pascal LZC_loadType(char far *name, int n, void far *buf, int a, char far *b);
+#endif
 extern void far *MEM_alloc(int32 size, int flags);
 extern void MEM_free(void far *p);/*C_1339_0135*/
 extern void MEM_reset(int);

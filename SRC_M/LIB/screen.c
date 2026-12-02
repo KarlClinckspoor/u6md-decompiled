@@ -58,6 +58,9 @@ extern int pascal AllocSurface(struct tSurface *s, int x, int n);
 				return 0;
 			i = s->seg;
 			/*the CRT controller's start address (high byte): the surface*/
+#ifndef __TURBOC__
+			(void)i;/*the host: EGA's CRT start address; the port draws VGA only*/
+#else
 			asm mov dx,3d4h
 			asm mov ax,i
 			asm shl ax,1
@@ -66,6 +69,7 @@ extern int pascal AllocSurface(struct tSurface *s, int x, int n);
 			asm shl ax,1
 			asm mov al,0ch
 			asm out dx,ax
+#endif
 		break;
 		case 4:
 			s->seg = 0xb800;
