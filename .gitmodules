@@ -1,0 +1,7 @@
+[submodule "exhume"]
+	path = exhume
+	url = https://github.com/KarlClinckspoor/Exhume
+	branch = u6-tc20
+[submodule "runtime"]
+	path = runtime
+	url = ../u6-runtime.git

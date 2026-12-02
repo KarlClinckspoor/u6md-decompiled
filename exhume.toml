@@ -1,0 +1,18 @@
+# Exhume's configuration for Martian Dreams (the exhume submodule): Exhume's source tools of the
+# port's type pass (tools/widths.py, tools/intaudit.py) on GAME.EXE's C, and later [replay] for the
+# replay DOS build's comparisons (docs/PORT_PLAN.md, Phase C). The gate is still
+# tools/md/mdbuild.py, which builds both programs with Turbo C++ 1.00 and 1.01 and compares them
+# with the originals (Savage Empire's exhume.toml is the model).
+
+[project]
+name = "md"
+root = "."
+src = "SRC"
+include = "SRC"
+build = "build"
+
+[toolchain]
+# Turbo C++ 1.01's profile, the nearest Exhume has: GAME.EXE's game modules are Turbo C++ 1.00,
+# Origin's library modules 1.01 (each file's /* compiler: */ line; docs/FINDINGS.md, "Build")
+profile = "borland-tc101"
+c_opts = "-mm -p -c -O -Z -d"       # GAME.EXE's (tools/md/target.py)

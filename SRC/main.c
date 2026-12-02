@@ -18,10 +18,8 @@
 #include <process.h>
 #include <ctype.h>
 
-typedef int int16;
-typedef unsigned uint16;
-typedef long int32;
-typedef unsigned long uint32;
+/*int16, uint16, int32, uint32 and the port's macros (Exhume's portable.h)*/
+#include "mdport.h"
 
 union tHandler {
 	struct {

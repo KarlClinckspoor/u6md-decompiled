@@ -14,6 +14,10 @@ import os, struct
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+# Exhume's portable.h (the exhume submodule): the explicit-width types and the port's macros,
+# which the shared headers include (SRC/mdport.h); staged beside the project's own headers,
+# after them, in every DOS build
+EXHUME_INC = os.path.join(ROOT, 'exhume', 'runtime', 'include')
 OVL_BASE = 0x100000
 
 TARGETS = {

@@ -68,6 +68,9 @@ def compile_files(files, flags=DEFAULT_FLAGS, out=None, tools=None, includes=(),
                 res.update(compile_files(fs, flags, out, tools, includes, quiet, masm, per_file, compiler=name))
             return res
         compiler = next(iter(groups), 'tcpp100')
+    # Exhume's portable.h, after the caller's include directories (target.EXHUME_INC)
+    if os.path.isdir(target.EXHUME_INC):
+        includes = list(includes) + [target.EXHUME_INC]
     tc = os.path.join(tools, compiler or 'tcpp100')
     if not os.path.isdir(tc):
         raise SystemExit('%s missing: run python3 tools/md/setup.py' % tc)
