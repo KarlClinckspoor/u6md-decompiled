@@ -520,7 +520,7 @@ extern char far *ChunkIndexBuf;/*0x600 bytes*/
 	int16 hercRow;
 	int32 linearAddr;
 	char far *pFont;
-	unsigned now[2];
+	uint16 now[2];
 	int16 i, fileHandle;
 
 	/*seed the random generator from the time of day*/

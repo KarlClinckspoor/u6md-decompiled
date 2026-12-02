@@ -82,7 +82,7 @@ extern int16 MapX, MapY, MapZ;
 extern unsigned char DrunkCounter;
 extern char InCombat;
 extern int32 GameFlags;/*0x10: in a dream*/
-extern struct { unsigned a:4, psychic:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, psychic:4, c:4, d:4; } Talents[];
 extern unsigned char PartyListTop;
 extern int16 StatusMember;
 extern int16 MouseMode;

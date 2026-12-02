@@ -120,7 +120,7 @@ extern char *DirNames[];
 extern int16 AdvanceDir;
 extern unsigned char HitPoints[];
 extern int16 SelectionObj;
-extern struct { unsigned a:4, psychic:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, psychic:4, c:4, d:4; } Talents[];
 extern char SelectMode;
 extern char AimX, AimY;
 extern int16 SelectionX, SelectionY;

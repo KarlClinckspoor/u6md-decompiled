@@ -44,7 +44,7 @@ extern char AmbientLight;/*sun light level 0..7*/
 extern unsigned char Active;
 extern int16 MapX;
 extern int16 MapY;
-extern struct { unsigned a:4, psychic:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, psychic:4, c:4, d:4; } Talents[];
 /*3E84*/extern unsigned char AreaFlags[AREA_H][AREA_W];
 extern unsigned char AreaTiles[AREA_H][AREA_W];/*the ground tiles of the area*/
 extern unsigned char Party[];

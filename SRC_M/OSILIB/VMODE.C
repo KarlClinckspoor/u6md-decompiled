@@ -6,13 +6,15 @@
  * (Savage Empire's VMODE.C; the allocation table is initialised data here, and PAL_dump
  * prints a char)
  */
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 #pragma inline
 #include <stdio.h>
 
 extern void far VID_initPort(void);/*the CRT status port*/
 
-/*1526*/int vidMode = -1;/*the video mode last set (a graphics mode)*/
-/*1528*/int palAlloc[256] = {0};/*colors allocated: at each color of a run, the run's length (0: free)*/
+/*1526*/int16 vidMode = -1;/*the video mode last set (a graphics mode)*/
+/*1528*/int16 palAlloc[256] = {0};/*colors allocated: at each color of a run, the run's length (0: free)*/
 
 /*set a video mode, through the BIOS (the BIOS equipment word says monochrome for mode 7,
   color otherwise); a graphics mode frees all the palette's colors*/

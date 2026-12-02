@@ -6,14 +6,16 @@
  * without the test of the video mode, with a static color list, and they return 0 when
  * they have no memory)
  */
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 #include <stdlib.h>
 
 struct tSurface {
-	unsigned segment;/*+00 segment of the pixels*/
-	unsigned *scanlines;/*+02 offset of each line*/
-	int left, top, right, bottom;/*+04 the clipping window (inclusive)*/
+	uint16 segment;/*+00 segment of the pixels*/
+	uint16 *scanlines;/*+02 offset of each line*/
+	int16 left, top, right, bottom;/*+04 the clipping window (inclusive)*/
 };
-struct tRGB { int r, g, b; };
+struct tRGB { int16 r, g, b; };
 
 /*4230*/extern unsigned char fadeColors[256];/*the colors a picture uses (uninitialised, 256 bytes)*/
 extern int (far *drvGetPixel)(struct tSurface *s, int x, int y);/*TM.DRV +1C: the color of a pixel*/
@@ -22,7 +24,7 @@ extern void (far pascal *drvGetPalette)(int index, struct tRGB *c);/*TM.DRV +0A:
 extern void (far pascal *drvSetPalette)(int index, struct tRGB *c);/*TM.DRV +0C: set a palette entry*/
 extern void far VID_waitRetrace(void);
 extern int pascal PAL_colorsUsed(struct tSurface *s, unsigned char *out, int n);
-extern int pascal FADE_step(int *cur, int *target, int n);
+extern int pascal FADE_step(int16 *cur, int16 *target, int n);
 
 /*show the picture src on dst, its colors fading in from the color of dst's top left
   pixel: 0 without memory, otherwise 1*/
@@ -47,7 +49,7 @@ extern int pascal FADE_step(int *cur, int *target, int n);
 	}
 	VID_waitRetrace();
 	(*drvCopySurface)(src, dst);
-	while(FADE_step((int *)target, (int *)cur, count * 3)) {
+	while(FADE_step((int16 *)target, (int16 *)cur, count * 3)) {
 		VID_waitRetrace();
 		for(i = 0; i < count; i++)
 			(*drvSetPalette)(fadeColors[i], &target[i]);
@@ -76,7 +78,7 @@ extern int pascal FADE_step(int *cur, int *target, int n);
 		(*drvGetPalette)(fadeColors[i], &cur[i]);
 		target[i] = rgb;
 	}
-	while(FADE_step((int *)cur, (int *)target, count * 3)) {
+	while(FADE_step((int16 *)cur, (int16 *)target, count * 3)) {
 		if(delay)
 			for(i = delay; i--; )
 				VID_waitRetrace();

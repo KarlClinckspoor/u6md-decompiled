@@ -9,20 +9,22 @@
  */
 /* fixup order: 0114 00F7 00C6 0080 0064 0043 000F (Turbo C wrote this module's fixups last to first; MASM, which assembles it because of the inline asm, writes them in code order: tools/md/tasmorder.py puts them back) */
 
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 extern void far *emsMapped;/*the virtual pointer mapped in (LIB/EMSALLOC.ASM)*/
 extern void far *EMS_map(void far *p);/*maps virtual pointer p in, returns its real address*/
 extern void far * pascal EMS_next(void far *p);/*the block after p; 0 at the end (LIB/EMSNEXT.ASM)*/
-extern long pascal PtrToLinear(void far *p);/*LIB/PTRLIN.ASM*/
+extern int32 pascal PtrToLinear(void far *p);/*LIB/PTRLIN.ASM*/
 
 /*joins every free block that follows a free block to it, from the first block of the heap
   up to the block at limit; the mapping is left as it was*/
 /*C_1208_0004*/void pascal EMS_merge(void far *limit) {
-	unsigned long end;
+	uint32 end;
 	void far *saved;
 	void far *p;
 	void far *prev;
 	char used;
-	unsigned long size;
+	uint32 size;
 	char far *q;
 	char far *r;
 
@@ -41,10 +43,10 @@ extern long pascal PtrToLinear(void far *p);/*LIB/PTRLIN.ASM*/
 		if(p == 0)
 			break;
 		r = EMS_map(p);
-		if(!used && !(*(unsigned long far *)(r - 4) & 1)) {
-			size = (*(unsigned long far *)(r - 4) & 0xfffffffeL) + 4;
+		if(!used && !(*(uint32 far *)(r - 4) & 1)) {
+			size = (*(uint32 far *)(r - 4) & 0xfffffffeL) + 4;
 			q = EMS_map(prev);
-			*(unsigned long far *)(q - 4) += size;
+			*(uint32 far *)(q - 4) += size;
 			p = prev;
 		}
 	} while(PtrToLinear(p) <= end);

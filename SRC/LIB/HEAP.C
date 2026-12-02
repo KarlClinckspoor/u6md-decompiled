@@ -12,31 +12,33 @@
    paragraph-aligned blocks (so HEAP_size can give their usable length) and
    initialises the heap's variables. */
 
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 #include <alloc.h>
 
 struct heapent {
-	long addr;	/* +0 linear address of the block */
-	long info;	/* +4 length (bits 0-19), 10000000h word aligned (one byte
+	int32 addr;	/* +0 linear address of the block */
+	int32 info;	/* +4 length (bits 0-19), 10000000h word aligned (one byte
 			   more), 20000000h paragraph aligned (15 more),
 			   40000000h fixed, 80000000h in use */
 };
 
 /*F24A*/extern void far *heapBlock;	/* the heap, as farmalloc() gave it (BSS, 4 bytes) */
 
-extern struct heapent far * pascal LinearToPtr(long linear);
-extern long pascal PtrToLinear(void far *p);
+extern struct heapent far * pascal LinearToPtr(int32 linear);
+extern int32 pascal PtrToLinear(void far *p);
 extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 
-/*2E62*/int heapReady = 0;		/* 1: the heap is set up */
-/*2E64*/int heapSpareEntries = 0x80;	/* table entries kept at the top */
-/*2E66*/long heapStart = 0;		/* linear address of the heap */
-/*2E6A*/long heapLength = 0;		/* its length */
-/*2E6E*/long heapTable = 0;		/* linear address of the lowest table entry */
-/*2E72*/long heapMovedBytes = 0;	/* bytes moved from below 9C000h (624 KB machines) */
+/*2E62*/int16 heapReady = 0;  /* 1: the heap is set up */
+/*2E64*/int16 heapSpareEntries = 0x80;	/* table entries kept at the top */
+/*2E66*/int32 heapStart = 0;  /* linear address of the heap */
+/*2E6A*/int32 heapLength = 0;  /* its length */
+/*2E6E*/int32 heapTable = 0;  /* linear address of the lowest table entry */
+/*2E72*/int32 heapMovedBytes = 0;	/* bytes moved from below 9C000h (624 KB machines) */
 
 /* merge the free block of entry a with the next one (entry a + 8) if that is
    free too; the entries below a move up. 1 if merged */
-/*C_2924_0003*/int HEAP_merge(long a)
+/*C_2924_0003*/int HEAP_merge(int32 a)
 {
 	struct heapent far *e;
 
@@ -59,7 +61,7 @@ extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 
 /* free the block of entry a and merge it with free neighbours; returns its
    entry's address now */
-/*C_2924_0105*/long HEAP_freeEntry(long a)
+/*C_2924_0105*/int32 HEAP_freeEntry(int32 a)
 {
 	struct heapent far *e;
 
@@ -78,7 +80,7 @@ extern void pascal MemMove(void far *dest, void far *src, unsigned n);
    free every block that is not fixed */
 /*C_2924_019D*/void HEAP_reset(int flags)
 {
-	long a;
+	int32 a;
 	struct heapent far *e;
 
 	if (heapReady) {
@@ -108,7 +110,7 @@ extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 		if (heapBlock) {
 			heapReady++;
 			heapStart = PtrToLinear(heapBlock);
-			if (*(int far *)0x00400013L == 0x270) {
+			if (*(int16 far *)0x00400013L == 0x270) {
 				heapMovedBytes = 0x9C000L - (heapLength + heapStart);
 				heapLength = 0x98000L - (heapMovedBytes + heapStart);
 				if (heapSpareEntries * 8 < heapLength) {
@@ -139,13 +141,13 @@ extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 
 /* allocate size bytes at the top of the heap (the last free block that is
    large enough); see HEAP_alloc */
-/*C_2924_043C*/void far *HEAP_allocTop(long size, int flags)
+/*C_2924_043C*/void far *HEAP_allocTop(int32 size, int flags)
 {
-	long a;
-	long result;
-	long len;
-	long b;
-	long flagbits;
+	int32 a;
+	int32 result;
+	int32 len;
+	int32 b;
+	int32 flagbits;
 	struct heapent far *e;
 	struct heapent far *e2;
 
@@ -210,13 +212,13 @@ extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 /* allocate size bytes (the first free block that is large enough); flags:
    1 word aligned, 2 paragraph aligned, 10h fixed (HEAP_reset leaves it),
    20h at the top of the heap. NULL if there is no room */
-/*C_2924_079D*/void far *HEAP_alloc(long size, int flags)
+/*C_2924_079D*/void far *HEAP_alloc(int32 size, int flags)
 {
-	long a;
-	long result;
-	long len;
-	long b;
-	long flagbits;
+	int32 a;
+	int32 result;
+	int32 len;
+	int32 b;
+	int32 flagbits;
 	struct heapent far *e;
 	struct heapent far *e2;
 
@@ -283,8 +285,8 @@ extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 /* free the block holding p */
 /*C_2924_0AFE*/void HEAP_free(void far *p)
 {
-	long a;
-	long lin;
+	int32 a;
+	int32 lin;
 	struct heapent far *e;
 
 	lin = PtrToLinear(p);
@@ -299,11 +301,11 @@ extern void pascal MemMove(void far *dest, void far *src, unsigned n);
 
 /* the usable length of the block holding p (without what its alignment
    took); 0 if p is not in the heap */
-/*C_2924_0BB2*/long HEAP_size(void far *p)
+/*C_2924_0BB2*/int32 HEAP_size(void far *p)
 {
-	long a;
-	long lin;
-	long len;
+	int32 a;
+	int32 lin;
+	int32 len;
 	struct heapent far *e;
 
 	len = 0;

@@ -100,7 +100,7 @@ extern char far NoEmsMsg[];/*no EMS, no music*/
 extern int16 cdecl soundCard;
 extern int16 cdecl emsInUse;
 extern int16 cdecl osiError;
-extern int cdecl musicStopped;
+extern int16 cdecl musicStopped;
 extern void far * cdecl PlaySound(struct tSfxStep far *steps, int16 flags, int16 volume, int16 pan, int16 id, int16 prio);
 extern void cdecl SfxStop(void far *v, int16 id);
 extern void cdecl StopAllSounds(void);

@@ -5,30 +5,32 @@
  * tested as a long. Compiled with Turbo C++ 1.01, not 1.00: 1.00 gives `cmp ax,ax` for
  * `or ax,ax` in AllocSurface and pushes `size` from DX instead of from memory.
  */
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 #include <dos.h>
 #include <stdlib.h>
 
 /*a drawing surface*/
 struct tSurface {
-	unsigned seg;/*+00 segment of the pixels*/
-	unsigned *lines;/*+02 offset of each line (from line top)*/
-	int left;/*+04 clipping window (inclusive)*/
-	int top;/*+06*/
-	int right;/*+08*/
-	int bottom;/*+0A*/
+	uint16 seg;/*+00 segment of the pixels*/
+	uint16 *lines;/*+02 offset of each line (from line top)*/
+	int16 left;/*+04 clipping window (inclusive)*/
+	int16 top;/*+06*/
+	int16 right;/*+08*/
+	int16 bottom;/*+0A*/
 	char huge *pixels;/*+0C the memory allocated for it*/
 };
 
-extern int vidMode;/*the video mode*/
+extern int16 vidMode;/*the video mode*/
 extern void (far *drvClearSurface)(struct tSurface *, int);/*a TM.DRV routine (header +18)*/
 
 extern unsigned pascal PAL_alloc(unsigned n);/*EGA video memory: n blocks of 256 bytes (0xFF: none)*/
-extern void far *MEM_alloc(long size, int flags);/*allocate far memory (or EMS: flags)*/
+extern void far *MEM_alloc(int32 size, int flags);/*allocate far memory (or EMS: flags)*/
 extern void MEM_free(void far *p);/*free what MEM_alloc allocated*/
 
 /*the bytes of the pixels of s*/
 /*C_0ECD_000E*/unsigned pascal SurfaceSize(struct tSurface *s) {
-	long size;
+	int32 size;
 	unsigned h, w;
 	unsigned bpl;/*bytes per line*/
 
@@ -51,13 +53,13 @@ extern void MEM_free(void far *p);/*free what MEM_alloc allocated*/
 	}
 	switch(vidMode) {
 		case 0x13:
-			size = (long)h * w;
+			size = (int32)h * w;
 		break;
 		case 13:
 			size = ((bpl * h + 0x100) >> 8) << 8;
 		break;
 		case 4: case 7: case 9:
-			size = (long)h * bpl;
+			size = (int32)h * bpl;
 		break;
 	}
 	return size;
@@ -68,7 +70,7 @@ extern void MEM_free(void far *p);/*free what MEM_alloc allocated*/
   far allocation; 0: out of memory*/
 /*C_0ECD_00FE*/int pascal AllocSurface(struct tSurface *s, int x, int flags) {
 	char huge *p;
-	long size;
+	int32 size;
 	unsigned bpl;/*bytes per line*/
 	unsigned i, h, w, left, top;
 	unsigned ofs;
@@ -95,21 +97,21 @@ extern void MEM_free(void far *p);/*free what MEM_alloc allocated*/
 	switch(vidMode) {
 		case 13:
 			i = PAL_alloc((bpl * h + 0x100) >> 8) << 8;
-			if((long)i == 0xffffL)
+			if((int32)i == 0xffffL)
 				return 0;
 			p = (char huge *)0xa0000000L;
 			p += i;
 			s->pixels = p;
 		break;
 		case 4: case 7: case 9:
-			size = (long)h * bpl;
+			size = (int32)h * bpl;
 			s->pixels = MEM_alloc(size, flags + 2);
 			p = s->pixels;
 			if(p == 0)
 				return 0;
 		break;
 		default:
-			size = (long)h * w;
+			size = (int32)h * w;
 			s->pixels = MEM_alloc(size, flags + 2);
 			p = s->pixels;
 			if(p == 0)

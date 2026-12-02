@@ -220,7 +220,7 @@ extern unsigned char Active;
 extern int16 MapX, MapY, MapZ;
 extern unsigned char PlayerIsFemale;
 extern int32 GameFlags;/*0x10: in a dream*/
-extern struct { unsigned a:4, b:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, b:4, c:4, d:4; } Talents[];
 extern unsigned char ObjStatus[];
 extern unsigned char Party[];
 extern unsigned char far *Level;

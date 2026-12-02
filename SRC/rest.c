@@ -90,7 +90,7 @@ extern int16 MapX, MapY, MapZ;
 extern int16 SoundFlag;
 extern char InCombat;
 extern char SoloMember;
-extern struct { unsigned a:4, b:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, b:4, c:4, d:4; } Talents[];
 extern char SelectMode;
 extern char AnimateAtPrompt;
 extern int16 EndPagingAtPrompt;

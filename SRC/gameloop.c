@@ -233,7 +233,7 @@ extern unsigned char DrunkCounter;
 extern char InCombat;
 extern char SoloMember;
 extern unsigned char SavedNPCMode;
-extern struct { unsigned a:4, b:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, b:4, c:4, d:4; } Talents[];
 extern int16 StatusMember;
 extern int16 StatusDisplay;
 extern unsigned char IsResting;

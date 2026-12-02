@@ -95,7 +95,7 @@ extern char InCombat;
 extern char SoloMember;
 extern unsigned char PlayerIsFemale;
 extern int32 GameFlags;/*0x10: in a dream*/
-extern struct { unsigned a:4, psychic:4, b:8; } Talents[];/*talents? (psychic: can read objects)*/
+extern struct { uint16 a:4, psychic:4, b:8; } Talents[];/*talents? (psychic: can read objects)*/
 extern int16 DreamStage;
 /*3262*/extern unsigned char far *TalkFlagsHi;/*per NPC (0x100 bytes, saved in objlist): talk flags 8-15; flag 15 (0x80): the NPC waits*/
 extern unsigned char ObjStatus[];

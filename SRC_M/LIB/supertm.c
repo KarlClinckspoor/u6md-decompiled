@@ -5,6 +5,8 @@
  * entry points are made with MK_FP. Compiled with Turbo C++ 1.01, like LIB/tmdrv.c.
  */
 
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 #include <dos.h>
 
 typedef void (far *tDrvFunc)();
@@ -13,11 +15,11 @@ typedef void (far *tDrvFunc)();
 #define ENTRY(seg, off) ((tDrvFunc)MK_FP(seg, off))
 
 /*LZC_load: load a file (into buf, or allocated when buf is 0)*/
-extern void far * pascal LZC_load(char far *name, int kind, void far *buf, int flags, long x);
+extern void far * pascal LZC_load(char far *name, int kind, void far *buf, int flags, int32 x);
 extern void far *EMS_map(void far *p);/*map an EMS pointer: handed to the drivers (header +2E / +0C)*/
 
 extern char superTmDrvName[];/*"SUPERTM.DRV"*/
-extern unsigned far *superTmDrvCode;/*SUPERTM.DRV in memory: its header*/
+extern uint16 far *superTmDrvCode;/*SUPERTM.DRV in memory: its header*/
 extern tDrvFunc drvDrawScaled;/*+02*/
 extern tDrvFunc superTmEntry04;/*+04*/
 extern tDrvFunc drvDrawScaledRect;/*+06*/

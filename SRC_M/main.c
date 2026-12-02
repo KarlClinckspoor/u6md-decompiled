@@ -7,6 +7,8 @@
    are separate strings in the original. Delay and Exit are called Pause and ExitGame here:
    the link is case-insensitive, so those names would take the place of the library's
    delay() and exit(). */
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 #include <conio.h>
 #include <ctype.h>
 #include <dos.h>
@@ -21,15 +23,15 @@
 
 /*a drawing surface of the OSI library (16 bytes)*/
 struct tSurface {
-	int _00, _02;
-	int left, top, right, bottom;/*+04..+0A the clipping rectangle*/
-	int _0c, _0e;
+	int16 _00, _02;
+	int16 left, top, right, bottom;/*+04..+0A the clipping rectangle*/
+	int16 _0c, _0e;
 };
 
 /*a text window of the OSI library (17 bytes)*/
 struct tText {
 	struct tSurface *surface;/*+00*/
-	int curX, curY;/*+02,+04*/
+	int16 curX, curY;/*+02,+04*/
 	void far *font;/*+06*/
 	unsigned char fg, bg;/*+0A,+0B*/
 	char *buffer;/*+0C*/
@@ -39,24 +41,24 @@ struct tText {
 
 /*a point*/
 struct tPoint {
-	int x, y;
+	int16 x, y;
 };
 
 /*a step of the moongate scene (scene 3): text, its colour, frames*/
 struct tStep {
-	int text;/*+0 its line in scenetxt.lzc*/
-	int color;/*+2*/
-	int frame;/*+4 <0: frame -frame-1 of the close-up instead*/
-	int frame2;/*+6*/
-	int delay;/*+8 ms*/
+	int16 text;/*+0 its line in scenetxt.lzc*/
+	int16 color;/*+2*/
+	int16 frame;/*+4 <0: frame -frame-1 of the close-up instead*/
+	int16 frame2;/*+6*/
+	int16 delay;/*+8 ms*/
 };
 
 /*a line of the character creation dialogue (scenetxt.lzc item 5)*/
 struct tLine {
-	int text;/*+0 its line (<0: the other speaker, colour 4); 0 ends a part*/
-	int frame;/*+2 the speaker's frame (create.lzc 0)*/
-	int animate;/*+4 the moving shape and the speaker's poses animate while it shows*/
-	int wait;/*+6 >=0: until this many seconds from the start or a key;
+	int16 text;/*+0 its line (<0: the other speaker, colour 4); 0 ends a part*/
+	int16 frame;/*+2 the speaker's frame (create.lzc 0)*/
+	int16 animate;/*+4 the moving shape and the speaker's poses animate while it shows*/
+	int16 wait;/*+6 >=0: until this many seconds from the start or a key;
 		-1 a key, -2 a or b, -3 a, b or c, -4 the name*/
 };
 
@@ -66,14 +68,14 @@ struct tLine {
 	{190, 80}, {180, 82}, {170, 84}, {162, 81}, {154, 75}, {145, 73}, {135, 73},
 	{125, 74}, {115, 76}, {105, 78}, {95, 81}, {86, 86}, {0, 0}
 };
-/*0129*/int D_0129 = 0;/*unused*/
-/*012B*/int scene1Colors[15] = {4, 14, 14, 2, 14, 2, 9, 9, 2, 9, 2, 14, 2, 2, 14};/*text colours of scene 1, by line*/
+/*0129*/int16 D_0129 = 0;/*unused*/
+/*012B*/int16 scene1Colors[15] = {4, 14, 14, 2, 14, 2, 9, 9, 2, 9, 2, 14, 2, 2, 14};/*text colours of scene 1, by line*/
 /*0149*/struct tStep moongateSteps[10] = {/*scene 3*/
 	{1, 2, 0, 0, 1000}, {1, 2, 0, 1, 4000}, {2, 14, 0, 1, 4000}, {3, 2, 0, 2, 4000},
 	{4, 2, -1, 0, 4000}, {5, 14, -2, 0, 4000}, {6, 2, -1, 0, 4000}, {7, 14, 1, 3, 4000},
 	{8, 2, 1, 2, 4000}, {9, 14, 0, 2, 4000}
 };
-/*01AD*/int scene4Colors[27] = {4, 6, 7, 7, 14, 2, 2, 7, 4, 4, 7, 9, 7, 4, 7, 4, 7, 2, 7, 7, 7, 7, 7, 11, 2, 7, 7};/*text colours of scene 4*/
+/*01AD*/int16 scene4Colors[27] = {4, 6, 7, 7, 14, 2, 2, 7, 4, 4, 7, 9, 7, 4, 7, 4, 7, 2, 7, 7, 7, 7, 7, 11, 2, 7, 7};/*text colours of scene 4*/
 /*01E3*/struct tLine creationLines[93] = {/*the character creation dialogue*/
 	{-1, 1, 0, -1}, {-2, 1, 0, -1}, {3, 2, 0, -1}, {4, 3, 1, -1}, {5, 2, 0, -4}, {6, 3, 1, -1},
 	{7, 1, 0, -2}, {0, 2, 0, -1}, {8, 3, 1, -1}, {9, 1, 0, -1}, {0, 2, 0, -1}, {10, 3, 1, -1},
@@ -95,7 +97,7 @@ struct tLine {
 /*04CB*/char flashSound[8] = {0x00, 0x74, 0x0C, 0x7F, 0x3C, 0x00, 0x00, 0x00};/*a sound: the flash at the fair*/
 /*04D3*/char introSound[8] = {0x04, 0x2A, 0x30, 0x7F, 0x3C, 0x00, 0x00, 0x00};/*a sound (PlayIntro)*/
 
-extern int soundCard;/*music.c*/
+extern int16 soundCard;/*music.c*/
 extern void (far *drvDrawShape)();/*driver: draw a shape (surface, x, y, shapes, n)*/
 extern void (far *drvCopySurface)();/*driver: copy a surface onto another (from, to)*/
 extern void (far *drvClearSurface)();/*driver: clear a surface (surface, colour)*/
@@ -107,15 +109,15 @@ extern unsigned char PlayerIsFemale;/*in it (GAME.EXE's names): the avatar is a 
 extern unsigned char AvatarPortrait;/*nonzero: a character exists*/
 
 /*uninitialised data*/
-extern int D_2382;/*set (0x182), never read*/
+extern int16 D_2382;/*set (0x182), never read*/
 /*236C*/extern struct tSurface theScreen;/*the screen*/
 /*2384*/extern struct tSurface pictureArea;/*the back buffer's picture area (y 24-151)*/
 /*2394*/extern struct tText textWin;/*the text window*/
 /*23A6*/extern struct tSurface backBuf;/*the back buffer*/
-extern int D_23B6;/*set (1), never read*/
-/*23B8*/extern int videoAdapter;/*graphic adapter: 0 VGA, 1 EGA, 3 Tandy*/
-/*23BA*/extern long timeNow;/*time() now*/
-/*23C2*/extern int machineSpeed;/*speed of the machine (Calibrate); the intro draws every machineSpeed-th frame*/
+extern int16 D_23B6;/*set (1), never read*/
+/*23B8*/extern int16 videoAdapter;/*graphic adapter: 0 VGA, 1 EGA, 3 Tandy*/
+/*23BA*/extern int32 timeNow;/*time() now*/
+/*23C2*/extern int16 machineSpeed;/*speed of the machine (Calibrate); the intro draws every machineSpeed-th frame*/
 /*23C4*/extern void far *mddSong0;/*the songs: mdd_mus.lzc 0..7 here, 8..11 below*/
 /*23C8*/extern void far *mddSong1;
 /*23CC*/extern void far *mddSong2;
@@ -124,46 +126,46 @@ extern int D_23B6;/*set (1), never read*/
 /*23D8*/extern void far *mddSong5;
 /*23DC*/extern void far *mddSong6;
 /*23E0*/extern void far *mddSong7;
-/*23E4*/extern int endgameOnly;/*'!': endgame only*/
+/*23E4*/extern int16 endgameOnly;/*'!': endgame only*/
 /*23E6*/extern char **mainArgv;/*argv*/
-/*23E8*/extern int skipIntro;/*X: skip the introduction*/
-extern int D_23EE;/*set (2, or 0 without EMS), never read*/
-/*23F0*/extern int useMouse;/*M mouse, K keyboard*/
+/*23E8*/extern int16 skipIntro;/*X: skip the introduction*/
+extern int16 D_23EE;/*set (2, or 0 without EMS), never read*/
+/*23F0*/extern int16 useMouse;/*M mouse, K keyboard*/
 /*23F2*/extern char textBuf[];/*the text window's buffer*/
 /*the objlist image and, in it, the avatar's (object 1's) entries of GAME.EXE's arrays*/
 /*24F6*/extern unsigned char objList[0x1cf1];/*savegame\objlist*/
-/*28F8*/extern unsigned avatarShape;/*+0x402: ObjShapeType[1], the avatar's shape*/
+/*28F8*/extern uint16 avatarShape;/*+0x402: ObjShapeType[1], the avatar's shape*/
 /*2DF7*/extern unsigned char avatarStr;/*+0x901: STREN[1]*/
 /*2EF7*/extern unsigned char avatarDex;/*+0xA01: DEXTE[1]*/
 /*2FF7*/extern unsigned char avatarInt;/*+0xB01: INTEL[1]*/
-/*30F8*/extern unsigned avatarExp;/*+0xC02: ExpPoints[1]*/
+/*30F8*/extern uint16 avatarExp;/*+0xC02: ExpPoints[1]*/
 /*32F7*/extern unsigned char avatarHP;/*+0xE01: HitPoints[1]*/
 /*33F6*/extern char avatarName[];/*+0xF00: Names[0], the avatar's name*/
 /*34E8*/extern unsigned char avatarLevel;/*+0xFF2: Level[1]*/
 /*3AE8*/extern unsigned char avatarMovePts2;/*+0x15F2: the second movement points array (GAME.EXE reads both into MovePts)*/
-/*3BE7*/extern unsigned origShape0;/*+0x16F1: OrigShapeType[0]*/
-/*3BE9*/extern unsigned avatarOrigShape;/*+0x16F3: OrigShapeType[1]*/
+/*3BE7*/extern uint16 origShape0;/*+0x16F1: OrigShapeType[0]*/
+/*3BE9*/extern uint16 avatarOrigShape;/*+0x16F3: OrigShapeType[1]*/
 /*41F4*/extern void far *titleSong;/*strx_mus.lzc 0: the title's song*/
-extern int D_41F8;/*set (1), never read*/
+extern int16 D_41F8;/*set (1), never read*/
 /*4210*/extern void far *mddSong8;/*mdd_mus.lzc 8*/
 /*4214*/extern void far *mddSong9;
 /*4218*/extern void far *mddSong10;
 /*421C*/extern void far *mddSong11;
-/*4220*/extern long calibCount;/*calibration count*/
-/*4224*/extern long timeStart;/*time() at the start*/
-/*422A*/extern int musicOn;/*music on*/
+/*4220*/extern int32 calibCount;/*calibration count*/
+/*4224*/extern int32 timeStart;/*time() at the start*/
+/*422A*/extern int16 musicOn;/*music on*/
 /*422C*/extern void far *textFont;/*the font*/
 
-extern long pascal LIB_entrySize(char far *name, int n);
-extern void far * pascal LZC_loadType(char far *name, int n, void far *buf, int a, long b);
-extern void far *MEM_alloc(long size, int flags);
+extern int32 pascal LIB_entrySize(char far *name, int n);
+extern void far * pascal LZC_loadType(char far *name, int n, void far *buf, int a, int32 b);
+extern void far *MEM_alloc(int32 size, int flags);
 extern void MEM_free(void far *p);/*C_1339_0135*/
 extern void MEM_reset(int);
 extern void MEM_init(int);
 extern void MEM_shutdown(int);
 extern int pascal DOS_open(char far *name);
 extern void pascal DOS_close(int fd);
-extern long pascal DOS_read(int fd, long offset, long length, void far *buf);
+extern int32 pascal DOS_read(int fd, int32 offset, int32 length, void far *buf);
 extern void pascal PAL_loadFile(char *name);/*load a palette file*/
 extern int LoadSuperTM(int adapter);
 extern void PAL_save(void);
@@ -182,7 +184,7 @@ extern void InitSound(char far *name);
 extern void ShutdownSound(void);
 extern int PlaySong(void far *song);
 extern void WaitMusicFlags(int mask);
-extern long EMS_totalFree(void);
+extern int32 EMS_totalFree(void);
 extern int DrvCalibrate(void);
 extern int pascal Random(int lo, int hi);
 extern void pascal SeedRandom(int seed);
@@ -211,7 +213,7 @@ int ScrollCredits(void);
 
 /*measure the machine: count until time() ticks over; *speed from the count*/
 /* data: timeStart (long), timeNow (long) */
-/*C_04FE_001D*/long Calibrate(long *count, int *speed) {
+/*C_04FE_001D*/int32 Calibrate(int32 *count, int16 *speed) {
 	time(&timeStart);
 	*count = 0;
 	while(time(&timeNow) == timeStart)
@@ -226,7 +228,7 @@ int ScrollCredits(void);
 /*load item n of an .lzc archive (allocating with flags); a fatal error if it fails*/
 /* strings: 04DB "Bad data packet.", 04EC "Insufficient memory.", 0501 "Unable to load data packet." */
 /*C_04FE_00F5*/void far *LoadLzcFlags(char *name, int n, int flags) {
-	long size;
+	int32 size;
 	void far *buf;
 
 	size = LIB_entrySize(name, n);
@@ -270,7 +272,7 @@ int ScrollCredits(void);
 lines[] gets a pointer to each, then 0; returns the block*/
 /*C_04FE_0213*/char far *ReadLines(char *name, int n, char far **lines) {
 	char far *buf;
-	long size;
+	int32 size;
 	register int i;
 
 	buf = LoadLzc(name, n);
@@ -284,7 +286,7 @@ lines[] gets a pointer to each, then 0; returns the block*/
 			;
 		lines[i][-1] = 0;
 		lines[i]++;
-	} while((long)FP_OFF(lines[i]) - FP_OFF(buf) < size);
+	} while((int32)FP_OFF(lines[i]) - FP_OFF(buf) < size);
 	lines[i] = 0;
 	return buf;
 }
@@ -491,7 +493,7 @@ its end or a CR: V/E/T graphic adapter, M/K mouse or keyboard, N/P/A/R music
 	int fd;
 	void far *shapes;
 	char cfg[10];
-	unsigned now[2];
+	uint16 now[2];
 	register int sel, key;
 
 	mainArgv = argv;
@@ -1343,11 +1345,11 @@ drifting shape (moving); the lines come from lines[]. Returns the last key read
 {
 	char far *line;
 	int key;
-	long cursor;
-	long tMove;
-	long t0;
-	long tPause;
-	long tBlink;
+	int32 cursor;
+	int32 tMove;
+	int32 t0;
+	int32 tPause;
+	int32 tBlink;
 	int i;
 	unsigned n;
 	int shown;

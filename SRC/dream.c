@@ -95,7 +95,7 @@ extern char SavedNPCMode;
 extern unsigned char PlayerIsFemale;
 extern int32 GameFlags;/*0x10: in a dream*/
 extern int16 ViewRotation;
-extern struct { unsigned a:4, b:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, b:4, c:4, d:4; } Talents[];
 extern unsigned char WakeDay, WakeMonth;/*the day and month to wake up*/
 extern int16 WakeYear;/*the year to wake up*/
 extern int16 DreamStage;/*the kind of the last dream trigger*/

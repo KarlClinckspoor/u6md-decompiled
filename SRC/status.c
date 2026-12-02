@@ -90,7 +90,7 @@ extern int16 ColorLightRed;
 extern char PromptFlag;
 extern int16 MapZ;
 extern int32 GameFlags;/*0x10: in a dream*/
-extern struct { unsigned a:4, psychic:4, c:4, d:4; } Talents[];/*talents (shown as tiles 0x120, 0x121, 0x122)*/
+extern struct { uint16 a:4, psychic:4, c:4, d:4; } Talents[];/*talents (shown as tiles 0x120, 0x121, 0x122)*/
 extern unsigned char ObjStatus[];
 extern unsigned char Party[];
 extern unsigned char far *Level;

@@ -9,25 +9,27 @@
    conventional one), 8 the other one too if the first fails; 10h is passed
    on to the conventional heap. */
 
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 extern int EMS_init(void);
 extern void EMS_reset(void);
 extern void EMS_shutdown(void);
-extern void far *EMS_alloc(long size);
+extern void far *EMS_alloc(int32 size);
 extern void EMS_free(void far *p);
 extern void far *EMS_map();
 extern void pascal EMS_merge(void far *p);	/* merges free EMS blocks */
-extern long emsMapped;
-extern long EMS_totalFree(void);
-extern long EMS_largestFree(void);
+extern int32 emsMapped;
+extern int32 EMS_totalFree(void);
+extern int32 EMS_largestFree(void);
 extern void HEAP_reset(int flags);
 extern int HEAP_init(void);
 extern void HEAP_shutdown(void);
-extern void far *HEAP_alloc(long size, int flags);
+extern void far *HEAP_alloc(int32 size, int flags);
 extern void HEAP_free(void far *p);
-extern long HEAP_size(void far *p);
-extern int heapReady;
-extern long HEAP_totalFree(void);
-extern long HEAP_largestFree(void);
+extern int32 HEAP_size(void far *p);
+extern int16 heapReady;
+extern int32 HEAP_totalFree(void);
+extern int32 HEAP_largestFree(void);
 
 /* empty the heap(s): everything allocated is freed */
 /*C_1339_000B*/void MEM_reset(int flags)
@@ -76,7 +78,7 @@ extern long HEAP_largestFree(void);
 }
 
 /* allocate size bytes; NULL if there is not enough memory */
-/*C_1339_00B0*/void far *MEM_alloc(long size, int flags)
+/*C_1339_00B0*/void far *MEM_alloc(int32 size, int flags)
 {
 	void far *p;
 
@@ -98,7 +100,7 @@ extern long HEAP_largestFree(void);
 /* free what MEM_alloc allocated (an EMS pointer has segment C000h-FFFFh) */
 /*C_1339_0135*/void MEM_free(void far *p)
 {
-	if ((((unsigned)((unsigned long)p >> 16)) & 0xC000) == 0xC000) {
+	if ((((unsigned)((uint32)p >> 16)) & 0xC000) == 0xC000) {
 		EMS_free(p);
 		EMS_merge(p);
 	} else
@@ -106,13 +108,13 @@ extern long HEAP_largestFree(void);
 }
 
 /* the usable length of the block p points into */
-/*C_1339_016E*/long MEM_size(void far *p)
+/*C_1339_016E*/int32 MEM_size(void far *p)
 {
-	long len;
-	long saved;
-	long far *q;
+	int32 len;
+	int32 saved;
+	int32 far *q;
 
-	if ((((unsigned)((unsigned long)p >> 16)) & 0xC000) == 0xC000) {
+	if ((((unsigned)((uint32)p >> 16)) & 0xC000) == 0xC000) {
 		saved = emsMapped;
 		q = EMS_map(p);
 		len = q[-1] & 0xFFFFFFFEL;
@@ -123,9 +125,9 @@ extern long HEAP_largestFree(void);
 }
 
 /* the total free memory */
-/*C_1339_01E0*/long MEM_totalFree(int flags)
+/*C_1339_01E0*/int32 MEM_totalFree(int flags)
 {
-	long n;
+	int32 n;
 
 	n = 0;
 	if (flags & 4)
@@ -142,10 +144,10 @@ extern long HEAP_largestFree(void);
 }
 
 /* the largest block that can be allocated */
-/*C_1339_0235*/long MEM_largestFree(int flags)
+/*C_1339_0235*/int32 MEM_largestFree(int flags)
 {
-	long ems;
-	long conv;
+	int32 ems;
+	int32 conv;
 
 	ems = conv = 0;
 	if ((flags & 4) || (flags & 8))

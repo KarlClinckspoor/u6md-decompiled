@@ -59,7 +59,7 @@ extern char far HasNoEffectMsg[];/*"%s has no effect.\n"*/
 
 extern unsigned char Active;
 extern int16 MapZ;
-extern struct { unsigned a:4, psychic:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, psychic:4, c:4, d:4; } Talents[];
 extern unsigned char SelectMode;
 extern char AimX, AimY, SelectRange;
 extern int16 EndPagingAtPrompt;

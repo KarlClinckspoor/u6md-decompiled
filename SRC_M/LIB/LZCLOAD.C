@@ -4,25 +4,27 @@
    not: LZC_load of Savage Empire's LZC.C (SE's GAME.EXE 2EC5), a module of its
    own in Martian Dreams (see LZC.C). */
 
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 #include <dos.h>
 
 /* an open library entry (LIBOPEN.C) */
 struct libfile {
-	int handle;	/* +00 */
-	int last;	/* +02 1: the last entry (it ends at the end of the file) */
-	int count;	/* +04 entries in the library */
-	int type;	/* +06 the offset's high byte (see LIBSIZE.C) */
-	long start;	/* +08 offset of the entry in the file */
-	long pos;	/* +0C position in the entry */
-	long length;	/* +10 */
+	int16 handle;	/* +00 */
+	int16 last;	/* +02 1: the last entry (it ends at the end of the file) */
+	int16 count;	/* +04 entries in the library */
+	int16 type;	/* +06 the offset's high byte (see LIBSIZE.C) */
+	int32 start;	/* +08 offset of the entry in the file */
+	int32 pos;	/* +0C position in the entry */
+	int32 length;	/* +10 */
 };
 
-extern int osiError;		/* error code of the file routines */
+extern int16 osiError;  /* error code of the file routines */
 
-extern void far *MEM_alloc(long size, int flags);
+extern void far *MEM_alloc(int32 size, int flags);
 extern int pascal LIB_open(char far *name, int index, struct libfile *f);
 extern void pascal LIB_close(struct libfile *f);
-extern int pascal LIB_read(struct libfile *f, void far *buf, long n);
+extern int pascal LIB_read(struct libfile *f, void far *buf, int32 n);
 
 extern void far *lzcData;	/* LZC.C: the data loaded */
 extern void far * pascal LZC_decompress(struct libfile *f, void far *out, int memflags, char far *work);

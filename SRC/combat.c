@@ -107,7 +107,7 @@ extern char SoloMember;/*-1 in party mode*/
 extern unsigned char SavedNPCMode;
 extern unsigned char PlayerIsFemale;
 extern int32 GameFlags;/*0x10: in a dream*/
-extern struct { unsigned a:4, b:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, b:4, c:4, d:4; } Talents[];
 extern int16 DreamStage;
 extern unsigned char PartyListTop;
 extern char SelectMode;

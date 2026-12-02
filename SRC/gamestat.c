@@ -43,7 +43,7 @@
 /*16AA*/int32 GameFlags = 0;/*0x10: in a dream (the only bit used)*/
 /*16AE*/int16 ViewRotation = 0;/*rotation of the controls (direction keys, pointer) in eighths of a turn; the map is never drawn rotated*/
 /*the talents of NPCs 0-15*/
-struct tTalents { unsigned a:4, psychic:4, c:4, d:4; };
+struct tTalents { uint16 a:4, psychic:4, c:4, d:4; };
 /*16B0*/struct tTalents Talents[16] = {0};
 /*16D0*/unsigned char WakeDay = 0;/*the day to wake up from the dream*/
 /*16D1*/unsigned char WakeMonth = 0;/*the month*/

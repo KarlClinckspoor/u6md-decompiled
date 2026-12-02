@@ -8,25 +8,27 @@
  * unsigned index, (unsigned)(i - 2), which keeps the subtraction out of the address.)
  */
 
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 /*a drawing surface (see surface.c)*/
 struct tSurface {
-	unsigned seg;/*+00 segment of the pixels*/
-	unsigned *lines;/*+02 offset of each line (from line top)*/
-	int left;/*+04 clipping window (inclusive)*/
-	int top;/*+06*/
-	int right;/*+08*/
-	int bottom;/*+0A*/
+	uint16 seg;/*+00 segment of the pixels*/
+	uint16 *lines;/*+02 offset of each line (from line top)*/
+	int16 left;/*+04 clipping window (inclusive)*/
+	int16 top;/*+06*/
+	int16 right;/*+08*/
+	int16 bottom;/*+0A*/
 	char huge *pixels;/*+0C the memory allocated for it*/
 };
 
 /*an entry of the list of surfaces (only the screen's is set here)*/
 struct tSurfaceLink {
-	int id;/*+00*/
+	int16 id;/*+00*/
 	struct tSurface *surface;/*+02*/
-	int x;/*+04 (not used here)*/
+	int16 x;/*+04 (not used here)*/
 };
 
-extern int vidMode;/*the video mode*/
+extern int16 vidMode;/*the video mode*/
 extern void (far *drvClearSurface)(struct tSurface *, int);/*a TM.DRV routine (header +18)*/
 
 extern int pascal AllocSurface(struct tSurface *s, int x, int n);
@@ -35,7 +37,7 @@ extern int pascal AllocSurface(struct tSurface *s, int x, int n);
 /*1730*/struct tSurface *bufferSurf = 0;/*the back buffer*/
 /*1732*/struct tSurfaceLink screenLink = {0};/*the screen's entry*/
 /*1738*/struct tSurfaceLink *surfaceList = 0;/*the list of surfaces*/
-/*173A*/unsigned screenLines[200] = {0};/*the screen's line offsets*/
+/*173A*/uint16 screenLines[200] = {0};/*the screen's line offsets*/
 
 /*make s the screen (EGA: its second page); x: handed to the driver (*drvClearSurface) unless -1
   (always -1 but in VGA/MCGA); 0: out of memory*/

@@ -56,7 +56,7 @@ extern int16 MapAnimEnabled;
 extern int16 MapX, MapY, MapZ;
 extern unsigned char DreamFoesLeft;
 extern unsigned char PlayerIsFemale;
-extern struct { unsigned a:4, b:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, b:4, c:4, d:4; } Talents[];
 extern int16 DreamAnimEntry;/*dream.c's: the AnimTile entry of tile 0x6f (-1: not looked up)*/
 extern int16 DreamAnimSteps;/*dream.c's*/
 extern struct tClipInfo *CurClip;

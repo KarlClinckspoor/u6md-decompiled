@@ -9,12 +9,14 @@
  * (the data lie between RANDOM's and OSIDATA's).
  */
 
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 typedef void (far *tDrvFunc)();
 
 /*0E6E*/unsigned char videoModes[] = {0x13, 0x0D, 4, 9, 7};/*MCGA/VGA, EGA, CGA, Tandy, Hercules*/
 /*0E73*/char tmDrvName[] = "TM.DRV";
 /*0E7A*/char superTmDrvName[] = "SUPERTM.DRV";
-/*0E86*/unsigned far *superTmDrvCode = 0;/*SUPERTM.DRV in memory: its header*/
+/*0E86*/uint16 far *superTmDrvCode = 0;/*SUPERTM.DRV in memory: its header*/
 /*0E8A*/void far *D_0E8A = 0;/*not used*/
 /*TM.DRV's entry points, by header offset (+02, +04, +06: OSIDATA.ASM); tmEntryXX: not called*/
 /*0E8E*/tDrvFunc drvColorsUsed = 0;/*+08 used[c] = 1 for each colour c in a surface's window*/

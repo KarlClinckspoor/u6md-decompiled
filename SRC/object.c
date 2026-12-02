@@ -181,7 +181,7 @@ extern unsigned char Time_H;
 extern unsigned char Active;
 extern int32 GameFlags;/*0x10: in a dream*/
 #define IN_DREAM (GameFlags & 0x10)
-extern struct { unsigned a:4, psychic:4, c:4, d:4; } Talents[];
+extern struct { uint16 a:4, psychic:4, c:4, d:4; } Talents[];
 extern int16 DreamStage;
 extern unsigned char TalkFlags[];
 /*when set, GiveObj refuses instead of dropping what does not fit*/

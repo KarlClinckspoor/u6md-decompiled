@@ -5,12 +5,14 @@
  * addresses moved.
  */
 
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
 /*a sparkle (12 bytes)*/
 struct tSprite {
-	int frame;/*+00 -1: free*/
-	int x;/*+02*/
-	int y;/*+04*/
-	int kind;/*+06*/
+	int16 frame;/*+00 -1: free*/
+	int16 x;/*+02*/
+	int16 y;/*+04*/
+	int16 kind;/*+06*/
 	void far *sound;/*+08*/
 };
 
@@ -22,7 +24,7 @@ extern StopSound(void far *, int);/*stops a sound*/
 extern void far *PlaySound(void far *snd, int, int, int pan, int, int);/*plays a sound*/
 
 /*0DF4*/unsigned char sparkleSound[] = {0x00, 0x80, 0x40, 0x40, 0x3c, 0x00};/*the sound of a sparkle*/
-/*0DFA*/int D_0DFA = 0;/*not used: a zero word after the sound (in SAVAGE.EXE it follows the same data, kept there in OSIDATA.ASM)*/
+/*0DFA*/int16 D_0DFA = 0;/*not used: a zero word after the sound (in SAVAGE.EXE it follows the same data, kept there in OSIDATA.ASM)*/
 
 /*C_0DBF_0000*/void ClearSprites() {
 	int i;

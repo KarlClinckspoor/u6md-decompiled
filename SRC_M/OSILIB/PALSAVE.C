@@ -4,7 +4,9 @@
  * Savage Empire's SRC_S/OSILIB/PALSAVE.C (SAVAGE.EXE 0737); here an entry is addressed as
  * (int)savedPalette + i * 6. savedPalette (600h bytes) is defined in LIB/drvdata.c.
  */
-struct tRGB { int r, g, b; };
+#include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+
+struct tRGB { int16 r, g, b; };
 
 extern void (pascal *drvGetPalette)(int index, struct tRGB *c);/*driver: get a palette entry*/
 extern void (pascal *drvSetPalette)(int index, struct tRGB *c);/*driver: set a palette entry*/
