@@ -1,14 +1,11 @@
-/* Savage Empire's MCGA graphics driver (VGA mode 13h) rewritten in C: in Martian Dreams' port for
- * now, as it is in u6se-decompiled. Martian Dreams' own driver (SYSTEM.LZC entry 0, type E0h:
- * stored, 13844 bytes) is a close relative, 332 bytes longer; this C becomes it in
- * docs/PORT_PLAN.md's Phase E, checked against that binary as port/tests/mcga_diff.py checks
- * Savage Empire's. Until then the text below describes Savage Empire's driver.
+/* Martian Dreams' MCGA graphics driver (VGA mode 13h) rewritten in C, from Savage Empire's
+ * (u6se-decompiled's port/gfx) with Ultima VI's parts put back (mcga.c's top comment).
  *
- * In DOS the driver is a separate binary, entry 0 of SYSTEM.LZC (LZW compressed, 13512
- * bytes once unpacked), that InitGraphicsDriver (SRC/gfx.c) loads at run time and calls
+ * In DOS the driver is a separate binary, entry 0 of SYSTEM.LZC (stored, type E0h: 13844
+ * bytes), that InitGraphicsDriver (SRC/gfx.c) loads at run time and calls
  * through a far pointer whose offset is patched with the entry number (SRC/gr.h). It is a
  * 27-entry jump table (3 bytes an entry) followed by its data and code; everything is
- * reached as CS:xxxx. It is Ultima VI's U6MCGA.DRV with a few changes (mcga.c's top comment;
+ * reached as CS:xxxx. It is Ultima VI's U6MCGA.DRV with one change (mcga.c's top comment;
  * Ultima VI's driver is described in u6-decompiled's docs/port/MCGA_DRIVER.md).
  * The game is built with Turbo C -mm -p: medium model (near data, far code) and the Pascal
  * calling convention, so arguments are pushed left to right and the driver pops them
@@ -155,7 +152,7 @@ uint8_t *mcga_screen(void);
 int mcga_mode13(void);
 /* The driver's segment (64 KB, the tables at their DOS offsets); for tests and debugging. */
 uint8_t *mcga_segment(void);
-/* Optional, before GRDRV_00: the unpacked driver (SYSTEM.LZC entry 0, 13512 bytes; D_ED10.p
+/* Optional, before GRDRV_00: the driver (SYSTEM.LZC entry 0, 13844 bytes; GrDriver.p
  * in the port, see SRC/gr.h's GR_INIT). GRDRV_00 then starts from these bytes instead of the built-in copy of the data,
  * so that even reads of the original's code bytes (tables indexed out of range by bad
  * arguments) give the same values as in DOS. */

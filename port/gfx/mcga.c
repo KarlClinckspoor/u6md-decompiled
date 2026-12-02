@@ -1,15 +1,19 @@
-/* replaces Savage Empire's VGA graphics driver (entry 0 of SYSTEM.LZC, 13512 bytes once
- * unpacked): the MCGA (VGA 320x200x256) driver (mcga.h).
+/* replaces Martian Dreams' VGA graphics driver (entry 0 of SYSTEM.LZC, stored (type E0h),
+ * 13844 bytes): the MCGA (VGA 320x200x256) driver (mcga.h).
  *
- * Savage Empire's driver is Ultima VI's U6MCGA.DRV (whose C this file started from, see
- * u6-decompiled's docs/port/MCGA_DRIVER.md) with a few changes: the tile loader asks for
- * disk 64h (DISK_confirm) where U6's asks for 5, GR_INIT_MEMORY asks for disk 65h after the
- * map tiles and loads no ANIMMASK.VGA, GR_ANIMATE_TILES (3Fh) is a plain RETF, and
- * GR_FADE_TO_SCREEN (48h) takes a destination x, y; the code from 2249h on is shifted (and
- * some PUSH BP/MOV BP,SP and NOPs dropped), so the tables after it are at other offsets.
+ * Martian Dreams' driver is Ultima VI's U6MCGA.DRV (u6-decompiled's docs/port/MCGA_DRIVER.md)
+ * with one change, the one Savage Empire's driver also has: GR_FADE_TO_SCREEN (48h) takes a
+ * destination x, y (30h bytes more code, so the tables from 2972h on are 30h further than
+ * U6's). Its data before the code (51h..2197h) is U6's and SE's byte for byte. This file is
+ * Savage Empire's C (u6se-decompiled's port/gfx/mcga.c) with U6's parts put back: the tile
+ * loader asks for disk 5 (DISK_confirm; SE's asks for 64h), GR_INIT_MEMORY asks for no disk
+ * after the map tiles (SE's: 65h) and loads ANIMMASK.VGA into the 80h paragraphs before the
+ * sprite slots (Martian Dreams has no such file: the load fails, and nothing calls 3Fh),
+ * and GR_ANIMATE_TILES (3Fh) is U6's (SE's is a RETF).
  *
  * Written as a close transcription of the original's code: the comments give the
- * original's offsets (in SE's image), the driver's variables live in drv[] at their DOS
+ * original's offsets (in SE's image; Martian Dreams' entry points are its jump table's, at
+ * 0..50h), the driver's variables live in drv[] at their DOS
  * offsets (so that tables indexed with out-of-range arguments read what DOS would read),
  * registers that wrap are uint16_t, and every memory access goes through segment:offset
  * with a 16-bit offset. port/tests/mcga_diff.py compares it with the original.
@@ -45,16 +49,20 @@ enum {
 	O_N_OBJTILES = 0x2215,
 	O_N_TILEINDX = 0x2222,
 	O_N_MASKTYPE = 0x222F,
-	O_N_ANIMMASK = 0x223C,   /* (still in the image; SE's GR_INIT_MEMORY does not load it) */
-	O_SPRSEG     = 0x26A0,   /* word[16]: sprite slot segments (256 bytes each) */
-	O_PIVX       = 0x26C0,   /* word: pivot x * 8 (GRDRV_33) */
-	O_PIVY       = 0x26C2,
-	O_SIN        = 0x26C4,   /* signed byte[128]: 64 * sin(2 pi i / 128) */
-	O_LFSR       = 0x28D0,   /* word[]: LFSR taps by bit count - 2 (GRDRV_48) */
-	O_FADEOFS    = 0x2952,   /* word: GRDRV_48's destination - source offset on the screen */
-	O_COLOR      = 0x2A70,   /* word: color in both bytes (GRDRV_06) */
-	O_CODEX      = 0x2C50,   /* word[8]: start angles of GRDRV_4E */
-	O_PTRTMP     = 0x2E44    /* byte[0x140]: GRDRV_30 clipped run */
+	O_N_ANIMMASK = 0x223C,
+	O_SPRSEG     = 0x26C0,   /* word[16]: sprite slot segments (256 bytes each) */
+	O_PIVX       = 0x26E0,   /* word: pivot x * 8 (GRDRV_33) */
+	O_PIVY       = 0x26E2,
+	O_SIN        = 0x26E4,   /* signed byte[128]: 64 * sin(2 pi i / 128) */
+	O_LFSR       = 0x28F0,   /* word[]: LFSR taps by bit count - 2 (GRDRV_48) */
+	O_FADEOFS    = 0x2972,   /* word: GRDRV_48's destination - source offset on the screen */
+	O_COLOR      = 0x2AA0,   /* word: color in both bytes (GRDRV_06) */
+	O_ANIMSRC    = 0x2C30,   /* word[32]: tile * 2 (GRDRV_3F) */
+	O_ANIMDST    = 0x2C70,   /* word[32]: tile * 2 */
+	O_ANIMMSK    = 0x2CB0,   /* word[32]: offset in ANIMMASK.VGA */
+	O_ANIMMASK   = 0x2CF0,   /* word: segment of ANIMMASK.VGA (= O_PAGES_END) */
+	O_CODEX      = 0x2DA0,   /* word[8]: start angles of GRDRV_4E */
+	O_PTRTMP     = 0x2F94    /* byte[0x140]: GRDRV_30 clipped run */
 };
 
 static uint8_t cs8(uint16_t o) { return drv[o]; }
@@ -182,12 +190,17 @@ static const int8_t init_sin[128] = {
 	-64, -64, -64, -63, -63, -62, -61, -60, -59, -58, -56, -55, -53, -51, -49, -47,
 	-45, -43, -41, -38, -36, -33, -30, -27, -24, -22, -19, -16, -12, -9, -6, -3
 };
-/* 28D0: maximal-length Galois taps for 2..16 bits */
+/* 28F0: maximal-length Galois taps for 2..16 bits */
 static const uint16_t init_lfsr[15] = {
 	0x0003, 0x0006, 0x000C, 0x0014, 0x0030, 0x0060, 0x00B8, 0x0110,
 	0x0240, 0x0500, 0x0CA0, 0x1B00, 0x3500, 0x6000, 0xB400
 };
-/* 2C50 */
+/* 2C30: the water tile each shore tile 10h..2Fh takes its animated pixels from (U6's) */
+static const uint8_t init_animsrc[32] = {
+	0x0B, 0x0B, 0x0D, 0x0D, 0x0F, 0x0F, 0x09, 0x09, 0x0D, 0x0F, 0x0B, 0x09, 0x0B, 0x0D, 0x0F, 0x09,
+	0x0D, 0x0F, 0x0F, 0x09, 0x09, 0x0B, 0x0B, 0x0D, 0x09, 0x0B, 0x0F, 0x0D, 0x0D, 0x0F, 0x09, 0x0B
+};
+/* 2DA0 */
 static const uint16_t init_codex[8] = { 0x000, 0x03D, 0x081, 0x0BF, 0x104, 0x142, 0x17E, 0x1C3 };
 static const char init_names[] = "maptiles.vga\0objtiles.vga\0tileindx.vga\0masktype.vga\0animmask.vga";
 static const uint8_t init_header[6] = { 0x00, 0x00, 0x40, 0x01, 0xC8, 0x00 };
@@ -216,6 +229,11 @@ static void load_image(void)
 		drv[O_SIN + i] = (uint8_t)init_sin[i];
 	for (i = 0; i < 15; i++)
 		cs16w((uint16_t)(O_LFSR + 2 * i), init_lfsr[i]);
+	for (i = 0; i < 32; i++) {
+		cs16w((uint16_t)(O_ANIMSRC + 2 * i), (uint16_t)(init_animsrc[i] * 2));
+		cs16w((uint16_t)(O_ANIMDST + 2 * i), (uint16_t)((0x10 + i) * 2));
+		cs16w((uint16_t)(O_ANIMMSK + 2 * i), (uint16_t)(i * 0x40));
+	}
 	for (i = 0; i < 8; i++)
 		cs16w((uint16_t)(O_CODEX + 2 * i), init_codex[i]);
 }
@@ -526,19 +544,19 @@ void GRDRV_21(void) { }                  /* 34C7: RETF */
 void GRDRV_24(void) { }                  /* 2C4A: RETF */
 void GRDRV_27(int16_t a) { (void)a; }    /* 2C4B: RETF, does not pop its argument */
 
-/* 2Ah (259E): GR_INIT_MEMORY: loads the map tiles, the tile index and mask types, makes
- * the rest a cache of 2 KB pages for the object tiles, then 80h paragraphs (U6's shore
- * animation masks: unused here, nothing is loaded there) and 16 sprite slots */
+/* 2Ah (25A2 in MD's image): GR_INIT_MEMORY: loads the map tiles, the tile index and mask
+ * types, makes the rest a cache of 2 KB pages for the object tiles, then 80h paragraphs for
+ * the shore animation masks (ANIMMASK.VGA, as U6's driver loads them) and 16 sprite slots */
 int16_t GRDRV_2A(uint16_t seg, uint16_t size)
 {
 	uint16_t ax, bx, n, pg, last, i;
+	int16_t r;
 
 	if (size < 0x3000)
 		return 0;
 	info.pDriverMem = dos_mk_fp(seg, 0);   /* CS:0074 = seg (offset 0) */
 	cs16w(0x74, seg);
 	cb_load((char *)drv + O_N_MAPTILES, dos_mk_fp(seg, 0), 1);
-	cb_disk(0x65);
 	cb_load((char *)drv + O_N_TILEINDX, drv + O_TILESEG, 0);
 	cb_load((char *)drv + O_N_MASKTYPE, drv + O_MASKTYPE, 1);
 	ax = (uint16_t)(cs16(O_TILESEG + 0x200 * 2) + seg);
@@ -551,6 +569,7 @@ int16_t GRDRV_2A(uint16_t seg, uint16_t size)
 	n = (uint16_t)(n - 3);
 	bx = (uint16_t)((uint16_t)(n << 7) + ax);
 	cs16w(O_PAGES_END, bx);
+	cs16w(O_ANIMMASK, bx);
 	bx = (uint16_t)(bx + 0x80);
 	for (i = 0; i < 16; i++) {
 		cs16w((uint16_t)(O_SPRSEG + 2 * i), bx);
@@ -571,8 +590,10 @@ int16_t GRDRV_2A(uint16_t seg, uint16_t size)
 	pg = cs16(O_CACHE);
 	wr16(seg_of(last), 2, pg);
 	wr16(seg_of(pg), 0, last);
+	/* AX: what the loader returns (GAME.EXE's LoadFileGr: 0) */
+	r = cb_load((char *)drv + O_N_ANIMMASK, dos_mk_fp(cs16(O_ANIMMASK), 0), 1);
 	flush();
-	return (int16_t)last;   /* AX = ES, the last page */
+	return r;
 }
 
 /* evict the tiles of the page at segment pg (2272, 23D0) */
@@ -608,7 +629,7 @@ static uint16_t tile_load(uint16_t bx)
 		uint32_t pos;
 
 		evict(lru);
-		cb_disk(0x64);   /* U6's asks for 5 (DISK_MAP) */
+		cb_disk(5);   /* as U6's (SE's asks for 64h) */
 		h = (uint16_t)cb_open((char *)drv + O_N_OBJTILES);
 		blk = cs16((uint16_t)(O_BLOCKOFS + 2 * cs8((uint16_t)(O_BLOCKNUM + tile))));
 		pos = (uint32_t)blk << 4;
@@ -837,9 +858,40 @@ void GRDRV_39(int16_t slot, int16_t x, int16_t y)
 
 void GRDRV_3C(void) { }   /* 28C8: RETF */
 
-/* 3Fh (2C49): RETF. (Ultima VI's GR_ANIMATE_TILES animates its shore tiles here with
- * ANIMMASK.VGA's masks; Savage Empire's gr.h has no macro for it.) */
-void GRDRV_3F(void) { }
+/* 3Fh (2D5F in MD's image): GR_ANIMATE_TILES, U6's: copy the water pixels of tiles 9/B/D/F
+ * into the shore tiles 10h..2Fh through ANIMMASK.VGA's masks (copy, skip, copy, ... byte
+ * counts, 0 ends). Martian Dreams' gr.h has no macro for it. */
+void GRDRV_3F(void)
+{
+	Seg mk = seg_of(cs16(O_ANIMMASK));
+	int k;
+
+	for (k = 0; k < 32; k++) {
+		Seg s = seg_of(cs16((uint16_t)(cs16((uint16_t)(O_ANIMSRC + 2 * k)) + O_TILESEG)));
+		Seg d = seg_of(cs16((uint16_t)(cs16((uint16_t)(O_ANIMDST + 2 * k)) + O_TILESEG)));
+		uint16_t bx = cs16((uint16_t)(O_ANIMMSK + 2 * k)), si = 0, di = 0;
+		uint8_t n;
+
+		n = rd8(mk, bx++);
+		copy(d, di, s, si, n);
+		si = (uint16_t)(si + n);
+		di = (uint16_t)(di + n);
+		for (;;) {
+			n = rd8(mk, bx++);
+			if (!n)
+				break;
+			si = (uint16_t)(si + n);
+			di = (uint16_t)(di + n);
+			n = rd8(mk, bx++);
+			if (!n)
+				break;
+			copy(d, di, s, si, n);
+			si = (uint16_t)(si + n);
+			di = (uint16_t)(di + n);
+		}
+	}
+	flush();
+}
 
 /* 42h (24D5): GR_PUT_TILE into the back buffer at x,y. Tile bits 11-12: 0 normal; else
  * only the tile's black (0) pixels, drawn in 0Bh (800h), 0Ch (1000h) or 09h (1800h). */
