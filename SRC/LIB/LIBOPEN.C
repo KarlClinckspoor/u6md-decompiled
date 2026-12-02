@@ -50,7 +50,13 @@ extern int32 pascal DOS_seek(int handle, int32 pos, int whence);
 		goto fail;
 	/* through a near pointer: the original computes the long difference
 	   (add/adc) and keeps its low word, where an int cast gives dec ax */
+#ifdef __TURBOC__
 	count = (int)(void near *)(first / 4 - 1);
+#else
+	/* the host: the low word, as Turbo C's int keeps it (the first offset's high byte is its
+	   type, so the long can be negative: MDCURSOR.PTR's C1000008h gives 1) */
+	count = (int16)(first / 4 - 1);
+#endif
 	if (index >= count) {
 		osiError = 3;
 		goto fail;

@@ -8,4 +8,9 @@
    entries from there (its host branch, Phase E) */
 #include "strax.h"
 
+/* runtime/sys/borland.c defines a PartyListTop of its own (Ultima VI's SEG_155X.ASM byte, which
+   the runtime kept from Ultima VI's port); Martian Dreams' status.c has a variable of that name
+   too, which the host build renames */
+#define PartyListTop md_PartyListTop
+
 #endif

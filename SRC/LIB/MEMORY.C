@@ -28,6 +28,10 @@ extern void far *HEAP_alloc(int32 size, int flags);
 extern void HEAP_free(void far *p);
 extern int32 HEAP_size(void far *p);
 extern int16 heapReady;
+#ifndef __TURBOC__
+extern int EMS_isVirtual(void far *p);	/* the port's (runtime/wou/ems.c) */
+extern void *EMS_mappedPtr(void);
+#endif
 extern int32 HEAP_totalFree(void);
 extern int32 HEAP_largestFree(void);
 
@@ -100,7 +104,13 @@ extern int32 HEAP_largestFree(void);
 /* free what MEM_alloc allocated (an EMS pointer has segment C000h-FFFFh) */
 /*C_2A04_012F*/void MEM_free(void far *p)
 {
+#ifdef __TURBOC__
 	if ((((unsigned)((uint32)p >> 16)) & 0xC000) == 0xC000) {
+#else
+	/* the host: the port's EMS heap gives virtual pointers of its own (runtime/wou/ems.c), which it
+	   tells apart; the conventional heap's are the DOS arena's, below C000h */
+	if (EMS_isVirtual(p)) {
+#endif
 		EMS_free(p);
 		EMS_merge(p);
 	} else
@@ -114,6 +124,7 @@ extern int32 HEAP_largestFree(void);
 	int32 saved;
 	int32 far *q;
 
+#ifdef __TURBOC__
 	if ((((unsigned)((uint32)p >> 16)) & 0xC000) == 0xC000) {
 		saved = emsMapped;
 		q = EMS_map(p);
@@ -121,6 +132,16 @@ extern int32 HEAP_largestFree(void);
 		EMS_map(saved);
 		return len;
 	}
+#else
+	/* the host: as MEM_free; the mapping saved as the port's pointer (emsMapped is DOS's words) */
+	if (EMS_isVirtual(p)) {
+		void *savedPtr = EMS_mappedPtr();
+		q = EMS_map(p);
+		len = q[-1] & 0xFFFFFFFEL;
+		EMS_map(savedPtr);
+		return len;
+	}
+#endif
 	return HEAP_size(p);
 }
 

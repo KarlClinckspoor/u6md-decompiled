@@ -15,6 +15,10 @@ extern void far *emsMapped;/*the virtual pointer mapped in (LIB/EMSALLOC.ASM)*/
 extern void far *EMS_map(void far *p);/*maps virtual pointer p in, returns its real address*/
 extern void far * pascal EMS_next(void far *p);/*the block after p; 0 at the end (LIB/EMSNEXT.ASM)*/
 extern int32 pascal PtrToLinear(void far *p);/*LIB/PTRLIN.ASM*/
+#ifndef __TURBOC__
+extern void *EMS_mappedPtr(void);	/* the port's (runtime/wou/ems.c) */
+extern void *EMS_virtualPtr(uint16 seg, uint16 off);
+#endif
 
 /*joins every free block that follows a free block to it, from the first block of the heap
   up to the block at limit; the mapping is left as it was*/
@@ -29,8 +33,14 @@ extern int32 pascal PtrToLinear(void far *p);/*LIB/PTRLIN.ASM*/
 	char far *r;
 
 	end = PtrToLinear(limit);
+#ifdef __TURBOC__
 	saved = emsMapped;
 	p = (void far *)0xc0000004L;
+#else
+	/* the host: the port's EMS pointers are its own (runtime/wou/ems.c), emsMapped DOS's words */
+	saved = EMS_mappedPtr();
+	p = EMS_virtualPtr(0xC000, 4);
+#endif
 	do {
 		prev = p;
 		q = EMS_map(p);

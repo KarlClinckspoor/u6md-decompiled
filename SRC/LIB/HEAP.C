@@ -28,6 +28,9 @@ struct heapent {
 extern struct heapent far * pascal LinearToPtr(int32 linear);
 extern int32 pascal PtrToLinear(void far *p);
 extern void pascal MemMove(void far *dest, void far *src, unsigned n);
+#ifndef __TURBOC__
+void md_heap_place(int32 size);	/* the port's (port/game/rpport.c) */
+#endif
 
 /* farcoreleft(), recorded. The library is compiled without -p, GAME's C with it, so replay.c's
    rp_value is pascal: under Turbo C (the replay build) this module calls it by its pascal link
@@ -117,13 +120,21 @@ extern uint32 far pascal RP_VALUE(int id, uint32 v);
 		/* the free DOS memory, an input (GAME.EXE's replay build records it: SRC/hookgame.h's
 		   RV_FARCORE; in the DOS build the original tokens) */
 		heapLength = HEAP_FARCORE();
+#ifndef __TURBOC__
+		md_heap_place(heapLength);	/* the port: farmalloc gives it where DOS did (port/game/rpport.c) */
+#endif
 		heapBlock = 0;
 		if (heapSpareEntries * 8 < heapLength)
 			heapBlock = farmalloc(heapLength);
 		if (heapBlock) {
 			heapReady++;
 			heapStart = PtrToLinear(heapBlock);
+#ifdef __TURBOC__
 			if (*(int16 far *)0x00400013L == 0x270) {
+#else
+			/* the host: the BIOS data area in the DOS arena (the port puts DOS's 640 there) */
+			if (*(int16 far *)MK_FP(0x40, 0x13) == 0x270) {
+#endif
 				heapMovedBytes = 0x9C000L - (heapLength + heapStart);
 				heapLength = 0x98000L - (heapMovedBytes + heapStart);
 				if (heapSpareEntries * 8 < heapLength) {
