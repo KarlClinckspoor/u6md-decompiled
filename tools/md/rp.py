@@ -33,8 +33,19 @@ in both. The replay build records when there is no REPLAY.IN and replays when th
 
 compare, show and log are Exhume's tools/replay.py with --config exhume.toml.
 
-The port's commands (port, suite, verify, golden, ...) come with the port (docs/PORT_PLAN.md,
-Phases D-I).
+The port's commands (docs/PORT_PLAN.md, Phase E; verify, golden and the rest come later):
+
+    python3 tools/md/rp.py port REC OUT               replay REC in the port (--dos-replay) from the saved
+                                                      game DOS ran it from, and compare its dumps and saved
+                                                      game with the recording's
+    python3 tools/md/rp.py suite [OUT] [--only NAME...] [--dos]
+                                                      port for every session of sessions.toml against its
+                                                      DOS recording (build/rp/NAME/rec, recorded with check
+                                                      when missing, or always with --dos)
+    python3 tools/md/rp.py port-build                 build the port (Release; MSYS2 on Windows; MD_PORT names
+                                                      a ready executable instead)
+    python3 tools/md/rp.py port-dgroup [--nm NM]      port/game/dgroup_port.c and exhume.toml's generated masks
+                                                      again, from a Linux build's symbols (port/tools/gen_dgroup.py)
 
 Environment: MD_DOSBOX_X or EXHUME_DOSBOX_X (a DOSBox-X; else dosbox-x on PATH, tools/Dosbox-X,
 ../u6-decompiled/tools/Dosbox-X, or the snap's), MD_GAMEDATA. Needs Python 3.11+.
@@ -375,6 +386,164 @@ def check(out, keys=None, feed=40, rec=None, timeout=600, args='', setup=''):
     return 1 if bad else 0
 
 
+# ---- the port (Savage Empire's tools/se/rp.py) ----
+# Built with CMake in Release: on Windows with MSYS2 (win-gcc, build/port-win-gcc/md.exe), else
+# with the host's gcc (linux-gcc, build/port-linux/md). MD_PORT names a ready executable instead.
+
+def msys2(*p):
+    return os.path.join(os.environ.get('MD_MSYS2', r'C:\msys64'), *p)
+
+
+def port_env():
+    """SDL's dummy drivers; MSYS2's DLLs on PATH on Windows"""
+    e = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
+    if os.name == 'nt':
+        e['PATH'] = os.pathsep.join([msys2('mingw64', 'bin'), e.get('PATH', '')])
+    return e
+
+
+def port_build():
+    """builds the port; returns its executable"""
+    if os.environ.get('MD_PORT'):
+        return os.environ['MD_PORT']
+    src = os.path.join(ROOT, 'port')
+    if os.name == 'nt':
+        b = os.path.join(ROOT, 'build', 'port-win-gcc')
+        cmake = msys2('ucrt64', 'bin', 'cmake.exe')
+        cfg_ = [cmake, '-S', src, '-B', b, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
+                '-DCMAKE_MAKE_PROGRAM=' + msys2('ucrt64', 'bin', 'ninja.exe'),
+                '-DCMAKE_C_COMPILER=' + msys2('mingw64', 'bin', 'gcc.exe'),
+                '-DSDL2_DIR=' + msys2('mingw64', 'lib', 'cmake', 'SDL2').replace('\\', '/')]
+        exe = os.path.join(b, 'md.exe')
+        e = dict(os.environ, PATH=os.pathsep.join([msys2('mingw64', 'bin'), msys2('ucrt64', 'bin'),
+                                                   os.environ.get('PATH', '')]))
+    else:
+        b = os.path.join(ROOT, 'build', 'port-linux')
+        cfg_ = ['cmake', '-S', src, '-B', b, '-DCMAKE_C_COMPILER=gcc', '-DCMAKE_BUILD_TYPE=Release']
+        exe = os.path.join(b, 'md')
+        e = None
+    for cmd in (cfg_, [cfg_[0], '--build', b, '-j8']):
+        r = subprocess.run(cmd, env=e, capture_output=True, text=True, errors='replace')
+        if r.returncode:
+            sys.exit('rp: the port did not build (%s):\n%s' % (b, (r.stdout + r.stderr)[-3000:]))
+    return exe
+
+
+def port_dgroup(nmf=None):
+    """regenerates the port's DGROUP table and exhume.toml's generated masks (port/tools/
+    gen_dgroup.py --masks) from a Linux port build's symbols (nm -S: an ELF build's give every
+    object's size, a PE build's do not), then builds the port again with it. NMF: that nm's
+    output, made elsewhere (on Windows, in WSL: nm -S --defined-only build/port-linux/md)"""
+    if not nmf:
+        if os.name == 'nt':
+            sys.exit('rp: port-dgroup needs a Linux build\'s symbols (MinGW\'s nm gives no sizes): in WSL, '
+                     'nm -S --defined-only build/port-linux/md > build/port.nm, then rp.py port-dgroup --nm build/port.nm')
+        exe = port_build()
+        nmf = os.path.join(ROOT, 'build', 'port.nm')
+        r = subprocess.run(['nm', '-S', '--defined-only', exe], capture_output=True, text=True)
+        if r.returncode:
+            sys.exit('rp: nm failed: %s' % r.stderr[-300:])
+        open(nmf, 'w').write(r.stdout)
+    if subprocess.run([sys.executable, os.path.join(ROOT, 'port', 'tools', 'gen_dgroup.py'), '--nm', nmf, '--masks']).returncode:
+        return 1
+    port_build()
+    return 0
+
+
+def port_replay(rec, out, timeout=1800, stage=None, args=None):
+    """replays REC (a RECORD.OUT of the replay DOS build) in the port (--dos-replay), from the
+    saved game DOS ran it from: a fresh home folder with the game folder's SAVEGAME and the stage
+    over it, the game folder as --data; STATE.OUT and the home's SAVEGAME go to OUT, the port's
+    output to OUT/port.log. ARGS: GAME.EXE's command line (default: args.txt beside REC)"""
+    if not os.path.isfile(rec):
+        sys.exit('rp: no recording %s' % rec)
+    exe = port_build()
+    stage = stage or stage_for(rec_setup(rec))
+    args = rec_args(rec) if args is None else args
+    out = os.path.abspath(out)
+    home = os.path.join(out, 'home')
+    shutil.rmtree(home, ignore_errors=True)
+    os.makedirs(home)
+    sg = [n for n in os.listdir(gamedata()) if n.upper() == 'SAVEGAME']
+    if sg:
+        shutil.copytree(os.path.join(gamedata(), sg[0]), os.path.join(home, 'SAVEGAME'))
+    shutil.copytree(stage, home, dirs_exist_ok=True)
+    clean_out(out)
+    a = ['--data', gamedata(), '--home', home, '--hidden', '--dos-replay', os.path.abspath(rec)]
+    if args:
+        a += ['--game-args', args]
+    print('rp: replaying %s in the port (%s)' % (rec, exe))
+    t0 = time.time()
+    try:
+        r = subprocess.run([exe] + a, capture_output=True, text=True, errors='replace', timeout=timeout, env=port_env())
+    except subprocess.TimeoutExpired:
+        sys.exit('rp: the port did not finish within %d s' % timeout)
+    open(os.path.join(out, 'port.log'), 'w').write(r.stdout + r.stderr)
+    names = names_in(home)
+    if 'STATE.OUT' in names:
+        shutil.move(os.path.join(home, names['STATE.OUT']), os.path.join(out, 'STATE.OUT'))
+    if 'SAVEGAME' in names:
+        shutil.copytree(os.path.join(home, names['SAVEGAME']), os.path.join(out, 'SAVEGAME'))
+    print('rp: the port exited with %d after %.0f s' % (r.returncode, time.time() - t0))
+    if not os.path.exists(os.path.join(out, 'STATE.OUT')):
+        print('rp: the port wrote no STATE.OUT (%s)' % os.path.join(out, 'port.log'))
+        return r.returncode or 1
+    return r.returncode
+
+
+def dgroup_para():
+    """DGROUP's paragraph in the replay build's map (its _DATA segment's start)"""
+    import re
+    t = open(os.path.join(WORK, 'RGAME.MAP'), encoding='latin-1').read()
+    m = re.search(r'^\s*([0-9A-F]{5})H\s+[0-9A-F]{5}H\s+[0-9A-F]{5}H\s+_DATA\s+DATA', t, re.M)
+    return int(m.group(1), 16) >> 4 if m else None
+
+
+def port_check(rec, out, timeout=1800):
+    """replays REC in the port and compares its dumps and saved game with the DOS recording's"""
+    seg = cfg().get('segments', {}).get('first_block_para')
+    if dgroup_para() != seg:
+        sys.exit('rp: RGAME.MAP\'s DGROUP is at %04Xh, exhume.toml\'s [replay.segments] first_block_para %s: '
+                 'update it (and rp.py port-dgroup)' % (dgroup_para() or 0, '%04Xh' % seg if seg else 'unset'))
+    if port_replay(rec, out, timeout):
+        return 1
+    d = os.path.dirname(os.path.abspath(rec))
+    print('== compare DOS %s, port %s' % (d, out))
+    bad = exhume('compare', d, out) != 0
+    print('== saves')
+    bad += exhume('saves', d, out) != 0
+    print('rp: port %s' % ('DIFFERS from DOS' if bad else 'matches DOS: identical'))
+    return 1 if bad else 0
+
+
+def suite(out, only=None, dos=False, timeout=1800):
+    """every session of sessions.toml (not the _private ones) checked in the port against its DOS
+    recording (build/rp/NAME/rec; made with check when missing, or always with dos): identical
+    dumps and saved games. Prints a table; returns 1 if anything differs"""
+    out = os.path.abspath(out)
+    sessions = {n: s for n, s in tomllib.load(open(SESSIONS, 'rb')).items() if not n.startswith('_')}
+    results = []
+    for name, s in sessions.items():
+        if only and name not in only:
+            continue
+        ck = os.path.join(ROOT, 'build', 'rp', name)
+        rec = os.path.join(ck, 'rec', 'RECORD.OUT')
+        if dos or not os.path.exists(rec):
+            ok = check(ck, s['keys'], s.get('feed') or 40, None, s.get('timeout', 600), args=s.get('args', ''),
+                       setup=s.get('setup', '')) == 0
+            results.append((name, 'DOS: recording and two replays identical', ok))
+            if not ok:
+                continue
+        ok = port_check(rec, os.path.join(out, name), timeout) == 0
+        results.append((name, 'port: identical to DOS', ok))
+    print('\n== suite')
+    for name, what, ok in results:
+        print('%-24s %-46s %s' % (name, what, 'ok' if ok else 'FAILED'))
+    failed = sum(1 for r in results if not r[2])
+    print('rp: %d checks, %d failed' % (len(results), failed))
+    return 1 if failed else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -393,6 +562,11 @@ def main():
             p.add_argument('--rec')
     p = sub.add_parser('stage'); p.add_argument('--session'); p.add_argument('--setup')
     p = sub.add_parser('replay'); p.add_argument('rec'); p.add_argument('out'); p.add_argument('--timeout', type=int, default=600)
+    p = sub.add_parser('port'); p.add_argument('rec'); p.add_argument('out'); p.add_argument('--timeout', type=int, default=1800)
+    p = sub.add_parser('suite'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'suite'))
+    p.add_argument('--only', nargs='+'); p.add_argument('--dos', action='store_true'); p.add_argument('--timeout', type=int, default=1800)
+    p = sub.add_parser('port-dgroup'); p.add_argument('--nm')
+    sub.add_parser('port-build')
     p = sub.add_parser('compare'); p.add_argument('a'); p.add_argument('b')
     p = sub.add_parser('show'); p.add_argument('state'); p.add_argument('pngdir', nargs='?')
     p = sub.add_parser('log'); p.add_argument('rec')
@@ -425,6 +599,15 @@ def main():
         return check(a.out, keys, feed, rec, a.timeout, args=args, setup=setup)
     if a.cmd == 'replay':
         return replay(a.rec, a.out, a.timeout)
+    if a.cmd == 'port':
+        return port_check(a.rec, a.out, a.timeout)
+    if a.cmd == 'suite':
+        return suite(a.out, a.only, a.dos, a.timeout)
+    if a.cmd == 'port-dgroup':
+        return port_dgroup(a.nm)
+    if a.cmd == 'port-build':
+        print(port_build())
+        return 0
     if a.cmd == 'compare':
         return exhume('compare', a.a, a.b, '--same-build')
     if a.cmd == 'show':

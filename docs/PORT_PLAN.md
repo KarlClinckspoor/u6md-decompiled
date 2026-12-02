@@ -139,8 +139,27 @@ Status (2026-12-02):
 - Test set-ups: `tools/md/mdsave.py` (Ultima VI's `u6save.py` with MD's OBJLIST) edits the
   character's saved game; `rp.py`'s `setup` takes its commands and stages the result for DOS and
   the port alike (`rp.py stage --setup "..."`).
-- Still to do for the check: the port's replay commands in `rp.py` (port, verify), and the
-  sessions `walk` and `save`.
+- **The check passes** (Windows MinGW and Linux gcc, both `-O3`): `rp.py suite` replays `smoke`
+  (14 checkpoints), `walk` (56) and `save` (11) in the port, every dump identical to DOS and the
+  saved games identical file for file. `rp.py port REC OUT` checks one recording; `rp.py
+  port-dgroup --nm NM` regenerates the DGROUP table and the masks from a Linux build's symbols.
+- What it took, for the next port:
+  - Host faults in the game's C, each a host branch (the DOS bytes unchanged, gates identical):
+    pointers cast to `long` or `unsigned` (music.c's timer hook, `VOICE(n)`, main.c's
+    `GrMemorySeg`); values left in AX by functions with no `return` (`SearchArea`, `FindLoc`,
+    `COMBAT_Missile`, `PromptUseTarget`), which `-O3` turns into lost objects; visible.c's
+    `a[0][AreaOffset]` over a `[40][40]` array, which `-O3` reads as row 0 only (`AREA_SQ`).
+    UBSan at `-O3` and gcc `-Wreturn-type` in gnu99 mode found the last two kinds.
+  - The generators: gen_dgroup gave a far pointer the port keeps as DOS words (`emsMapped`) a
+    length of -4, and the copy overwrote replay.c's own variables (the first desync); gen_bss took
+    `console.c`'s `char Screen` over `main.c`'s `struct tSurface` (now the bigger host type); the
+    static callbacks in DGROUP and the driver's info (`DISK_NullCallback` in disk.c's overlay stub,
+    gfx.c's `DiskConfirm`) are in `STATIC_FUNCS`.
+  - `__ObjSerialize` saves an uninitialised stack byte (`STACK_JUNK_SET`, as Ultima VI does), so
+    the replay DOS build changed and the sessions were recorded again.
+  - Cross masks in `exhume.toml`, each with its reason: file handles, the saved int 8 vectors,
+    ObjStatus before the saved game fills it (DOS never clears BSS), and the graphics driver's
+    copies of its last call's arguments (CS:2F50..2F79, the words SE masked unexplained).
 
 ### Phase F. MARTIAN.EXE: title, introduction, character creation, ending, 2-3 days
 
