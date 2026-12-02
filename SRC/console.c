@@ -722,7 +722,7 @@ the game's flags, and the status panel colors*/
 				case 0xd0:
 					if(OBJ_FindTypeAt(0xd1, GetX(i), (GetY(i) + 1) & 0x3ff) < 0) {
 						obj = AddMapObj(0x4d1, 0, 0, GetX(i), (GetY(i) + 1) & 0x3ff, MapZ);
-						ObjStatus[obj] &= ~0x20;
+						OBJ_STATUS_AND(obj, ~0x20);/*-1 when AddMapObj fails (CODE_REVIEW CR-026, mdport.h)*/
 					}
 				break;
 				case 0xe9:

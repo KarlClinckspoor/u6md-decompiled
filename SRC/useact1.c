@@ -645,7 +645,7 @@ extern int16 TargetDist;/*distance of the last target (use.c)*/
 		} else {
 			o = AddMapObj(0x123, 0, 1, GetX(pod), GetY(pod), MapZ);
 			CON_printf(MartianFallsOutMsg);
-			ObjStatus[o] &= 0xdf;
+			OBJ_STATUS_AND(o, 0xdf);/*o: -1 when AddMapObj fails (CODE_REVIEW CR-026, mdport.h)*/
 			ObjStatus[pod] |= 0x20;
 			TalkFlags[0x61] |= 8;
 		}
@@ -1095,7 +1095,7 @@ extern int16 TargetDist;/*distance of the last target (use.c)*/
  * install radium (TalkFlags[0x74] 4); hurts without gloves 0x88 or a talent
  */
 /*C_2F8D_1C20*/UseRadium(register int16 rad, register int16 on, int16 to) {
-	int16 ot, charge, npc, n, installed, owner, glove;
+	int16 ot, charge, npc, n, installed STACK_JUNK(0), owner, glove;/*installed: never set; junk 1 refuses the radium for good (CODE_REVIEW CR-027), 0 installs it*/
 
 	npc = Party[Active];
 	ot = GetType(on);

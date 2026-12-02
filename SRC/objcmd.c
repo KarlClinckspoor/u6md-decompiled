@@ -1085,6 +1085,7 @@ extern int16 SelectionIsDark;
 	int16 item, nextItem, found, x, y, objFrm, dist, w;
 	register int16 objTyp, actor;
 
+	STACK_JUNK_SET(found, 0);/*read before the first item sets it (CODE_REVIEW CR-027: the text only)*/
 	caught = 0;
 	nextItem = -1;
 	actor = Party[Active];
@@ -1359,6 +1360,7 @@ extern int16 SelectionIsDark;
 	int16 itemTyp, dirMoved, actorX, actorY, targetTyp, pushRet;
 	register int16 obj, objTyp;
 
+	STACK_JUNK_SET(obj, 0);/*the map branch names obj before it is set: on the host, junk indexes past the tables (CODE_REVIEW CR-027)*/
 	unused = 0;
 	if(SelectionObj == -1 || SelectionObj == InvenOwner) {
 		CON_printf(NothingMsg);

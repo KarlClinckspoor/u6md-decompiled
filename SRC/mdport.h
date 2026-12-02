@@ -92,4 +92,24 @@ typedef void (*tUseFunc)(int16, int16, int16);
 #define MD_FIX(f) ((enhance_on >> (f)) & 1u)
 #endif
 
+/*the DOS bytes at index -1 of two BSS tables, the high byte of the segment of the far pointer
+  before each (port/game/dosbytes.c): read and written as DOS does, where the port's [-1] would be
+  the top byte of an 8-byte pointer. ObjStatus[-1] is TalkFlagsHi's (CR-006, CR-026),
+  AnimFrameShift[-1] OrigShapeType's (CR-005). The port only*/
+#ifndef __TURBOC__
+unsigned char md_status_m1(void);
+void md_set_status_m1(unsigned char v);
+void md_set_animshift_m1(unsigned char v);
+#endif
+/*OBJ_STATUS(o), OBJ_STATUS_AND(o, m): ObjStatus[o] read, and and-ed with m, where o may be -1
+  (no object: AddMapObj failed, a map tile targeted). Under Turbo C the plain expressions*/
+#ifdef __TURBOC__
+#define OBJ_STATUS(o) ObjStatus[o]
+#define OBJ_STATUS_AND(o, m) (ObjStatus[o] &= (m))
+#else
+#define OBJ_STATUS(o) ((o) < 0 ? md_status_m1() : ObjStatus[o])
+#define OBJ_STATUS_AND(o, m) ((o) < 0 ? md_set_status_m1((unsigned char)(md_status_m1() & (m))) \
+	: (void)(ObjStatus[o] &= (m)))
+#endif
+
 #endif

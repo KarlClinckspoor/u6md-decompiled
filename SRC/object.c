@@ -1396,6 +1396,7 @@ extern unsigned char TalkFlags[];
 	int16 prev, last, objTyp, coordUse, obj, quantity, strength, weight, numInven;
 	int16 cursor, owner, type, quality;
 
+	STACK_JUNK_SET(objTyp, 0);/*the full-inventory test reads QuanType(objTyp) before it is set (CODE_REVIEW CR-020)*/
 	strength = -1;
 	if(objNum < 0 || destNum < 0)
 		return -1;
@@ -1519,6 +1520,7 @@ extern unsigned char TalkFlags[];
 	int16 quality, quantity, quanType, coordUse, dropped, x, y;
 	register int16 root, obj;
 
+	STACK_JUNK_SET(obj, 0);/*returned unset for a non-stackable type and quantity 0; talkdr.c's #T uses it (CODE_REVIEW CR-027)*/
 	dropped = 0;
 	for(root = owner; GetCoordUse(root) != LOCXYZ; root = GetAssoc(root));
 	if(owner < 0)

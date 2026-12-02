@@ -1742,7 +1742,7 @@ extern COMBAT_FireM60(int16, int16, int16, int16);
   through COMBAT_FireM60 with the player's figure turned towards the target*/
 /*C_07D1_30BA*/static COMBAT_AttackWithNextWeapon() {
 	int16 attacker, weapTyp;
-	int16 weapObj, hitResult, dir;
+	int16 weapObj, hitResult, dir STACK_JUNK(0);/*dir: set only when a target is selected; the M60 at an empty square builds the player's frame from it (CODE_REVIEW CR-013)*/
 
 	attacker = Party[Active];
 	if(NumEquipWeapons == 0)

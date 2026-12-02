@@ -406,6 +406,8 @@ static DiskConfirm(int16);
 	/*sprite position in the map buffer*/
 	int16 spr_x[MAX_MISSILES],spr_y[MAX_MISSILES];
 
+	STACK_JUNK_FILL(spr_x, 0);/*a spray draws every destination, one never in view too, before its position is set (CODE_REVIEW CR-014; Ultima VI's gfx.c)*/
+	STACK_JUNK_FILL(spr_y, 0);
 	numHits = 0;
 	unused = 0;
 	DrawMapWindow(0);

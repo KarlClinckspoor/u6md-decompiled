@@ -210,7 +210,7 @@ char *TALK_GetCharName(int16);
 	if(showName == 0 && SoloMember >= 0)
 		SoloMember = -1;
 	if((objNum >= 0x100 || objNum < 0) && CanReadObjects()) {
-		if(ObjStatus[objNum] & 1) {
+		if(OBJ_STATUS(objNum) & 1) {/*objNum -1: an empty square (CODE_REVIEW CR-050, mdport.h)*/
 			switch(GetType(objNum)) {
 				case 0xbc: case 0xbf: case 0xc0:
 					objNum = 0x72;

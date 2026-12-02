@@ -312,7 +312,7 @@ extern char far *ChunkIndexBuf;/*0x600 bytes*/
   A short write is reported as "disk full", other errors are displayed and
   a key is awaited: <CTRL+C>/<ESC> give up, any other key retries.*/
 /*C_02CD_0228*/void FileErrorHandler() {
-	int16 key;
+	int16 key STACK_JUNK(0);/*unset before the console is up or when the disk is full: 0 retries, as the replay build's zeroed stack does (CODE_REVIEW CR-027)*/
 	struct tClipInfo *savedClip;
 
 	/*end of file reached: not an error*/

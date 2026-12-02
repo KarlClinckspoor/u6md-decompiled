@@ -429,7 +429,7 @@ extern char far AarghMsg[];/*"Aargh!\n"*/
  */
 /*C_2F98_07C3*/static PanelDreamMachine(int16 obj, int16 panel) {
 	register int16 o;
-	int16 typ, frame, x, y, chair = -1, mach = -1, c = -1;
+	int16 typ, frame, x STACK_JUNK(0), y STACK_JUNK(0), chair = -1, mach = -1, c = -1;/*x, y: unset when no 0x121 is in range (CODE_REVIEW CR-027)*/
 	register int16 npc = -1;
 	int16 q = -1, solo = -1;
 
@@ -727,7 +727,16 @@ extern char far AarghMsg[];/*"Aargh!\n"*/
 		if(on < 0x100 && on >= 0 && t == 0x91) {
 			ObjShapeType[on] = (ObjShapeType[on] & 0xfc00) + 0x16c;
 			CON_printf(BecomesVisibleMsg, GetObjectString(on));
+#ifndef __TURBOC__
+		/*the port (CODE_REVIEW CR-006): paint sprayed at a map tile (on -1) tests and clears bit 1
+		  of ObjStatus[-1], in DOS the high byte of TalkFlagsHi's segment (port/game/dosbytes.c)*/
+		} else if(on < 0 && (md_status_m1() & 2)) {
+			md_set_status_m1(md_status_m1() & ~2);
+			CON_printf(BecomesVisibleMsg, GetObjectString(on));
+		} else if(on >= 0 && (ObjStatus[on] & 2)) {
+#else
 		} else if(ObjStatus[on] & 2) {
+#endif
 			ObjStatus[on] &= ~2;
 			CON_printf(BecomesVisibleMsg, GetObjectString(on));
 		} else {
@@ -1118,7 +1127,7 @@ extern char far AarghMsg[];/*"Aargh!\n"*/
  * actor (NPCStatus 0x80); n is tested uninitialised (the original's bug)
  */
 /*C_2F98_1EC7*/UseOxygenatedAir(int16 obj, register int16 on, int16 to) {
-	register int16 n;
+	register int16 n STACK_JUNK(0);/*tested before it is set: 0x10 or more wastes the air (CODE_REVIEW CR-027)*/
 	int16 t;
 
 	if((t = GetType(on)) != 0x155 && (on >= 0x100 || on < 0 || !(NPCStatus[on] & 0x80))) {

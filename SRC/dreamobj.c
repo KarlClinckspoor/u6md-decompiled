@@ -134,8 +134,20 @@ extern char DirIncrX[8], DirIncrY[8];
 	DreamAnimSteps ++;
 	if(DreamAnimSteps > 4)
 		DreamAnimSteps = 4;
+#ifndef __TURBOC__
+	/*the port (CODE_REVIEW CR-005): before the dream's stage 25h or 40h has looked the entry up
+	  (a game restored in a fresh GAME.EXE), DreamAnimEntry is -1. AnimFrameShift[-1] is then the
+	  high byte of OrigShapeType's segment in DOS, and the port moves the pointer as DOS does
+	  (port/game/dosbytes.c); AnimFrameMask[-1], Screen.bottom's high byte, is the same in both*/
+	if(DreamAnimEntry < 0) {
+		md_set_animshift_m1((unsigned char)(4 - DreamAnimSteps));
+		AnimFrameMask[DreamAnimEntry] = 3 << (unsigned char)(4 - DreamAnimSteps);
+	} else
+#endif
+	{
 	AnimFrameShift[DreamAnimEntry] = 4 - DreamAnimSteps;
 	AnimFrameMask[DreamAnimEntry] = 3 << AnimFrameShift[DreamAnimEntry];
+	}
 	if(DreamAnimSteps != 1)
 		CON_printf("...faster!\n");
 }
