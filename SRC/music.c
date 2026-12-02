@@ -60,7 +60,13 @@ typedef void (far pascal *tDrv0)(void);
 typedef struct tDrvInfo far *(far pascal *tDrvInit)(void);
 
 /*other modules*/
+#ifdef __TURBOC__
 extern void far * pascal LZC_load(char far *, int, int32, int, int32);/*(name, index, 0L, flags, 0L): load entry index of a file into memory*/
+#else
+/*the host: LZC.C's own types (Windows x64 passes the fifth argument on the stack, where a long 0
+  for a pointer leaves its upper half as it was)*/
+extern void far * pascal LZC_load(char far *name, int index, void far *out, int memflags, char far *work);
+#endif
 extern MEM_free(void far *);/*free memory loaded by LZC_load*/
 extern void far *EMS_map(void far *);/*maps (expanded memory) data, returns its address*/
 extern EMS_saveMap(void);/*saves the expanded memory mapping (0: failed)*/
@@ -136,7 +142,11 @@ extern int16 emsInUse;/*expanded memory in use*/
 
 /*the address of sound effect n, computed as a number (mov dx,offset voices / add dx,ax;
   &voices[n] gives add ax,offset)*/
+#ifdef __TURBOC__
 #define VOICE(n) ((struct tVoice *)((unsigned)voices + (n) * sizeof(struct tVoice)))
+#else
+#define VOICE(n) (&voices[n])/*the host: the (unsigned) cast would cut the pointer*/
+#endif
 
 void interrupt SoundTimer(void);
 PlaySong(void far *);
@@ -756,7 +766,13 @@ PlaySong(void far *);
 	curSong = 0;
 	musicFlags |= 1;
 	for (ch = 1; ch <= 16; ch++) {
+#ifndef __TURBOC__
+		/*the host: chanUser has 13 entries; DOS reads 13..16 from what follows it, tickTime's
+		  four bytes (little-endian on both), which the host's layout does not put there*/
+		if ((ch < 13 ? chanUser[ch] : ((unsigned char *)&tickTime)[ch - 13]) == 1)
+#else
 		if (chanUser[ch] == 1)
+#endif
 			(*drvController)(ch, 0x7b, 0);
 	}
 }
@@ -873,6 +889,7 @@ PlaySong(void far *);
 			soundCard = 0;
 		}
 		if (drvCode) {
+#ifdef __TURBOC__
 			seg = FP_SEG(drvCode);
 			drvInit = (tDrvInit)MK_FP(seg, drvCode[1]);
 			drvLoadTimbres = (tDrv1)MK_FP(seg, drvCode[2]);
@@ -884,6 +901,31 @@ PlaySong(void far *);
 			drvProgram = (tDrv2)MK_FP(seg, drvCode[8]);
 			drvEntry12 = MK_FP(seg, drvCode[9]);
 			drvEntry14 = MK_FP(seg, drvCode[10]);
+#else
+			/*the port: the driver's entries are C (runtime/wou/strax.c, the AdLib one, which takes
+			  the loaded entry's data); no other card's driver is, and without one, no music
+			  (Savage Empire's music.c)*/
+			(void)seg;
+			if (!STRAX_attach(card, drvCode)) {
+				MEM_free(drvCode);
+				if (timbreBank)
+					MEM_free(timbreBank);
+				drvCode = 0;
+				timbreBank = 0;
+				soundCard = 0;
+				return 0;
+			}
+			drvInit = (tDrvInit)STRAX_init;
+			drvLoadTimbres = (tDrv1)STRAX_loadBank;
+			drvShutdown = (tDrv0)STRAX_shutdown;
+			drvTimer = (void far *)STRAX_timer;
+			drvNote = (tDrv3)STRAX_note;
+			drvController = (tDrv3)STRAX_controller;
+			drvPitchBend = (tDrv3)STRAX_pitchBend;
+			drvProgram = (tDrv2)STRAX_program;
+			drvEntry12 = (void far *)STRAX_setPort;
+			drvEntry14 = (char far *)drvCode + drvCode[10];/*as DOS's: into the loaded image (read nowhere)*/
+#endif
 			drvInfo = (*drvInit)();
 			drvInfo->cb1 = HookVector;
 			drvInfo->cb2 = LoopDelay;
@@ -902,6 +944,10 @@ PlaySong(void far *);
 	if (!soundCard)
 		return;
 	LoadSoundDriver(name);
+#ifndef __TURBOC__
+	if (!soundCard)/*no driver: DOS went on, hooking int 8 to a routine at 0:0*/
+		return;
+#endif
 	if (soundCard == 2) {
 		(*drvProgram)(10, 0x80);
 		(*drvProgram)(11, 0x72);
@@ -927,7 +973,12 @@ PlaySong(void far *);
 	nextSong = 0;
 	musicFlags = 0;
 	disable();
+#ifdef __TURBOC__
 	HookVector(8, (void far *)(int32)SoundTimer,/*(long): seg and offset loaded into AX, DX before the pushes*/ musTimerHook, (void far *)&prevTimer);
+#else
+	/*the host: a pointer is wider than a long on 64-bit Windows, and the cast would cut it*/
+	HookVector(8, (void far *)SoundTimer, musTimerHook, (void far *)&prevTimer);
+#endif
 	HookVector(8, drvTimer, drvTimerHook, drvInfo->unk02);
 	enable();
 	sfxReady = 1;

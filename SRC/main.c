@@ -366,7 +366,12 @@ extern char far *ChunkIndexBuf;/*0x600 bytes*/
 	GrMemory = GrInfo->pDriverMem;
 	if(GrMemory == 0)
 		InitError();
+#ifdef __TURBOC__
 	GrMemorySeg = ((int32)GrMemory >> 16) + (((int32)GrMemory & 0xffff) >> 4);
+#else
+	/*the host: a pointer is not segment and offset; the DOS arena's (compat.h) gives them*/
+	GrMemorySeg = FP_SEG(GrMemory) + (FP_OFF(GrMemory) >> 4);
+#endif
 
 	/*animated tiles: count, tile number, first frame, frame mask, shift*/
 	animFile = OSI_open("animdata");

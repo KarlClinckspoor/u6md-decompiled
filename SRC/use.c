@@ -426,6 +426,9 @@ extern UseOxygenatedAir(int16, int16, int16);
 
 	CON_printf(prompt);
 	objNum = GetUseTarget(GetX(Party[Active]), GetY(Party[Active]), 0);
+#ifndef __TURBOC__
+	return objNum;/*the host: DOS's caller finds it in AX*/
+#endif
 }
 
 /*remove list[idx]: the last entry (of at most 11) takes its place*/

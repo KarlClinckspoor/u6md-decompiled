@@ -525,6 +525,9 @@ extern unsigned char TalkFlags[];
 	LocCursor[3] = OBJ_FindListPos((x + 1) & 0x3ff, (y + 1) & 0x3ff, 0);
 	SetCoordXYZ(LocTarget[3], (x + 1) & 0x3ff, (y + 1) & 0x3ff, z);
 	ret = NextLoc();
+#ifndef __TURBOC__
+	return ret;/*the host: DOS's caller finds it in AX, where NextLoc left it*/
+#endif
 }
 
 /*first map object of tile (x, y) of the loaded 40x40 area, -1 outside it*/
@@ -776,6 +779,9 @@ extern unsigned char TalkFlags[];
 	AreaCursor = OBJ_FindListPos(xs, ys, 0);
 	AreaEnd = OBJ_FindListPos((xe + 1) & 0x3ff, ye, 0);
 	ret = NextArea();
+#ifndef __TURBOC__
+	return ret;/*the host: DOS's caller finds it in AX, where NextArea left it*/
+#endif
 }
 
 /*next direct content of the FindInvType owner with the wanted type
@@ -1633,6 +1639,7 @@ extern unsigned char TalkFlags[];
 	struct coord containerPos;
 	int16 containerIdx;
 
+	STACK_JUNK_SET(containerPos.raw[2], 0);/*its third byte is never set: the saved block gets what the stack held (Ultima VI's object.c)*/
 	if(GetCoordUse(objNum) != LOCXYZ) {
 		if((int16)GetAssoc(objNum) < 0x100 && (int16)GetAssoc(objNum) >= 0) {
 			if(GetCoordUse(objNum) == CONTAINED)

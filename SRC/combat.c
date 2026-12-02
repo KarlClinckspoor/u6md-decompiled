@@ -757,6 +757,9 @@ extern COMBAT_FireM60(int16, int16, int16, int16);
 	MissileShooter = objNum;
 	ret = Missiles(GetX(objNum), GetY(objNum), 1, pX_dst, pY_dst, max_range, numTile, 0);
 	MissileShooter = -1;
+#ifndef __TURBOC__
+	return ret;/*the host: DOS's caller finds it in AX, where Missiles left it*/
+#endif
 }
 
 /*a spraying weapon of type weapType fired by attacker at (x, y)
