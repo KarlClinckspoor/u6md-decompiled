@@ -81,9 +81,15 @@ STRUCTS = {
 }
 
 # static functions DGROUP points at, which RGAME.MAP does not list: game source -> [(name, the
-# module's code segment in RGAME.MAP, the offset from the segment's start)]. None yet: disk.c's
-# DISK_NullCallback goes into LOW.ASM's DriveErrorCallback, which the port does not keep
-STATIC_FUNCS = {}
+# module's code segment in RGAME.MAP, the offset from the segment's start)]. disk.c is overlaid:
+# a pointer to its function is to the function's entry in the module's stub segment (R029_TEXT,
+# disk.c's place in SRC/modules.txt among the overlays' stubs), DISK_NullCallback's the first, at
+# 20h after the stub's header (DISK_init stores it in DriveErrorCallback). gfx.c's DiskConfirm, the
+# first function of its module (R007_TEXT), goes into the graphics driver's info (GrInfo, +10h)
+STATIC_FUNCS = {
+    'disk': [('DISK_NullCallback', 'R029_TEXT', 0x0020)],
+    'gfx': [('DiskConfirm', 'R007_TEXT', 0x0000)],
+}
 
 # objects whose kind their type does not say: OSI_ErrorHandler is a union tHandler that holds a
 # function (main.c), not a driver's entry
@@ -118,7 +124,7 @@ def parse_map(path):
     DGROUP_PARA = int(m.group(1), 16) >> 4
     for tu, lst in STATIC_FUNCS.items():
         for k, (n, segname, off) in enumerate(lst):
-            sm = re.search(r'^\s*([0-9A-F]{5})H\s+[0-9A-F]{5}H\s+[0-9A-F]{5}H\s+%s\s+CODE' % segname, t, re.M)
+            sm = re.search(r'^\s*([0-9A-F]{5})H\s+[0-9A-F]{5}H\s+[0-9A-F]{5}H\s+%s\s+(?:CODE|STUBSEG)' % segname, t, re.M)
             if not sm:
                 sys.exit('gen_dgroup: no segment %s in %s' % (segname, path))
             start = int(sm.group(1), 16)
@@ -301,7 +307,7 @@ def expand(o, kind, struct, host_expr, host_size, dos_size, note, ents):
     n = host_size // HOST_PTR
     if host_size == (dos_size // e) * HOST_PTR and dos_size % e == 0:
         n, rest = dos_size // e, 0
-    elif host_size - HOST_PTR * 1 == dos_size - e:
+    elif host_size - HOST_PTR * 1 == dos_size - e and dos_size > e:
         n, rest = 1, dos_size - e            # a pointer, and DOS bytes past it (declared smaller)
     else:
         return '%s: port %d bytes, DOS %d' % (kind, host_size, dos_size)
@@ -365,6 +371,8 @@ def main():
         externs.add(name)
         decl = find_decl(name)
         kind, struct = decl_kind(decl, name) if decl else ('BYTES', None)
+        if kind not in ('BYTES', 'STRUCT') and size % HOST_PTR:
+            kind = 'BYTES'                            # the port keeps DOS's words (runtime/wou/ems.c's emsMapped)
         g = gap(o)
         if kind == 'BYTES' and size > g:
             errors.append('DATA %04X %s: the port\'s %d bytes are more than DOS\'s %d (%s)' % (o, name, size, g, decl))

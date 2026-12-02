@@ -3,7 +3,7 @@
  * the game's reads and writes past one global into the next land as in DOS. */
 #include <stdint.h>
 
-#define BSS_SIZE 49781
+#define BSS_SIZE 49785
 #if defined(__APPLE__)
 /* Apple's linker leaves undefined a .set alias into a zero-fill block: the block is data */
 #define BSS_SECTION __attribute__((section("__DATA,__data")))
@@ -17,206 +17,206 @@ const unsigned md_bss_size = BSS_SIZE;   /* the replay dumps' BSS section (rppor
 
 #define AT(n, off) __asm__(".globl " SYM(n) "\n.set " SYM(n) ", " SYM(md_bss) " + " #off);
 
-AT(Screen, 0) /* DS:3232, 14 bytes (DOS 14): console.c: extern char Screen; */
-AT(AnimFrameMask, 14) /* DS:3240, 32 bytes (DOS 32): 32 x 1 bytes (DOS 32 x 1), console.c: extern char AnimFrameMask[]; */
-AT(GrMemoryKB, 46) /* DS:3260, 2 bytes (DOS 2): gameloop.c: extern int16 GrMemoryKB; */
-AT(TalkFlagsHi, 48) /* DS:3262, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern char far *TalkFlagsHi; */
-AT(ObjStatus, 56) /* DS:3266, 3072 bytes (DOS 3072): 3072 x 1 bytes (DOS 3072 x 1), belt.c: extern unsigned char ObjStatus[]; */
-AT(Mouse, 3128) /* DS:3E66, 43 bytes (DOS 26): DOS 26, declared 27!, console.c: extern struct tMouse Mouse; */
-AT(LzcWorkBuf, 3171) /* DS:3E80, 8 bytes (DOS 4): DOS 4 of 4, cutscene.c: extern char far *LzcWorkBuf; */
-AT(AreaFlags, 3179) /* DS:3E84, 1600 bytes (DOS 1600): gfx.c: extern unsigned char AreaFlags[AREA_H][AREA_W]; */
-AT(MovePts, 4779) /* DS:44C4, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern char MovePts[]; */
-AT(SchedIndex, 5035) /* DS:45C4, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *SchedIndex; */
-AT(PathData, 5043) /* DS:45C8, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern char far *PathData; */
-AT(NPCFlag, 5051) /* DS:45CC, 8 bytes (DOS 4): DOS 4 of 4, canmove.c: extern unsigned char far *NPCFlag; */
-AT(DEXTE, 5059) /* DS:45D0, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern unsigned char DEXTE[]; */
-AT(NPCMode, 5315) /* DS:46D0, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *NPCMode; */
-AT(AreaTiles, 5323) /* DS:46D4, 1600 bytes (DOS 1600): gfx.c: extern unsigned char AreaTiles[AREA_H][AREA_W]; */
-AT(ScreenScanlines, 6923) /* DS:4D14, 400 bytes (DOS 400): main.c: extern uint16 ScreenScanlines[200]; */
-AT(Party, 7323) /* DS:4EA4, 18 bytes (DOS 18): 18 x 1 bytes (DOS 18 x 1), barge.c: extern unsigned char Party[]; */
-AT(Level, 7341) /* DS:4EB6, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *Level; */
-AT(Schedule, 7349) /* DS:4EBA, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern char far *Schedule; */
-AT(SchedPointer, 7357) /* DS:4EBE, 514 bytes (DOS 514): console.c: extern int16 SchedPointer[0x101]; */
-AT(ScratchBuf, 7871) /* DS:50C0, 8 bytes (DOS 4): DOS 4 of 4, cutscene.c: extern char far *ScratchBuf; */
-AT(GrMemorySeg, 7879) /* DS:50C4, 2 bytes (DOS 2): main.c: extern uint16 GrMemorySeg; */
-AT(PointerShapes, 7881) /* DS:50C6, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern void far *PointerShapes; */
-AT(Leader, 7889) /* DS:50CA, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *Leader; */
-AT(Names, 7897) /* DS:50CE, 224 bytes (DOS 224): 16 x 14 bytes (DOS 16 x 14), combat.c: extern char Names[][14]; */
-AT(ExpPoints, 8121) /* DS:51AE, 512 bytes (DOS 512): 256 x 2 bytes (DOS 256 x 2), combat.c: extern uint16 ExpPoints[]; */
-AT(NPCComMode, 8633) /* DS:53AE, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *NPCComMode; */
-AT(STREN, 8641) /* DS:53B2, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern unsigned char STREN[]; */
-AT(ScratchBufHigh, 8897) /* DS:54B2, 8 bytes (DOS 4): DOS 4 of 4, gfx.c: extern char far *ScratchBufHigh; */
-AT(GrMemorySize, 8905) /* DS:54B6, 4 bytes (DOS 4): main.c: extern uint32 GrMemorySize; */
-AT(Amount, 8909) /* DS:54BA, 6144 bytes (DOS 6144): 3072 x 2 bytes (DOS 3072 x 2), barge.c: extern int16 Amount[]; */
-AT(NPCStatus, 15053) /* DS:6CBA, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), barge.c: extern unsigned char NPCStatus[]; */
-AT(TileFlag, 15309) /* DS:6DBA, 8 bytes (DOS 4): DOS 4 of 4, barge.c: extern unsigned char far *TileFlag; */
-AT(HitPoints, 15317) /* DS:6DBE, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern unsigned char HitPoints[]; */
-AT(BaseTile, 15573) /* DS:6EBE, 8 bytes (DOS 4): DOS 4 of 4, barge.c: extern int16 far *BaseTile; */
-AT(TalkBuf, 15581) /* DS:6EC2, 8 bytes (DOS 4): DOS 4 of 4, cutscene.c: extern char far *TalkBuf; */
-AT(TalkFlags, 15589) /* DS:6EC6, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), barge.c: extern unsigned char TalkFlags[]; */
-AT(AreaLight, 15845) /* DS:6FC6, 1600 bytes (DOS 1600): gfx.c: extern unsigned char AreaLight[AREA_H][AREA_W]; */
-AT(TypeWeight, 17445) /* DS:7606, 8 bytes (DOS 4): DOS 4 of 4, belt.c: extern unsigned char far *TypeWeight; */
-AT(TileFlag2, 17453) /* DS:760A, 8 bytes (DOS 4): DOS 4 of 4, barge.c: extern unsigned char far *TileFlag2; */
-AT(INTEL, 17461) /* DS:760E, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern unsigned char INTEL[]; */
-AT(AnimFirstFrame, 17717) /* DS:770E, 64 bytes (DOS 64): 32 x 2 bytes (DOS 32 x 2), barge.c: extern int16 AnimFirstFrame[]; */
-AT(MapScanlines, 17781) /* DS:774E, 352 bytes (DOS 352): main.c: extern uint16 MapScanlines[176]; */
-AT(ObjPos, 18133) /* DS:78AE, 9216 bytes (DOS 9216): 3072 x 3 bytes (DOS 3072 x 3), barge.c: extern struct coord ObjPos[]; */
-AT(MapSurface, 27349) /* DS:9CAE, 18 bytes (DOS 14): DOS 14 of 14, gameloop.c: extern struct tSurface MapSurface; */
-AT(GrMemory, 27367) /* DS:9CBC, 8 bytes (DOS 4): DOS 4 of 4, main.c: extern void huge *GrMemory; */
-AT(PartySize, 27375) /* DS:9CC0, 2 bytes (DOS 2): barge.c: extern unsigned char PartySize; */
-AT(NumAnimData, 27377) /* DS:9CC2, 2 bytes (DOS 2): barge.c: extern int16 NumAnimData; */
-AT(ObjShapeType, 27379) /* DS:9CC4, 6144 bytes (DOS 6144): 3072 x 2 bytes (DOS 3072 x 2), barge.c: extern uint16 ObjShapeType[]; */
-AT(TerrainType, 33523) /* DS:B4C4, 8 bytes (DOS 4): DOS 4 of 4, canmove.c: extern unsigned char far *TerrainType; */
-AT(AnimTile, 33531) /* DS:B4C8, 64 bytes (DOS 64): 32 x 2 bytes (DOS 32 x 2), barge.c: extern int16 AnimTile[]; */
-AT(OrigShapeType, 33595) /* DS:B508, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern int16 far *OrigShapeType; */
-AT(AnimFrameShift, 33603) /* DS:B50C, 32 bytes (DOS 32): dreamobj.c: extern unsigned char AnimFrameShift[0x20]; */
-AT(VGAPalette, 33635) /* DS:B52C, 8 bytes (DOS 4): DOS 4 of 4, main.c: extern struct tRGB far *VGAPalette; */
-AT(barge_scrap_count, 33643) /* DS:B530, 2 bytes (DOS 2): barge.c: extern int16 barge_scrap_count; */
-AT(barge_piece_count, 33645) /* DS:B532, 2 bytes (DOS 2): barge.c: extern int16 barge_piece_count; */
-AT(controllers, 33647) /* DS:B534, 32 bytes (DOS 32): barge.c: extern int16 controllers[0x10]; */
-AT(bargeids, 33679) /* DS:B554, 32 bytes (DOS 32): barge.c: extern int16 bargeids[0x10]; */
-AT(numbarges, 33711) /* DS:B574, 2 bytes (DOS 2): barge.c: extern int16 numbarges; */
-AT(barge_scrap, 33713) /* DS:B576, 1024 bytes (DOS 1024): barge.c: extern int16 barge_scrap[0x200]; */
-AT(barge_num, 34737) /* DS:B976, 2 bytes (DOS 2): barge.c: extern int16 barge_num; */
-AT(CurrentBarge, 34739) /* DS:B978, 18 bytes (DOS 18): barge.c: extern int16 CurrentBarge[9]; */
-AT(barge_pieces, 34757) /* DS:B98A, 64 bytes (DOS 64): barge.c: extern int16 barge_pieces[0x20]; */
-AT(MissileHitObj, 34821) /* DS:B9CA, 2 bytes (DOS 2): combat.c: extern int16 MissileHitObj; */
-AT(KillX, 34823) /* DS:B9CC, 2 bytes (DOS 2): combat.c: extern int16 KillX; */
-AT(KillY, 34825) /* DS:B9CE, 2 bytes (DOS 2): combat.c: extern int16 KillY; */
-AT(KillBody, 34827) /* DS:B9D0, 2 bytes (DOS 2): combat.c: extern int16 KillBody; */
-AT(MissileEnd, 34829) /* DS:B9D2, 4 bytes (DOS 4): combat.c: extern int16 MissileEnd[2]; */
-AT(MissileHitList, 34833) /* DS:B9D6, 128 bytes (DOS 128): 64 x 2 bytes (DOS 64 x 2), gfx.c: extern int16 MissileHitList[]; */
-AT(EquipWeapons, 34961) /* DS:BA56, 16 bytes (DOS 16): combat.c: extern int16 EquipWeapons[8]; */
-AT(GrInfo, 34977) /* DS:BA66, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern struct tGr far *GrInfo; */
-AT(GrDriver, 34985) /* DS:BA6A, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern union tHandler GrDriver; */
-AT(DirtyLeft, 34993) /* DS:BA6E, 2 bytes (DOS 2): gfx.c: extern int16 DirtyLeft; */
-AT(DirtyTop, 34995) /* DS:BA70, 2 bytes (DOS 2): gfx.c: extern int16 DirtyTop; */
-AT(ShakeWidth, 34997) /* DS:BA72, 2 bytes (DOS 2): gfx.c: extern int16 ShakeWidth; */
-AT(DirtyRight, 34999) /* DS:BA74, 2 bytes (DOS 2): gfx.c: extern int16 DirtyRight; */
-AT(DirtyBottom, 35001) /* DS:BA76, 2 bytes (DOS 2): gfx.c: extern int16 DirtyBottom; */
-AT(PaperDollPic, 35003) /* DS:BA78, 8 bytes (DOS 4): DOS 4 of 4, gfx.c: extern void far *PaperDollPic; */
-AT(PaperDollEntry, 35011) /* DS:BA7C, 2 bytes (DOS 2): gfx.c: extern int16 PaperDollEntry; */
-AT(ScreenParts, 35013) /* DS:BA7E, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern void far *ScreenParts; */
-AT(AreaOffset, 35021) /* DS:BA82, 2 bytes (DOS 2): visible.c: extern int16 AreaOffset; */
-AT(VisQueueX, 35023) /* DS:BA84, 256 bytes (DOS 256): visible.c: extern unsigned char VisQueueX[256]; */
-AT(VisQueueY, 35279) /* DS:BB84, 256 bytes (DOS 256): visible.c: extern unsigned char VisQueueY[256]; */
-AT(HexInputBuf, 35535) /* DS:BC84, 5 bytes (DOS 5): gameloop.c: extern unsigned char HexInputBuf[5]; */
-AT(DecInputBuf, 35540) /* DS:BC89, 5 bytes (DOS 5): gameloop.c: extern unsigned char DecInputBuf[6]; */
-AT(StateAnimData, 35545) /* DS:BC8E, 32 bytes (DOS 32): 32 x 1 bytes (DOS 32 x 1), console.c: extern unsigned char StateAnimData[]; */
-AT(ChunkCacheAge, 35577) /* DS:BCAE, 32 bytes (DOS 32): map.c: extern int16 ChunkCacheAge[16]; */
-AT(AreaFirstCol, 35609) /* DS:BCCE, 2 bytes (DOS 2): map.c: extern int16 AreaFirstCol; */
-AT(AreaFirstRow, 35611) /* DS:BCD0, 2 bytes (DOS 2): map.c: extern int16 AreaFirstRow; */
-AT(ChunkCacheIdx, 35613) /* DS:BCD2, 32 bytes (DOS 32): map.c: extern int16 ChunkCacheIdx[16]; */
-AT(ChunkCache, 35645) /* DS:BCF2, 1024 bytes (DOS 1024): map.c: extern unsigned char ChunkCache[16][8][8]; */
-AT(AreaLastCol, 36669) /* DS:C0F2, 2 bytes (DOS 2): map.c: extern int16 AreaLastCol; */
-AT(AreaLastRow, 36671) /* DS:C0F4, 2 bytes (DOS 2): map.c: extern int16 AreaLastRow; */
-AT(ChunkIndexBuf, 36673) /* DS:C0F6, 8 bytes (DOS 4): DOS 4 of 4, main.c: extern char far *ChunkIndexBuf; */
-AT(AreaX, 36681) /* DS:C0FA, 2 bytes (DOS 2): belt.c: extern int16 AreaX, AreaY; */
-AT(AreaY, 36683) /* DS:C0FC, 2 bytes (DOS 2): belt.c: extern int16 AreaX, AreaY; */
-AT(MonClassLastType, 36685) /* DS:C0FE, 2 bytes (DOS 2): egg.c: extern int16 MonClassLastType; */
-AT(MonClassLast, 36687) /* DS:C100, 2 bytes (DOS 2): egg.c: extern int16 MonClassLast; */
-AT(FormationObjs, 36689) /* DS:C102, 16 bytes (DOS 16): 16 x 1 bytes (DOS 16 x 1), npctrack.c: extern unsigned char FormationObjs[]; */
-AT(PTH_Cur, 36705) /* DS:C112, 2 bytes (DOS 2): npctrack.c: extern unsigned char PTH_Cur; */
-AT(PTH_AnX, 36707) /* DS:C114, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_AnX; */
-AT(PTH_AnY, 36709) /* DS:C116, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_AnY; */
-AT(PTH_MaxCost, 36711) /* DS:C118, 1 bytes (DOS 1): npctrack.c: extern unsigned char PTH_MaxCost; */
-AT(PTH_Index, 36712) /* DS:C119, 3 bytes (DOS 3): npctrack.c: extern unsigned char PTH_Index; */
-AT(PTH_Top, 36715) /* DS:C11C, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_Top; */
-AT(PTH_object, 36717) /* DS:C11E, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_object; */
-AT(PTH_direct, 36719) /* DS:C120, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_direct; */
-AT(PTH_Found, 36721) /* DS:C122, 14 bytes (DOS 14): npctrack.c: extern int16 PTH_Found; */
-AT(Obj_11x11, 36735) /* DS:C130, 122 bytes (DOS 122): console.c: extern unsigned char Obj_11x11[11][11]; */
-AT(CellObjTile, 36857) /* DS:C1AA, 512 bytes (DOS 512): 256 x 2 bytes (DOS 256 x 2), gameloop.c: extern int16 CellObjTile[]; */
-AT(CellObjNext, 37369) /* DS:C3AA, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), gameloop.c: extern unsigned char CellObjNext[]; */
-AT(Tile_11x11, 37625) /* DS:C4AA, 242 bytes (DOS 242): console.c: extern int16 Tile_11x11[11][11]; */
-AT(Link, 37867) /* DS:C59C, 6144 bytes (DOS 6144): 3072 x 2 bytes (DOS 3072 x 2), map.c: extern int16 Link[]; */
-AT(FreeMonsterCount, 44011) /* DS:DD9C, 2 bytes (DOS 2): object.c: extern int16 FreeMonsterCount; */
-AT(InvOfTypeCursor, 44013) /* DS:DD9E, 2 bytes (DOS 2): object.c: extern int16 InvOfTypeCursor; */
-AT(AreaX1, 44015) /* DS:DDA0, 2 bytes (DOS 2): object.c: extern int16 AreaX1; */
-AT(AreaX2, 44017) /* DS:DDA2, 2 bytes (DOS 2): object.c: extern int16 AreaX2; */
-AT(FreeMonsterHead, 44019) /* DS:DDA4, 2 bytes (DOS 2): object.c: extern int16 FreeMonsterHead; */
-AT(InvOfTypeOwner, 44021) /* DS:DDA6, 2 bytes (DOS 2): object.c: extern int16 InvOfTypeOwner; */
-AT(AreaY1, 44023) /* DS:DDA8, 2 bytes (DOS 2): object.c: extern int16 AreaY1; */
-AT(AreaY2, 44025) /* DS:DDAA, 2 bytes (DOS 2): object.c: extern int16 AreaY2; */
-AT(AreaZ, 44027) /* DS:DDAC, 2 bytes (DOS 2): object.c: extern int16 AreaZ; */
-AT(InvOfTypeType, 44029) /* DS:DDAE, 2 bytes (DOS 2): object.c: extern int16 InvOfTypeType; */
-AT(FreeObjHead, 44031) /* DS:DDB0, 2 bytes (DOS 2): object.c: extern int16 FreeObjHead; */
-AT(MapObjPtr, 44033) /* DS:DDB2, 3200 bytes (DOS 3200): map.c: extern int16 MapObjPtr[AREA_H][AREA_W]; */
-AT(TileStringBuf, 47233) /* DS:EA32, 26 bytes (DOS 26): 26 x 1 bytes (DOS 26 x 1), object.c: extern char TileStringBuf[]; */
-AT(FreeObjCount, 47259) /* DS:EA4C, 2 bytes (DOS 2): object.c: extern int16 FreeObjCount; */
-AT(AreaWrapX, 47261) /* DS:EA4E, 2 bytes (DOS 2): object.c: extern int16 AreaWrapX; */
-AT(AreaWrapY, 47263) /* DS:EA50, 2 bytes (DOS 2): object.c: extern int16 AreaWrapY; */
-AT(drvProgram, 47265) /* DS:EA52, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv2 drvProgram; */
-AT(drvEntry14, 47273) /* DS:EA56, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern void far *drvEntry14; */
-AT(drvInit, 47281) /* DS:EA5A, 16 bytes (DOS 12): DOS 4 of 12, music.c: extern tDrvInit drvInit; */
-AT(drvNote, 47297) /* DS:EA66, 16 bytes (DOS 12): DOS 4 of 12, music.c: extern tDrv3 drvNote; */
-AT(drvLoadTimbres, 47313) /* DS:EA72, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv1 drvLoadTimbres; */
-AT(LoopVoice, 47321) /* DS:EA76, 10 bytes (DOS 6): DOS 4 of 6, sound.c: extern void far *LoopVoice; */
-AT(drvCode, 47331) /* DS:EA7C, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern uint16 far *drvCode; */
-AT(drvShutdown, 47339) /* DS:EA80, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv0 drvShutdown; */
-AT(drvTimer, 47347) /* DS:EA84, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern void far *drvTimer; */
-AT(drvEntry12, 47355) /* DS:EA88, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern void far *drvEntry12; */
-AT(drvInfo, 47363) /* DS:EA8C, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern struct tDrvInfo far *drvInfo; */
-AT(Songs, 47371) /* DS:EA90, 128 bytes (DOS 64): DOS 64 of 64, sound.c: extern void far *Songs[16]; */
-AT(drvController, 47499) /* DS:EAD0, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv3 drvController; */
-AT(drvPitchBend, 47507) /* DS:EAD4, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv3 drvPitchBend; */
-AT(InvenSlotObj, 47515) /* DS:EAD8, 32 bytes (DOS 32): status.c: extern int16 InvenSlotObj[16]; */
-AT(InvenSize, 47547) /* DS:EAF8, 1 bytes (DOS 1): objcmd.c: extern unsigned char InvenSize; */
-AT(Party_2Handed, 47548) /* DS:EAF9, 7 bytes (DOS 7): console.c: extern unsigned char Party_2Handed[8]; */
-AT(ShowNPCInven, 47555) /* DS:EB00, 2 bytes (DOS 2): console.c: extern int16 ShowNPCInven; */
-AT(NPC_2Handed, 47557) /* DS:EB02, 2 bytes (DOS 2): console.c: extern int16 NPC_2Handed; */
-AT(Equipment, 47559) /* DS:EB04, 18 bytes (DOS 18): combat.c: extern int16 Equipment[8]; */
-AT(WeightEquip, 47577) /* DS:EB16, 2 bytes (DOS 2): objcmd.c: extern int16 WeightEquip; */
-AT(InvenOwner, 47579) /* DS:EB18, 2 bytes (DOS 2): console.c: extern int16 InvenOwner; */
-AT(WeightInven, 47581) /* DS:EB1A, 2 bytes (DOS 2): objcmd.c: extern int16 WeightInven; */
-AT(PromptCnt, 47583) /* DS:EB1C, 1 bytes (DOS 1): console.c: extern unsigned char PromptCnt; */
-AT(MouseHeldCmd, 47584) /* DS:EB1D, 2 bytes (DOS 2): console.c: extern int16 MouseHeldCmd; */
-AT(LineBufChars, 47586) /* DS:EB1F, 41 bytes (DOS 41): 41 x 1 bytes (DOS 41 x 1), console.c: extern unsigned char LineBufChars[]; */
-AT(LineBufColors, 47627) /* DS:EB48, 42 bytes (DOS 42): 42 x 1 bytes (DOS 42 x 1), console.c: extern unsigned char LineBufColors[]; */
-AT(AdvanceDir, 47669) /* DS:EB72, 2 bytes (DOS 2): console.c: extern int16 AdvanceDir; */
-AT(PointerX, 47671) /* DS:EB74, 2 bytes (DOS 2): combat.c: extern int16 PointerX, PointerY; */
-AT(PointerY, 47673) /* DS:EB76, 2 bytes (DOS 2): combat.c: extern int16 PointerX, PointerY; */
-AT(MouseArea, 47675) /* DS:EB78, 18 bytes (DOS 14): DOS 14 of 14, console.c: extern struct tSurface MouseArea; */
-AT(VarInt, 47693) /* DS:EB86, 58 bytes (DOS 58): console.c: extern int16 VarInt[10+26]; */
-AT(GiveObjRefuses, 47751) /* DS:EBC0, 14 bytes (DOS 14): object.c: extern int16 GiveObjRefuses; */
-AT(SelectionObj, 47765) /* DS:EBCE, 2 bytes (DOS 2): combat.c: extern int16 SelectionObj; */
-AT(TextWindows, 47767) /* DS:EBD0, 36 bytes (DOS 36): console.c: extern struct tClipInfo TextWindows[4]; */
-AT(MouseButtons, 47803) /* DS:EBF4, 2 bytes (DOS 2): console.c: extern int16 MouseButtons; */
-AT(SelectionX, 47805) /* DS:EBF6, 2 bytes (DOS 2): combat.c: extern int16 SelectionX, SelectionY; */
-AT(SelectionY, 47807) /* DS:EBF8, 2 bytes (DOS 2): combat.c: extern int16 SelectionX, SelectionY; */
-AT(VarStr, 47809) /* DS:EBFA, 288 bytes (DOS 72): DOS 72, declared 144!, console.c: extern char *VarStr[10+26]; */
-AT(LinesBeforeMore, 48097) /* DS:EC42, 2 bytes (DOS 2): console.c: extern int16 LinesBeforeMore; */
-AT(SelectionIsDark, 48099) /* DS:EC44, 2 bytes (DOS 2): combat.c: extern int16 SelectionIsDark; */
-AT(TargetDist, 48101) /* DS:EC46, 4 bytes (DOS 4): use.c: extern int16 TargetDist; */
-AT(CharmedNPC, 48105) /* DS:EC4A, 2 bytes (DOS 2): gameloop.c: extern int16 CharmedNPC; */
-AT(BridgeNum, 48107) /* DS:EC4C, 2 bytes (DOS 2): bridge.c: extern int16 BridgeNum; */
-AT(BridgeX1, 48109) /* DS:EC4E, 2 bytes (DOS 2): bridge.c: extern int16 BridgeX1; */
-AT(BridgeY1, 48111) /* DS:EC50, 2 bytes (DOS 2): bridge.c: extern int16 BridgeY1; */
-AT(BridgeLen, 48113) /* DS:EC52, 2 bytes (DOS 2): bridge.c: extern int16 BridgeLen; */
-AT(BridgeX2, 48115) /* DS:EC54, 2 bytes (DOS 2): bridge.c: extern int16 BridgeX2; */
-AT(BridgeY2, 48117) /* DS:EC56, 2 bytes (DOS 2): bridge.c: extern int16 BridgeY2; */
-AT(BridgeNS, 48119) /* DS:EC58, 2 bytes (DOS 2): bridge.c: extern int16 BridgeNS; */
-AT(DosVerMajor, 48121) /* DS:EC5A, 1 bytes (DOS 1): disk.c: extern unsigned char DosVerMajor; */
-AT(DosVerMinor, 48122) /* DS:EC5B, 1 bytes (DOS 1): disk.c: extern unsigned char DosVerMinor; */
-AT(TalkNpcName, 48123) /* DS:EC5C, 50 bytes (DOS 50): 50 x 1 bytes (DOS 50 x 1), talk.c: extern unsigned char TalkNpcName[]; */
-AT(TalkKeyword, 48173) /* DS:EC8E, 12 bytes (DOS 12): 12 x 1 bytes (DOS 12 x 1), talkdr.c: extern unsigned char TalkKeyword[]; */
-AT(TalkDescPC, 48185) /* DS:EC9A, 6 bytes (DOS 6): talkdr.c: extern int32 TalkDescPC; */
-AT(TalkBase, 48191) /* DS:ECA0, 4 bytes (DOS 4): talkdr.c: extern int16 TalkBase; */
-AT(TalkNpcs, 48195) /* DS:ECA4, 4 bytes (DOS 4): talkdr.c: extern int16 TalkNpcs[2]; */
-AT(TalkInput, 48199) /* DS:ECA8, 50 bytes (DOS 50): 50 x 1 bytes (DOS 50 x 1), talkdr.c: extern char TalkInput[]; */
-AT(TalkAnswered, 48249) /* DS:ECDA, 2 bytes (DOS 2): talkdr.c: extern unsigned char TalkAnswered; */
-AT(Talk_PC, 48251) /* DS:ECDC, 2 bytes (DOS 2): talkdr.c: extern int16 Talk_PC; */
-AT(TalkSavedPC, 48253) /* DS:ECDE, 4 bytes (DOS 4): talkdr.c: extern int32 TalkSavedPC; */
-AT(TalkStrBuf, 48257) /* DS:ECE2, 1000 bytes (DOS 1000): talk.c: extern char TalkStrBuf[10][100]; */
-AT(DirtFailed, 49257) /* DS:F0CA, 2 bytes (DOS 2): useact1.c: extern int16 DirtFailed; */
-AT(timbreBank, 49259) /* DS:F0CC, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern void far *timbreBank; */
-AT(musTimerHook, 49267) /* DS:F0D0, 10 bytes (DOS 10): music.c: extern char musTimerHook[8]; */
-AT(drvTimerHook, 49277) /* DS:F0DA, 10 bytes (DOS 10): music.c: extern char drvTimerHook[8]; */
-AT(trackPtr, 49287) /* DS:F0E4, 256 bytes (DOS 128): DOS 128 of 128, music.c: extern unsigned char far *trackPtr[32]; */
-AT(trackStatus, 49543) /* DS:F164, 32 bytes (DOS 32): music.c: extern unsigned char trackStatus[32]; */
-AT(trackDelay, 49575) /* DS:F184, 128 bytes (DOS 128): music.c: extern int32 trackDelay[32]; */
-AT(trackEnded, 49703) /* DS:F204, 64 bytes (DOS 64): music.c: extern int16 trackEnded[32]; */
-AT(midiFormat, 49767) /* DS:F244, 2 bytes (DOS 2): music.c: extern int16 midiFormat; */
-AT(numTracks, 49769) /* DS:F246, 2 bytes (DOS 2): music.c: extern int16 numTracks; */
-AT(ticksPerQuarter, 49771) /* DS:F248, 2 bytes (DOS 2): music.c: extern int16 ticksPerQuarter; */
-AT(heapBlock, 49773) /* DS:F24A, 8 bytes (DOS 4): DOS 4 of 4, HEAP.C: extern void far *heapBlock; */
+AT(Screen, 0) /* DS:3232, 18 bytes (DOS 14): DOS 14 of 14, gameloop.c: extern struct tSurface Screen; */
+AT(AnimFrameMask, 18) /* DS:3240, 32 bytes (DOS 32): 32 x 1 bytes (DOS 32 x 1), console.c: extern char AnimFrameMask[]; */
+AT(GrMemoryKB, 50) /* DS:3260, 2 bytes (DOS 2): gameloop.c: extern int16 GrMemoryKB; */
+AT(TalkFlagsHi, 52) /* DS:3262, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern char far *TalkFlagsHi; */
+AT(ObjStatus, 60) /* DS:3266, 3072 bytes (DOS 3072): 3072 x 1 bytes (DOS 3072 x 1), belt.c: extern unsigned char ObjStatus[]; */
+AT(Mouse, 3132) /* DS:3E66, 43 bytes (DOS 26): DOS 26, declared 27!, console.c: extern struct tMouse Mouse; */
+AT(LzcWorkBuf, 3175) /* DS:3E80, 8 bytes (DOS 4): DOS 4 of 4, cutscene.c: extern char far *LzcWorkBuf; */
+AT(AreaFlags, 3183) /* DS:3E84, 1600 bytes (DOS 1600): gfx.c: extern unsigned char AreaFlags[AREA_H][AREA_W]; */
+AT(MovePts, 4783) /* DS:44C4, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern char MovePts[]; */
+AT(SchedIndex, 5039) /* DS:45C4, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *SchedIndex; */
+AT(PathData, 5047) /* DS:45C8, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern char far *PathData; */
+AT(NPCFlag, 5055) /* DS:45CC, 8 bytes (DOS 4): DOS 4 of 4, canmove.c: extern unsigned char far *NPCFlag; */
+AT(DEXTE, 5063) /* DS:45D0, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern unsigned char DEXTE[]; */
+AT(NPCMode, 5319) /* DS:46D0, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *NPCMode; */
+AT(AreaTiles, 5327) /* DS:46D4, 1600 bytes (DOS 1600): gfx.c: extern unsigned char AreaTiles[AREA_H][AREA_W]; */
+AT(ScreenScanlines, 6927) /* DS:4D14, 400 bytes (DOS 400): main.c: extern uint16 ScreenScanlines[200]; */
+AT(Party, 7327) /* DS:4EA4, 18 bytes (DOS 18): 18 x 1 bytes (DOS 18 x 1), barge.c: extern unsigned char Party[]; */
+AT(Level, 7345) /* DS:4EB6, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *Level; */
+AT(Schedule, 7353) /* DS:4EBA, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern char far *Schedule; */
+AT(SchedPointer, 7361) /* DS:4EBE, 514 bytes (DOS 514): console.c: extern int16 SchedPointer[0x101]; */
+AT(ScratchBuf, 7875) /* DS:50C0, 8 bytes (DOS 4): DOS 4 of 4, cutscene.c: extern char far *ScratchBuf; */
+AT(GrMemorySeg, 7883) /* DS:50C4, 2 bytes (DOS 2): main.c: extern uint16 GrMemorySeg; */
+AT(PointerShapes, 7885) /* DS:50C6, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern void far *PointerShapes; */
+AT(Leader, 7893) /* DS:50CA, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *Leader; */
+AT(Names, 7901) /* DS:50CE, 224 bytes (DOS 224): 16 x 14 bytes (DOS 16 x 14), combat.c: extern char Names[][14]; */
+AT(ExpPoints, 8125) /* DS:51AE, 512 bytes (DOS 512): 256 x 2 bytes (DOS 256 x 2), combat.c: extern uint16 ExpPoints[]; */
+AT(NPCComMode, 8637) /* DS:53AE, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern unsigned char far *NPCComMode; */
+AT(STREN, 8645) /* DS:53B2, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern unsigned char STREN[]; */
+AT(ScratchBufHigh, 8901) /* DS:54B2, 8 bytes (DOS 4): DOS 4 of 4, gfx.c: extern char far *ScratchBufHigh; */
+AT(GrMemorySize, 8909) /* DS:54B6, 4 bytes (DOS 4): main.c: extern uint32 GrMemorySize; */
+AT(Amount, 8913) /* DS:54BA, 6144 bytes (DOS 6144): 3072 x 2 bytes (DOS 3072 x 2), barge.c: extern int16 Amount[]; */
+AT(NPCStatus, 15057) /* DS:6CBA, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), barge.c: extern unsigned char NPCStatus[]; */
+AT(TileFlag, 15313) /* DS:6DBA, 8 bytes (DOS 4): DOS 4 of 4, barge.c: extern unsigned char far *TileFlag; */
+AT(HitPoints, 15321) /* DS:6DBE, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern unsigned char HitPoints[]; */
+AT(BaseTile, 15577) /* DS:6EBE, 8 bytes (DOS 4): DOS 4 of 4, barge.c: extern int16 far *BaseTile; */
+AT(TalkBuf, 15585) /* DS:6EC2, 8 bytes (DOS 4): DOS 4 of 4, cutscene.c: extern char far *TalkBuf; */
+AT(TalkFlags, 15593) /* DS:6EC6, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), barge.c: extern unsigned char TalkFlags[]; */
+AT(AreaLight, 15849) /* DS:6FC6, 1600 bytes (DOS 1600): gfx.c: extern unsigned char AreaLight[AREA_H][AREA_W]; */
+AT(TypeWeight, 17449) /* DS:7606, 8 bytes (DOS 4): DOS 4 of 4, belt.c: extern unsigned char far *TypeWeight; */
+AT(TileFlag2, 17457) /* DS:760A, 8 bytes (DOS 4): DOS 4 of 4, barge.c: extern unsigned char far *TileFlag2; */
+AT(INTEL, 17465) /* DS:760E, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), combat.c: extern unsigned char INTEL[]; */
+AT(AnimFirstFrame, 17721) /* DS:770E, 64 bytes (DOS 64): 32 x 2 bytes (DOS 32 x 2), barge.c: extern int16 AnimFirstFrame[]; */
+AT(MapScanlines, 17785) /* DS:774E, 352 bytes (DOS 352): main.c: extern uint16 MapScanlines[176]; */
+AT(ObjPos, 18137) /* DS:78AE, 9216 bytes (DOS 9216): 3072 x 3 bytes (DOS 3072 x 3), barge.c: extern struct coord ObjPos[]; */
+AT(MapSurface, 27353) /* DS:9CAE, 18 bytes (DOS 14): DOS 14 of 14, gameloop.c: extern struct tSurface MapSurface; */
+AT(GrMemory, 27371) /* DS:9CBC, 8 bytes (DOS 4): DOS 4 of 4, main.c: extern void huge *GrMemory; */
+AT(PartySize, 27379) /* DS:9CC0, 2 bytes (DOS 2): barge.c: extern unsigned char PartySize; */
+AT(NumAnimData, 27381) /* DS:9CC2, 2 bytes (DOS 2): barge.c: extern int16 NumAnimData; */
+AT(ObjShapeType, 27383) /* DS:9CC4, 6144 bytes (DOS 6144): 3072 x 2 bytes (DOS 3072 x 2), barge.c: extern uint16 ObjShapeType[]; */
+AT(TerrainType, 33527) /* DS:B4C4, 8 bytes (DOS 4): DOS 4 of 4, canmove.c: extern unsigned char far *TerrainType; */
+AT(AnimTile, 33535) /* DS:B4C8, 64 bytes (DOS 64): 32 x 2 bytes (DOS 32 x 2), barge.c: extern int16 AnimTile[]; */
+AT(OrigShapeType, 33599) /* DS:B508, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern int16 far *OrigShapeType; */
+AT(AnimFrameShift, 33607) /* DS:B50C, 32 bytes (DOS 32): dreamobj.c: extern unsigned char AnimFrameShift[0x20]; */
+AT(VGAPalette, 33639) /* DS:B52C, 8 bytes (DOS 4): DOS 4 of 4, main.c: extern struct tRGB far *VGAPalette; */
+AT(barge_scrap_count, 33647) /* DS:B530, 2 bytes (DOS 2): barge.c: extern int16 barge_scrap_count; */
+AT(barge_piece_count, 33649) /* DS:B532, 2 bytes (DOS 2): barge.c: extern int16 barge_piece_count; */
+AT(controllers, 33651) /* DS:B534, 32 bytes (DOS 32): barge.c: extern int16 controllers[0x10]; */
+AT(bargeids, 33683) /* DS:B554, 32 bytes (DOS 32): barge.c: extern int16 bargeids[0x10]; */
+AT(numbarges, 33715) /* DS:B574, 2 bytes (DOS 2): barge.c: extern int16 numbarges; */
+AT(barge_scrap, 33717) /* DS:B576, 1024 bytes (DOS 1024): barge.c: extern int16 barge_scrap[0x200]; */
+AT(barge_num, 34741) /* DS:B976, 2 bytes (DOS 2): barge.c: extern int16 barge_num; */
+AT(CurrentBarge, 34743) /* DS:B978, 18 bytes (DOS 18): barge.c: extern int16 CurrentBarge[9]; */
+AT(barge_pieces, 34761) /* DS:B98A, 64 bytes (DOS 64): barge.c: extern int16 barge_pieces[0x20]; */
+AT(MissileHitObj, 34825) /* DS:B9CA, 2 bytes (DOS 2): combat.c: extern int16 MissileHitObj; */
+AT(KillX, 34827) /* DS:B9CC, 2 bytes (DOS 2): combat.c: extern int16 KillX; */
+AT(KillY, 34829) /* DS:B9CE, 2 bytes (DOS 2): combat.c: extern int16 KillY; */
+AT(KillBody, 34831) /* DS:B9D0, 2 bytes (DOS 2): combat.c: extern int16 KillBody; */
+AT(MissileEnd, 34833) /* DS:B9D2, 4 bytes (DOS 4): combat.c: extern int16 MissileEnd[2]; */
+AT(MissileHitList, 34837) /* DS:B9D6, 128 bytes (DOS 128): 64 x 2 bytes (DOS 64 x 2), gfx.c: extern int16 MissileHitList[]; */
+AT(EquipWeapons, 34965) /* DS:BA56, 16 bytes (DOS 16): combat.c: extern int16 EquipWeapons[8]; */
+AT(GrInfo, 34981) /* DS:BA66, 8 bytes (DOS 4): DOS 4 of 4, console.c: extern struct tGr far *GrInfo; */
+AT(GrDriver, 34989) /* DS:BA6A, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern union tHandler GrDriver; */
+AT(DirtyLeft, 34997) /* DS:BA6E, 2 bytes (DOS 2): gfx.c: extern int16 DirtyLeft; */
+AT(DirtyTop, 34999) /* DS:BA70, 2 bytes (DOS 2): gfx.c: extern int16 DirtyTop; */
+AT(ShakeWidth, 35001) /* DS:BA72, 2 bytes (DOS 2): gfx.c: extern int16 ShakeWidth; */
+AT(DirtyRight, 35003) /* DS:BA74, 2 bytes (DOS 2): gfx.c: extern int16 DirtyRight; */
+AT(DirtyBottom, 35005) /* DS:BA76, 2 bytes (DOS 2): gfx.c: extern int16 DirtyBottom; */
+AT(PaperDollPic, 35007) /* DS:BA78, 8 bytes (DOS 4): DOS 4 of 4, gfx.c: extern void far *PaperDollPic; */
+AT(PaperDollEntry, 35015) /* DS:BA7C, 2 bytes (DOS 2): gfx.c: extern int16 PaperDollEntry; */
+AT(ScreenParts, 35017) /* DS:BA7E, 8 bytes (DOS 4): DOS 4 of 4, combat.c: extern void far *ScreenParts; */
+AT(AreaOffset, 35025) /* DS:BA82, 2 bytes (DOS 2): visible.c: extern int16 AreaOffset; */
+AT(VisQueueX, 35027) /* DS:BA84, 256 bytes (DOS 256): visible.c: extern unsigned char VisQueueX[256]; */
+AT(VisQueueY, 35283) /* DS:BB84, 256 bytes (DOS 256): visible.c: extern unsigned char VisQueueY[256]; */
+AT(HexInputBuf, 35539) /* DS:BC84, 5 bytes (DOS 5): gameloop.c: extern unsigned char HexInputBuf[5]; */
+AT(DecInputBuf, 35544) /* DS:BC89, 5 bytes (DOS 5): gameloop.c: extern unsigned char DecInputBuf[6]; */
+AT(StateAnimData, 35549) /* DS:BC8E, 32 bytes (DOS 32): 32 x 1 bytes (DOS 32 x 1), console.c: extern unsigned char StateAnimData[]; */
+AT(ChunkCacheAge, 35581) /* DS:BCAE, 32 bytes (DOS 32): map.c: extern int16 ChunkCacheAge[16]; */
+AT(AreaFirstCol, 35613) /* DS:BCCE, 2 bytes (DOS 2): map.c: extern int16 AreaFirstCol; */
+AT(AreaFirstRow, 35615) /* DS:BCD0, 2 bytes (DOS 2): map.c: extern int16 AreaFirstRow; */
+AT(ChunkCacheIdx, 35617) /* DS:BCD2, 32 bytes (DOS 32): map.c: extern int16 ChunkCacheIdx[16]; */
+AT(ChunkCache, 35649) /* DS:BCF2, 1024 bytes (DOS 1024): map.c: extern unsigned char ChunkCache[16][8][8]; */
+AT(AreaLastCol, 36673) /* DS:C0F2, 2 bytes (DOS 2): map.c: extern int16 AreaLastCol; */
+AT(AreaLastRow, 36675) /* DS:C0F4, 2 bytes (DOS 2): map.c: extern int16 AreaLastRow; */
+AT(ChunkIndexBuf, 36677) /* DS:C0F6, 8 bytes (DOS 4): DOS 4 of 4, main.c: extern char far *ChunkIndexBuf; */
+AT(AreaX, 36685) /* DS:C0FA, 2 bytes (DOS 2): belt.c: extern int16 AreaX, AreaY; */
+AT(AreaY, 36687) /* DS:C0FC, 2 bytes (DOS 2): belt.c: extern int16 AreaX, AreaY; */
+AT(MonClassLastType, 36689) /* DS:C0FE, 2 bytes (DOS 2): egg.c: extern int16 MonClassLastType; */
+AT(MonClassLast, 36691) /* DS:C100, 2 bytes (DOS 2): egg.c: extern int16 MonClassLast; */
+AT(FormationObjs, 36693) /* DS:C102, 16 bytes (DOS 16): 16 x 1 bytes (DOS 16 x 1), npctrack.c: extern unsigned char FormationObjs[]; */
+AT(PTH_Cur, 36709) /* DS:C112, 2 bytes (DOS 2): npctrack.c: extern unsigned char PTH_Cur; */
+AT(PTH_AnX, 36711) /* DS:C114, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_AnX; */
+AT(PTH_AnY, 36713) /* DS:C116, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_AnY; */
+AT(PTH_MaxCost, 36715) /* DS:C118, 1 bytes (DOS 1): npctrack.c: extern unsigned char PTH_MaxCost; */
+AT(PTH_Index, 36716) /* DS:C119, 3 bytes (DOS 3): npctrack.c: extern unsigned char PTH_Index; */
+AT(PTH_Top, 36719) /* DS:C11C, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_Top; */
+AT(PTH_object, 36721) /* DS:C11E, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_object; */
+AT(PTH_direct, 36723) /* DS:C120, 2 bytes (DOS 2): npctrack.c: extern int16 PTH_direct; */
+AT(PTH_Found, 36725) /* DS:C122, 14 bytes (DOS 14): npctrack.c: extern int16 PTH_Found; */
+AT(Obj_11x11, 36739) /* DS:C130, 122 bytes (DOS 122): console.c: extern unsigned char Obj_11x11[11][11]; */
+AT(CellObjTile, 36861) /* DS:C1AA, 512 bytes (DOS 512): 256 x 2 bytes (DOS 256 x 2), gameloop.c: extern int16 CellObjTile[]; */
+AT(CellObjNext, 37373) /* DS:C3AA, 256 bytes (DOS 256): 256 x 1 bytes (DOS 256 x 1), gameloop.c: extern unsigned char CellObjNext[]; */
+AT(Tile_11x11, 37629) /* DS:C4AA, 242 bytes (DOS 242): console.c: extern int16 Tile_11x11[11][11]; */
+AT(Link, 37871) /* DS:C59C, 6144 bytes (DOS 6144): 3072 x 2 bytes (DOS 3072 x 2), map.c: extern int16 Link[]; */
+AT(FreeMonsterCount, 44015) /* DS:DD9C, 2 bytes (DOS 2): object.c: extern int16 FreeMonsterCount; */
+AT(InvOfTypeCursor, 44017) /* DS:DD9E, 2 bytes (DOS 2): object.c: extern int16 InvOfTypeCursor; */
+AT(AreaX1, 44019) /* DS:DDA0, 2 bytes (DOS 2): object.c: extern int16 AreaX1; */
+AT(AreaX2, 44021) /* DS:DDA2, 2 bytes (DOS 2): object.c: extern int16 AreaX2; */
+AT(FreeMonsterHead, 44023) /* DS:DDA4, 2 bytes (DOS 2): object.c: extern int16 FreeMonsterHead; */
+AT(InvOfTypeOwner, 44025) /* DS:DDA6, 2 bytes (DOS 2): object.c: extern int16 InvOfTypeOwner; */
+AT(AreaY1, 44027) /* DS:DDA8, 2 bytes (DOS 2): object.c: extern int16 AreaY1; */
+AT(AreaY2, 44029) /* DS:DDAA, 2 bytes (DOS 2): object.c: extern int16 AreaY2; */
+AT(AreaZ, 44031) /* DS:DDAC, 2 bytes (DOS 2): object.c: extern int16 AreaZ; */
+AT(InvOfTypeType, 44033) /* DS:DDAE, 2 bytes (DOS 2): object.c: extern int16 InvOfTypeType; */
+AT(FreeObjHead, 44035) /* DS:DDB0, 2 bytes (DOS 2): object.c: extern int16 FreeObjHead; */
+AT(MapObjPtr, 44037) /* DS:DDB2, 3200 bytes (DOS 3200): map.c: extern int16 MapObjPtr[AREA_H][AREA_W]; */
+AT(TileStringBuf, 47237) /* DS:EA32, 26 bytes (DOS 26): 26 x 1 bytes (DOS 26 x 1), object.c: extern char TileStringBuf[]; */
+AT(FreeObjCount, 47263) /* DS:EA4C, 2 bytes (DOS 2): object.c: extern int16 FreeObjCount; */
+AT(AreaWrapX, 47265) /* DS:EA4E, 2 bytes (DOS 2): object.c: extern int16 AreaWrapX; */
+AT(AreaWrapY, 47267) /* DS:EA50, 2 bytes (DOS 2): object.c: extern int16 AreaWrapY; */
+AT(drvProgram, 47269) /* DS:EA52, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv2 drvProgram; */
+AT(drvEntry14, 47277) /* DS:EA56, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern void far *drvEntry14; */
+AT(drvInit, 47285) /* DS:EA5A, 16 bytes (DOS 12): DOS 4 of 12, music.c: extern tDrvInit drvInit; */
+AT(drvNote, 47301) /* DS:EA66, 16 bytes (DOS 12): DOS 4 of 12, music.c: extern tDrv3 drvNote; */
+AT(drvLoadTimbres, 47317) /* DS:EA72, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv1 drvLoadTimbres; */
+AT(LoopVoice, 47325) /* DS:EA76, 10 bytes (DOS 6): DOS 4 of 6, sound.c: extern void far *LoopVoice; */
+AT(drvCode, 47335) /* DS:EA7C, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern uint16 far *drvCode; */
+AT(drvShutdown, 47343) /* DS:EA80, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv0 drvShutdown; */
+AT(drvTimer, 47351) /* DS:EA84, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern void far *drvTimer; */
+AT(drvEntry12, 47359) /* DS:EA88, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern void far *drvEntry12; */
+AT(drvInfo, 47367) /* DS:EA8C, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern struct tDrvInfo far *drvInfo; */
+AT(Songs, 47375) /* DS:EA90, 128 bytes (DOS 64): DOS 64 of 64, sound.c: extern void far *Songs[16]; */
+AT(drvController, 47503) /* DS:EAD0, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv3 drvController; */
+AT(drvPitchBend, 47511) /* DS:EAD4, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern tDrv3 drvPitchBend; */
+AT(InvenSlotObj, 47519) /* DS:EAD8, 32 bytes (DOS 32): status.c: extern int16 InvenSlotObj[16]; */
+AT(InvenSize, 47551) /* DS:EAF8, 1 bytes (DOS 1): objcmd.c: extern unsigned char InvenSize; */
+AT(Party_2Handed, 47552) /* DS:EAF9, 7 bytes (DOS 7): console.c: extern unsigned char Party_2Handed[8]; */
+AT(ShowNPCInven, 47559) /* DS:EB00, 2 bytes (DOS 2): console.c: extern int16 ShowNPCInven; */
+AT(NPC_2Handed, 47561) /* DS:EB02, 2 bytes (DOS 2): console.c: extern int16 NPC_2Handed; */
+AT(Equipment, 47563) /* DS:EB04, 18 bytes (DOS 18): combat.c: extern int16 Equipment[8]; */
+AT(WeightEquip, 47581) /* DS:EB16, 2 bytes (DOS 2): objcmd.c: extern int16 WeightEquip; */
+AT(InvenOwner, 47583) /* DS:EB18, 2 bytes (DOS 2): console.c: extern int16 InvenOwner; */
+AT(WeightInven, 47585) /* DS:EB1A, 2 bytes (DOS 2): objcmd.c: extern int16 WeightInven; */
+AT(PromptCnt, 47587) /* DS:EB1C, 1 bytes (DOS 1): console.c: extern unsigned char PromptCnt; */
+AT(MouseHeldCmd, 47588) /* DS:EB1D, 2 bytes (DOS 2): console.c: extern int16 MouseHeldCmd; */
+AT(LineBufChars, 47590) /* DS:EB1F, 41 bytes (DOS 41): 41 x 1 bytes (DOS 41 x 1), console.c: extern unsigned char LineBufChars[]; */
+AT(LineBufColors, 47631) /* DS:EB48, 42 bytes (DOS 42): 42 x 1 bytes (DOS 42 x 1), console.c: extern unsigned char LineBufColors[]; */
+AT(AdvanceDir, 47673) /* DS:EB72, 2 bytes (DOS 2): console.c: extern int16 AdvanceDir; */
+AT(PointerX, 47675) /* DS:EB74, 2 bytes (DOS 2): combat.c: extern int16 PointerX, PointerY; */
+AT(PointerY, 47677) /* DS:EB76, 2 bytes (DOS 2): combat.c: extern int16 PointerX, PointerY; */
+AT(MouseArea, 47679) /* DS:EB78, 18 bytes (DOS 14): DOS 14 of 14, console.c: extern struct tSurface MouseArea; */
+AT(VarInt, 47697) /* DS:EB86, 58 bytes (DOS 58): console.c: extern int16 VarInt[10+26]; */
+AT(GiveObjRefuses, 47755) /* DS:EBC0, 14 bytes (DOS 14): object.c: extern int16 GiveObjRefuses; */
+AT(SelectionObj, 47769) /* DS:EBCE, 2 bytes (DOS 2): combat.c: extern int16 SelectionObj; */
+AT(TextWindows, 47771) /* DS:EBD0, 36 bytes (DOS 36): console.c: extern struct tClipInfo TextWindows[4]; */
+AT(MouseButtons, 47807) /* DS:EBF4, 2 bytes (DOS 2): console.c: extern int16 MouseButtons; */
+AT(SelectionX, 47809) /* DS:EBF6, 2 bytes (DOS 2): combat.c: extern int16 SelectionX, SelectionY; */
+AT(SelectionY, 47811) /* DS:EBF8, 2 bytes (DOS 2): combat.c: extern int16 SelectionX, SelectionY; */
+AT(VarStr, 47813) /* DS:EBFA, 288 bytes (DOS 72): DOS 72, declared 144!, console.c: extern char *VarStr[10+26]; */
+AT(LinesBeforeMore, 48101) /* DS:EC42, 2 bytes (DOS 2): console.c: extern int16 LinesBeforeMore; */
+AT(SelectionIsDark, 48103) /* DS:EC44, 2 bytes (DOS 2): combat.c: extern int16 SelectionIsDark; */
+AT(TargetDist, 48105) /* DS:EC46, 4 bytes (DOS 4): use.c: extern int16 TargetDist; */
+AT(CharmedNPC, 48109) /* DS:EC4A, 2 bytes (DOS 2): gameloop.c: extern int16 CharmedNPC; */
+AT(BridgeNum, 48111) /* DS:EC4C, 2 bytes (DOS 2): bridge.c: extern int16 BridgeNum; */
+AT(BridgeX1, 48113) /* DS:EC4E, 2 bytes (DOS 2): bridge.c: extern int16 BridgeX1; */
+AT(BridgeY1, 48115) /* DS:EC50, 2 bytes (DOS 2): bridge.c: extern int16 BridgeY1; */
+AT(BridgeLen, 48117) /* DS:EC52, 2 bytes (DOS 2): bridge.c: extern int16 BridgeLen; */
+AT(BridgeX2, 48119) /* DS:EC54, 2 bytes (DOS 2): bridge.c: extern int16 BridgeX2; */
+AT(BridgeY2, 48121) /* DS:EC56, 2 bytes (DOS 2): bridge.c: extern int16 BridgeY2; */
+AT(BridgeNS, 48123) /* DS:EC58, 2 bytes (DOS 2): bridge.c: extern int16 BridgeNS; */
+AT(DosVerMajor, 48125) /* DS:EC5A, 1 bytes (DOS 1): disk.c: extern unsigned char DosVerMajor; */
+AT(DosVerMinor, 48126) /* DS:EC5B, 1 bytes (DOS 1): disk.c: extern unsigned char DosVerMinor; */
+AT(TalkNpcName, 48127) /* DS:EC5C, 50 bytes (DOS 50): 50 x 1 bytes (DOS 50 x 1), talk.c: extern unsigned char TalkNpcName[]; */
+AT(TalkKeyword, 48177) /* DS:EC8E, 12 bytes (DOS 12): 12 x 1 bytes (DOS 12 x 1), talkdr.c: extern unsigned char TalkKeyword[]; */
+AT(TalkDescPC, 48189) /* DS:EC9A, 6 bytes (DOS 6): talkdr.c: extern int32 TalkDescPC; */
+AT(TalkBase, 48195) /* DS:ECA0, 4 bytes (DOS 4): talkdr.c: extern int16 TalkBase; */
+AT(TalkNpcs, 48199) /* DS:ECA4, 4 bytes (DOS 4): talkdr.c: extern int16 TalkNpcs[2]; */
+AT(TalkInput, 48203) /* DS:ECA8, 50 bytes (DOS 50): 50 x 1 bytes (DOS 50 x 1), talkdr.c: extern char TalkInput[]; */
+AT(TalkAnswered, 48253) /* DS:ECDA, 2 bytes (DOS 2): talkdr.c: extern unsigned char TalkAnswered; */
+AT(Talk_PC, 48255) /* DS:ECDC, 2 bytes (DOS 2): talkdr.c: extern int16 Talk_PC; */
+AT(TalkSavedPC, 48257) /* DS:ECDE, 4 bytes (DOS 4): talkdr.c: extern int32 TalkSavedPC; */
+AT(TalkStrBuf, 48261) /* DS:ECE2, 1000 bytes (DOS 1000): talk.c: extern char TalkStrBuf[10][100]; */
+AT(DirtFailed, 49261) /* DS:F0CA, 2 bytes (DOS 2): useact1.c: extern int16 DirtFailed; */
+AT(timbreBank, 49263) /* DS:F0CC, 8 bytes (DOS 4): DOS 4 of 4, music.c: extern void far *timbreBank; */
+AT(musTimerHook, 49271) /* DS:F0D0, 10 bytes (DOS 10): music.c: extern char musTimerHook[8]; */
+AT(drvTimerHook, 49281) /* DS:F0DA, 10 bytes (DOS 10): music.c: extern char drvTimerHook[8]; */
+AT(trackPtr, 49291) /* DS:F0E4, 256 bytes (DOS 128): DOS 128 of 128, music.c: extern unsigned char far *trackPtr[32]; */
+AT(trackStatus, 49547) /* DS:F164, 32 bytes (DOS 32): music.c: extern unsigned char trackStatus[32]; */
+AT(trackDelay, 49579) /* DS:F184, 128 bytes (DOS 128): music.c: extern int32 trackDelay[32]; */
+AT(trackEnded, 49707) /* DS:F204, 64 bytes (DOS 64): music.c: extern int16 trackEnded[32]; */
+AT(midiFormat, 49771) /* DS:F244, 2 bytes (DOS 2): music.c: extern int16 midiFormat; */
+AT(numTracks, 49773) /* DS:F246, 2 bytes (DOS 2): music.c: extern int16 numTracks; */
+AT(ticksPerQuarter, 49775) /* DS:F248, 2 bytes (DOS 2): music.c: extern int16 ticksPerQuarter; */
+AT(heapBlock, 49777) /* DS:F24A, 8 bytes (DOS 4): DOS 4 of 4, HEAP.C: extern void far *heapBlock; */

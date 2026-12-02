@@ -312,10 +312,14 @@ extern char timerRate[];
 extern char voices[];
 extern const struct md_dgs md_dgs_combat[];
 extern const struct md_dgs md_dgs_console[];
+extern const struct md_dgs md_dgs_disk[];
 extern const struct md_dgs md_dgs_gameloop[];
+extern const struct md_dgs md_dgs_gfx[];
 extern const struct md_dgs md_dgs_object[];
 extern const struct md_dgs md_dgs_talkdr[];
 extern const struct md_dgs md_dgs_visible[];
+extern const struct dg_fn md_dgf_disk[];
+extern const struct dg_fn md_dgf_gfx[];
 extern void AddInvObj();
 extern void AddMapObj();
 extern void AddMonster();
@@ -1376,8 +1380,7 @@ const struct dg_ent md_dg_ents[] = {
 	{0x2E4B, 2, K_BYTES, emsFrameSeg, 0},	/* _EMSFRAMESEG */
 	{0x2E4D, 2, K_BYTES, emsTotalPages, 0},	/* _EMSTOTALPAGES */
 	{0x2E4F, 2, K_BYTES, emsHeapPages, 0},	/* _EMSHEAPPAGES */
-	{0x2E51, 4, K_FAR, (char *)emsMapped + 0, 0},	/* _EMSMAPPED */
-	{0x2E55, -4, K_BYTES, (char *)emsMapped + 8, 0},	/* _EMSMAPPED */
+	{0x2E51, 4, K_BYTES, emsMapped, 0},	/* _EMSMAPPED */
 	{0x2E55, 2, K_BYTES, emsHandle, 0},	/* _EMSHANDLE */
 	{0x2E57, 2, K_BYTES, emsReservePages, 0},	/* _EMSRESERVEPAGES */
 	{0x2E59, 2, K_BYTES, emsReserveHandle, 0},	/* _EMSRESERVEHANDLE */
@@ -1402,303 +1405,305 @@ const struct dg_ent md_dg_ents[] = {
 	{0x2EB6, 2, K_BYTES, lzcAnyType, 0},	/* _LZCANYTYPE */
 	{0x2EB8, 4, K_CODE, (char *)lzcLoader40 + 0, 0},	/* _LZCLOADER40 */
 	{0x2EBC, 4, K_CODE, (char *)lzcLoader80 + 0, 0},	/* _LZCLOADER80 */
-	{0x3232, 14, K_BYTES, md_bss + 0, 0},	/* Screen */
-	{0x3240, 32, K_BYTES, md_bss + 14, 0},	/* AnimFrameMask */
-	{0x3260, 2, K_BYTES, md_bss + 46, 0},	/* GrMemoryKB */
-	{0x3262, 4, K_FAR, (char *)(md_bss + 48) + 0, 0},	/* TalkFlagsHi */
-	{0x3266, 3072, K_BYTES, md_bss + 56, 0},	/* ObjStatus */
-	{0x3E66, 8, K_BYTES, (char *)(md_bss + 3128) + 0, 0},	/* Mouse */
-	{0x3E6E, 4, K_FAR, (char *)(md_bss + 3128) + 8, 0},	/* Mouse */
-	{0x3E72, 2, K_BYTES, (char *)(md_bss + 3128) + 16, 0},	/* Mouse */
-	{0x3E74, 2, K_NEAR, (char *)(md_bss + 3128) + 18, 0},	/* Mouse */
-	{0x3E76, 4, K_FAR, (char *)(md_bss + 3128) + 26, 0},	/* Mouse */
-	{0x3E7A, 4, K_CODE, (char *)(md_bss + 3128) + 34, 0},	/* Mouse */
-	{0x3E7E, 1, K_BYTES, (char *)(md_bss + 3128) + 42, 0},	/* Mouse */
-	{0x3E80, 4, K_FAR, (char *)(md_bss + 3171) + 0, 0},	/* LzcWorkBuf */
-	{0x3E84, 1600, K_BYTES, md_bss + 3179, 0},	/* AreaFlags */
-	{0x44C4, 256, K_BYTES, md_bss + 4779, 0},	/* MovePts */
-	{0x45C4, 4, K_FAR, (char *)(md_bss + 5035) + 0, 0},	/* SchedIndex */
-	{0x45C8, 4, K_FAR, (char *)(md_bss + 5043) + 0, 0},	/* PathData */
-	{0x45CC, 4, K_FAR, (char *)(md_bss + 5051) + 0, 0},	/* NPCFlag */
-	{0x45D0, 256, K_BYTES, md_bss + 5059, 0},	/* DEXTE */
-	{0x46D0, 4, K_FAR, (char *)(md_bss + 5315) + 0, 0},	/* NPCMode */
-	{0x46D4, 1600, K_BYTES, md_bss + 5323, 0},	/* AreaTiles */
-	{0x4D14, 400, K_BYTES, md_bss + 6923, 0},	/* ScreenScanlines */
-	{0x4EA4, 18, K_BYTES, md_bss + 7323, 0},	/* Party */
-	{0x4EB6, 4, K_FAR, (char *)(md_bss + 7341) + 0, 0},	/* Level */
-	{0x4EBA, 4, K_FAR, (char *)(md_bss + 7349) + 0, 0},	/* Schedule */
-	{0x4EBE, 514, K_BYTES, md_bss + 7357, 0},	/* SchedPointer */
-	{0x50C0, 4, K_FAR, (char *)(md_bss + 7871) + 0, 0},	/* ScratchBuf */
-	{0x50C4, 2, K_BYTES, md_bss + 7879, 0},	/* GrMemorySeg */
-	{0x50C6, 4, K_FAR, (char *)(md_bss + 7881) + 0, 0},	/* PointerShapes */
-	{0x50CA, 4, K_FAR, (char *)(md_bss + 7889) + 0, 0},	/* Leader */
-	{0x50CE, 224, K_BYTES, md_bss + 7897, 0},	/* Names */
-	{0x51AE, 512, K_BYTES, md_bss + 8121, 0},	/* ExpPoints */
-	{0x53AE, 4, K_FAR, (char *)(md_bss + 8633) + 0, 0},	/* NPCComMode */
-	{0x53B2, 256, K_BYTES, md_bss + 8641, 0},	/* STREN */
-	{0x54B2, 4, K_FAR, (char *)(md_bss + 8897) + 0, 0},	/* ScratchBufHigh */
-	{0x54B6, 4, K_BYTES, md_bss + 8905, 0},	/* GrMemorySize */
-	{0x54BA, 6144, K_BYTES, md_bss + 8909, 0},	/* Amount */
-	{0x6CBA, 256, K_BYTES, md_bss + 15053, 0},	/* NPCStatus */
-	{0x6DBA, 4, K_FAR, (char *)(md_bss + 15309) + 0, 0},	/* TileFlag */
-	{0x6DBE, 256, K_BYTES, md_bss + 15317, 0},	/* HitPoints */
-	{0x6EBE, 4, K_FAR, (char *)(md_bss + 15573) + 0, 0},	/* BaseTile */
-	{0x6EC2, 4, K_FAR, (char *)(md_bss + 15581) + 0, 0},	/* TalkBuf */
-	{0x6EC6, 256, K_BYTES, md_bss + 15589, 0},	/* TalkFlags */
-	{0x6FC6, 1600, K_BYTES, md_bss + 15845, 0},	/* AreaLight */
-	{0x7606, 4, K_FAR, (char *)(md_bss + 17445) + 0, 0},	/* TypeWeight */
-	{0x760A, 4, K_FAR, (char *)(md_bss + 17453) + 0, 0},	/* TileFlag2 */
-	{0x760E, 256, K_BYTES, md_bss + 17461, 0},	/* INTEL */
-	{0x770E, 64, K_BYTES, md_bss + 17717, 0},	/* AnimFirstFrame */
-	{0x774E, 352, K_BYTES, md_bss + 17781, 0},	/* MapScanlines */
-	{0x78AE, 9216, K_BYTES, md_bss + 18133, 0},	/* ObjPos */
-	{0x9CAE, 2, K_BYTES, (char *)(md_bss + 27349) + 0, 0},	/* MapSurface */
-	{0x9CB0, 4, K_FAR, (char *)(md_bss + 27349) + 2, 0},	/* MapSurface */
-	{0x9CB4, 8, K_BYTES, (char *)(md_bss + 27349) + 10, 0},	/* MapSurface */
-	{0x9CBC, 4, K_FAR, (char *)(md_bss + 27367) + 0, 0},	/* GrMemory */
-	{0x9CC0, 2, K_BYTES, md_bss + 27375, 0},	/* PartySize */
-	{0x9CC2, 2, K_BYTES, md_bss + 27377, 0},	/* NumAnimData */
-	{0x9CC4, 6144, K_BYTES, md_bss + 27379, 0},	/* ObjShapeType */
-	{0xB4C4, 4, K_FAR, (char *)(md_bss + 33523) + 0, 0},	/* TerrainType */
-	{0xB4C8, 64, K_BYTES, md_bss + 33531, 0},	/* AnimTile */
-	{0xB508, 4, K_FAR, (char *)(md_bss + 33595) + 0, 0},	/* OrigShapeType */
-	{0xB50C, 32, K_BYTES, md_bss + 33603, 0},	/* AnimFrameShift */
-	{0xB52C, 4, K_FAR, (char *)(md_bss + 33635) + 0, 0},	/* VGAPalette */
-	{0xB530, 2, K_BYTES, md_bss + 33643, 0},	/* barge_scrap_count */
-	{0xB532, 2, K_BYTES, md_bss + 33645, 0},	/* barge_piece_count */
-	{0xB534, 32, K_BYTES, md_bss + 33647, 0},	/* controllers */
-	{0xB554, 32, K_BYTES, md_bss + 33679, 0},	/* bargeids */
-	{0xB574, 2, K_BYTES, md_bss + 33711, 0},	/* numbarges */
-	{0xB576, 1024, K_BYTES, md_bss + 33713, 0},	/* barge_scrap */
-	{0xB976, 2, K_BYTES, md_bss + 34737, 0},	/* barge_num */
-	{0xB978, 18, K_BYTES, md_bss + 34739, 0},	/* CurrentBarge */
-	{0xB98A, 64, K_BYTES, md_bss + 34757, 0},	/* barge_pieces */
-	{0xB9CA, 2, K_BYTES, md_bss + 34821, 0},	/* MissileHitObj */
-	{0xB9CC, 2, K_BYTES, md_bss + 34823, 0},	/* KillX */
-	{0xB9CE, 2, K_BYTES, md_bss + 34825, 0},	/* KillY */
-	{0xB9D0, 2, K_BYTES, md_bss + 34827, 0},	/* KillBody */
-	{0xB9D2, 4, K_BYTES, md_bss + 34829, 0},	/* MissileEnd */
-	{0xB9D6, 128, K_BYTES, md_bss + 34833, 0},	/* MissileHitList */
-	{0xBA56, 16, K_BYTES, md_bss + 34961, 0},	/* EquipWeapons */
-	{0xBA66, 4, K_FAR, (char *)(md_bss + 34977) + 0, 0},	/* GrInfo */
-	{0xBA6A, 4, K_HGR, (char *)(md_bss + 34985) + 0, 0},	/* GrDriver */
-	{0xBA6E, 2, K_BYTES, md_bss + 34993, 0},	/* DirtyLeft */
-	{0xBA70, 2, K_BYTES, md_bss + 34995, 0},	/* DirtyTop */
-	{0xBA72, 2, K_BYTES, md_bss + 34997, 0},	/* ShakeWidth */
-	{0xBA74, 2, K_BYTES, md_bss + 34999, 0},	/* DirtyRight */
-	{0xBA76, 2, K_BYTES, md_bss + 35001, 0},	/* DirtyBottom */
-	{0xBA78, 4, K_FAR, (char *)(md_bss + 35003) + 0, 0},	/* PaperDollPic */
-	{0xBA7C, 2, K_BYTES, md_bss + 35011, 0},	/* PaperDollEntry */
-	{0xBA7E, 4, K_FAR, (char *)(md_bss + 35013) + 0, 0},	/* ScreenParts */
-	{0xBA82, 2, K_BYTES, md_bss + 35021, 0},	/* AreaOffset */
-	{0xBA84, 256, K_BYTES, md_bss + 35023, 0},	/* VisQueueX */
-	{0xBB84, 256, K_BYTES, md_bss + 35279, 0},	/* VisQueueY */
-	{0xBC84, 5, K_BYTES, md_bss + 35535, 0},	/* HexInputBuf */
-	{0xBC89, 5, K_BYTES, md_bss + 35540, 0},	/* DecInputBuf */
-	{0xBC8E, 32, K_BYTES, md_bss + 35545, 0},	/* StateAnimData */
-	{0xBCAE, 32, K_BYTES, md_bss + 35577, 0},	/* ChunkCacheAge */
-	{0xBCCE, 2, K_BYTES, md_bss + 35609, 0},	/* AreaFirstCol */
-	{0xBCD0, 2, K_BYTES, md_bss + 35611, 0},	/* AreaFirstRow */
-	{0xBCD2, 32, K_BYTES, md_bss + 35613, 0},	/* ChunkCacheIdx */
-	{0xBCF2, 1024, K_BYTES, md_bss + 35645, 0},	/* ChunkCache */
-	{0xC0F2, 2, K_BYTES, md_bss + 36669, 0},	/* AreaLastCol */
-	{0xC0F4, 2, K_BYTES, md_bss + 36671, 0},	/* AreaLastRow */
-	{0xC0F6, 4, K_FAR, (char *)(md_bss + 36673) + 0, 0},	/* ChunkIndexBuf */
-	{0xC0FA, 2, K_BYTES, md_bss + 36681, 0},	/* AreaX */
-	{0xC0FC, 2, K_BYTES, md_bss + 36683, 0},	/* AreaY */
-	{0xC0FE, 2, K_BYTES, md_bss + 36685, 0},	/* MonClassLastType */
-	{0xC100, 2, K_BYTES, md_bss + 36687, 0},	/* MonClassLast */
-	{0xC102, 16, K_BYTES, md_bss + 36689, 0},	/* FormationObjs */
-	{0xC112, 2, K_BYTES, md_bss + 36705, 0},	/* PTH_Cur */
-	{0xC114, 2, K_BYTES, md_bss + 36707, 0},	/* PTH_AnX */
-	{0xC116, 2, K_BYTES, md_bss + 36709, 0},	/* PTH_AnY */
-	{0xC118, 1, K_BYTES, md_bss + 36711, 0},	/* PTH_MaxCost */
-	{0xC119, 3, K_BYTES, md_bss + 36712, 0},	/* PTH_Index */
-	{0xC11C, 2, K_BYTES, md_bss + 36715, 0},	/* PTH_Top */
-	{0xC11E, 2, K_BYTES, md_bss + 36717, 0},	/* PTH_object */
-	{0xC120, 2, K_BYTES, md_bss + 36719, 0},	/* PTH_direct */
-	{0xC122, 14, K_BYTES, md_bss + 36721, 0},	/* PTH_Found */
-	{0xC130, 122, K_BYTES, md_bss + 36735, 0},	/* Obj_11x11 */
-	{0xC1AA, 512, K_BYTES, md_bss + 36857, 0},	/* CellObjTile */
-	{0xC3AA, 256, K_BYTES, md_bss + 37369, 0},	/* CellObjNext */
-	{0xC4AA, 242, K_BYTES, md_bss + 37625, 0},	/* Tile_11x11 */
-	{0xC59C, 6144, K_BYTES, md_bss + 37867, 0},	/* Link */
-	{0xDD9C, 2, K_BYTES, md_bss + 44011, 0},	/* FreeMonsterCount */
-	{0xDD9E, 2, K_BYTES, md_bss + 44013, 0},	/* InvOfTypeCursor */
-	{0xDDA0, 2, K_BYTES, md_bss + 44015, 0},	/* AreaX1 */
-	{0xDDA2, 2, K_BYTES, md_bss + 44017, 0},	/* AreaX2 */
-	{0xDDA4, 2, K_BYTES, md_bss + 44019, 0},	/* FreeMonsterHead */
-	{0xDDA6, 2, K_BYTES, md_bss + 44021, 0},	/* InvOfTypeOwner */
-	{0xDDA8, 2, K_BYTES, md_bss + 44023, 0},	/* AreaY1 */
-	{0xDDAA, 2, K_BYTES, md_bss + 44025, 0},	/* AreaY2 */
-	{0xDDAC, 2, K_BYTES, md_bss + 44027, 0},	/* AreaZ */
-	{0xDDAE, 2, K_BYTES, md_bss + 44029, 0},	/* InvOfTypeType */
-	{0xDDB0, 2, K_BYTES, md_bss + 44031, 0},	/* FreeObjHead */
-	{0xDDB2, 3200, K_BYTES, md_bss + 44033, 0},	/* MapObjPtr */
-	{0xEA32, 26, K_BYTES, md_bss + 47233, 0},	/* TileStringBuf */
-	{0xEA4C, 2, K_BYTES, md_bss + 47259, 0},	/* FreeObjCount */
-	{0xEA4E, 2, K_BYTES, md_bss + 47261, 0},	/* AreaWrapX */
-	{0xEA50, 2, K_BYTES, md_bss + 47263, 0},	/* AreaWrapY */
-	{0xEA52, 4, K_CODE, (char *)(md_bss + 47265) + 0, 0},	/* drvProgram */
-	{0xEA56, 4, K_FAR, (char *)(md_bss + 47273) + 0, 0},	/* drvEntry14 */
-	{0xEA5A, 4, K_CODE, (char *)(md_bss + 47281) + 0, 0},	/* drvInit */
-	{0xEA5E, 8, K_BYTES, (char *)(md_bss + 47281) + 8, 0},	/* drvInit */
-	{0xEA66, 4, K_CODE, (char *)(md_bss + 47297) + 0, 0},	/* drvNote */
-	{0xEA6A, 8, K_BYTES, (char *)(md_bss + 47297) + 8, 0},	/* drvNote */
-	{0xEA72, 4, K_CODE, (char *)(md_bss + 47313) + 0, 0},	/* drvLoadTimbres */
-	{0xEA76, 4, K_FAR, (char *)(md_bss + 47321) + 0, 0},	/* LoopVoice */
-	{0xEA7A, 2, K_BYTES, (char *)(md_bss + 47321) + 8, 0},	/* LoopVoice */
-	{0xEA7C, 4, K_FAR, (char *)(md_bss + 47331) + 0, 0},	/* drvCode */
-	{0xEA80, 4, K_CODE, (char *)(md_bss + 47339) + 0, 0},	/* drvShutdown */
-	{0xEA84, 4, K_FAR, (char *)(md_bss + 47347) + 0, 0},	/* drvTimer */
-	{0xEA88, 4, K_FAR, (char *)(md_bss + 47355) + 0, 0},	/* drvEntry12 */
-	{0xEA8C, 4, K_FAR, (char *)(md_bss + 47363) + 0, 0},	/* drvInfo */
-	{0xEA90, 4, K_FAR, (char *)(md_bss + 47371) + 0, 0},	/* Songs */
-	{0xEA94, 4, K_FAR, (char *)(md_bss + 47371) + 8, 0},	/* Songs */
-	{0xEA98, 4, K_FAR, (char *)(md_bss + 47371) + 16, 0},	/* Songs */
-	{0xEA9C, 4, K_FAR, (char *)(md_bss + 47371) + 24, 0},	/* Songs */
-	{0xEAA0, 4, K_FAR, (char *)(md_bss + 47371) + 32, 0},	/* Songs */
-	{0xEAA4, 4, K_FAR, (char *)(md_bss + 47371) + 40, 0},	/* Songs */
-	{0xEAA8, 4, K_FAR, (char *)(md_bss + 47371) + 48, 0},	/* Songs */
-	{0xEAAC, 4, K_FAR, (char *)(md_bss + 47371) + 56, 0},	/* Songs */
-	{0xEAB0, 4, K_FAR, (char *)(md_bss + 47371) + 64, 0},	/* Songs */
-	{0xEAB4, 4, K_FAR, (char *)(md_bss + 47371) + 72, 0},	/* Songs */
-	{0xEAB8, 4, K_FAR, (char *)(md_bss + 47371) + 80, 0},	/* Songs */
-	{0xEABC, 4, K_FAR, (char *)(md_bss + 47371) + 88, 0},	/* Songs */
-	{0xEAC0, 4, K_FAR, (char *)(md_bss + 47371) + 96, 0},	/* Songs */
-	{0xEAC4, 4, K_FAR, (char *)(md_bss + 47371) + 104, 0},	/* Songs */
-	{0xEAC8, 4, K_FAR, (char *)(md_bss + 47371) + 112, 0},	/* Songs */
-	{0xEACC, 4, K_FAR, (char *)(md_bss + 47371) + 120, 0},	/* Songs */
-	{0xEAD0, 4, K_CODE, (char *)(md_bss + 47499) + 0, 0},	/* drvController */
-	{0xEAD4, 4, K_CODE, (char *)(md_bss + 47507) + 0, 0},	/* drvPitchBend */
-	{0xEAD8, 32, K_BYTES, md_bss + 47515, 0},	/* InvenSlotObj */
-	{0xEAF8, 1, K_BYTES, md_bss + 47547, 0},	/* InvenSize */
-	{0xEAF9, 7, K_BYTES, md_bss + 47548, 0},	/* Party_2Handed */
-	{0xEB00, 2, K_BYTES, md_bss + 47555, 0},	/* ShowNPCInven */
-	{0xEB02, 2, K_BYTES, md_bss + 47557, 0},	/* NPC_2Handed */
-	{0xEB04, 18, K_BYTES, md_bss + 47559, 0},	/* Equipment */
-	{0xEB16, 2, K_BYTES, md_bss + 47577, 0},	/* WeightEquip */
-	{0xEB18, 2, K_BYTES, md_bss + 47579, 0},	/* InvenOwner */
-	{0xEB1A, 2, K_BYTES, md_bss + 47581, 0},	/* WeightInven */
-	{0xEB1C, 1, K_BYTES, md_bss + 47583, 0},	/* PromptCnt */
-	{0xEB1D, 2, K_BYTES, md_bss + 47584, 0},	/* MouseHeldCmd */
-	{0xEB1F, 41, K_BYTES, md_bss + 47586, 0},	/* LineBufChars */
-	{0xEB48, 42, K_BYTES, md_bss + 47627, 0},	/* LineBufColors */
-	{0xEB72, 2, K_BYTES, md_bss + 47669, 0},	/* AdvanceDir */
-	{0xEB74, 2, K_BYTES, md_bss + 47671, 0},	/* PointerX */
-	{0xEB76, 2, K_BYTES, md_bss + 47673, 0},	/* PointerY */
-	{0xEB78, 2, K_BYTES, (char *)(md_bss + 47675) + 0, 0},	/* MouseArea */
-	{0xEB7A, 4, K_FAR, (char *)(md_bss + 47675) + 2, 0},	/* MouseArea */
-	{0xEB7E, 8, K_BYTES, (char *)(md_bss + 47675) + 10, 0},	/* MouseArea */
-	{0xEB86, 58, K_BYTES, md_bss + 47693, 0},	/* VarInt */
-	{0xEBC0, 14, K_BYTES, md_bss + 47751, 0},	/* GiveObjRefuses */
-	{0xEBCE, 2, K_BYTES, md_bss + 47765, 0},	/* SelectionObj */
-	{0xEBD0, 36, K_BYTES, md_bss + 47767, 0},	/* TextWindows */
-	{0xEBF4, 2, K_BYTES, md_bss + 47803, 0},	/* MouseButtons */
-	{0xEBF6, 2, K_BYTES, md_bss + 47805, 0},	/* SelectionX */
-	{0xEBF8, 2, K_BYTES, md_bss + 47807, 0},	/* SelectionY */
-	{0xEBFA, 2, K_NEAR, (char *)(md_bss + 47809) + 0, 0},	/* VarStr */
-	{0xEBFC, 2, K_NEAR, (char *)(md_bss + 47809) + 8, 0},	/* VarStr */
-	{0xEBFE, 2, K_NEAR, (char *)(md_bss + 47809) + 16, 0},	/* VarStr */
-	{0xEC00, 2, K_NEAR, (char *)(md_bss + 47809) + 24, 0},	/* VarStr */
-	{0xEC02, 2, K_NEAR, (char *)(md_bss + 47809) + 32, 0},	/* VarStr */
-	{0xEC04, 2, K_NEAR, (char *)(md_bss + 47809) + 40, 0},	/* VarStr */
-	{0xEC06, 2, K_NEAR, (char *)(md_bss + 47809) + 48, 0},	/* VarStr */
-	{0xEC08, 2, K_NEAR, (char *)(md_bss + 47809) + 56, 0},	/* VarStr */
-	{0xEC0A, 2, K_NEAR, (char *)(md_bss + 47809) + 64, 0},	/* VarStr */
-	{0xEC0C, 2, K_NEAR, (char *)(md_bss + 47809) + 72, 0},	/* VarStr */
-	{0xEC0E, 2, K_NEAR, (char *)(md_bss + 47809) + 80, 0},	/* VarStr */
-	{0xEC10, 2, K_NEAR, (char *)(md_bss + 47809) + 88, 0},	/* VarStr */
-	{0xEC12, 2, K_NEAR, (char *)(md_bss + 47809) + 96, 0},	/* VarStr */
-	{0xEC14, 2, K_NEAR, (char *)(md_bss + 47809) + 104, 0},	/* VarStr */
-	{0xEC16, 2, K_NEAR, (char *)(md_bss + 47809) + 112, 0},	/* VarStr */
-	{0xEC18, 2, K_NEAR, (char *)(md_bss + 47809) + 120, 0},	/* VarStr */
-	{0xEC1A, 2, K_NEAR, (char *)(md_bss + 47809) + 128, 0},	/* VarStr */
-	{0xEC1C, 2, K_NEAR, (char *)(md_bss + 47809) + 136, 0},	/* VarStr */
-	{0xEC1E, 2, K_NEAR, (char *)(md_bss + 47809) + 144, 0},	/* VarStr */
-	{0xEC20, 2, K_NEAR, (char *)(md_bss + 47809) + 152, 0},	/* VarStr */
-	{0xEC22, 2, K_NEAR, (char *)(md_bss + 47809) + 160, 0},	/* VarStr */
-	{0xEC24, 2, K_NEAR, (char *)(md_bss + 47809) + 168, 0},	/* VarStr */
-	{0xEC26, 2, K_NEAR, (char *)(md_bss + 47809) + 176, 0},	/* VarStr */
-	{0xEC28, 2, K_NEAR, (char *)(md_bss + 47809) + 184, 0},	/* VarStr */
-	{0xEC2A, 2, K_NEAR, (char *)(md_bss + 47809) + 192, 0},	/* VarStr */
-	{0xEC2C, 2, K_NEAR, (char *)(md_bss + 47809) + 200, 0},	/* VarStr */
-	{0xEC2E, 2, K_NEAR, (char *)(md_bss + 47809) + 208, 0},	/* VarStr */
-	{0xEC30, 2, K_NEAR, (char *)(md_bss + 47809) + 216, 0},	/* VarStr */
-	{0xEC32, 2, K_NEAR, (char *)(md_bss + 47809) + 224, 0},	/* VarStr */
-	{0xEC34, 2, K_NEAR, (char *)(md_bss + 47809) + 232, 0},	/* VarStr */
-	{0xEC36, 2, K_NEAR, (char *)(md_bss + 47809) + 240, 0},	/* VarStr */
-	{0xEC38, 2, K_NEAR, (char *)(md_bss + 47809) + 248, 0},	/* VarStr */
-	{0xEC3A, 2, K_NEAR, (char *)(md_bss + 47809) + 256, 0},	/* VarStr */
-	{0xEC3C, 2, K_NEAR, (char *)(md_bss + 47809) + 264, 0},	/* VarStr */
-	{0xEC3E, 2, K_NEAR, (char *)(md_bss + 47809) + 272, 0},	/* VarStr */
-	{0xEC40, 2, K_NEAR, (char *)(md_bss + 47809) + 280, 0},	/* VarStr */
-	{0xEC42, 2, K_BYTES, md_bss + 48097, 0},	/* LinesBeforeMore */
-	{0xEC44, 2, K_BYTES, md_bss + 48099, 0},	/* SelectionIsDark */
-	{0xEC46, 4, K_BYTES, md_bss + 48101, 0},	/* TargetDist */
-	{0xEC4A, 2, K_BYTES, md_bss + 48105, 0},	/* CharmedNPC */
-	{0xEC4C, 2, K_BYTES, md_bss + 48107, 0},	/* BridgeNum */
-	{0xEC4E, 2, K_BYTES, md_bss + 48109, 0},	/* BridgeX1 */
-	{0xEC50, 2, K_BYTES, md_bss + 48111, 0},	/* BridgeY1 */
-	{0xEC52, 2, K_BYTES, md_bss + 48113, 0},	/* BridgeLen */
-	{0xEC54, 2, K_BYTES, md_bss + 48115, 0},	/* BridgeX2 */
-	{0xEC56, 2, K_BYTES, md_bss + 48117, 0},	/* BridgeY2 */
-	{0xEC58, 2, K_BYTES, md_bss + 48119, 0},	/* BridgeNS */
-	{0xEC5A, 1, K_BYTES, md_bss + 48121, 0},	/* DosVerMajor */
-	{0xEC5B, 1, K_BYTES, md_bss + 48122, 0},	/* DosVerMinor */
-	{0xEC5C, 50, K_BYTES, md_bss + 48123, 0},	/* TalkNpcName */
-	{0xEC8E, 12, K_BYTES, md_bss + 48173, 0},	/* TalkKeyword */
-	{0xEC9A, 6, K_BYTES, md_bss + 48185, 0},	/* TalkDescPC */
-	{0xECA0, 4, K_BYTES, md_bss + 48191, 0},	/* TalkBase */
-	{0xECA4, 4, K_BYTES, md_bss + 48195, 0},	/* TalkNpcs */
-	{0xECA8, 50, K_BYTES, md_bss + 48199, 0},	/* TalkInput */
-	{0xECDA, 2, K_BYTES, md_bss + 48249, 0},	/* TalkAnswered */
-	{0xECDC, 2, K_BYTES, md_bss + 48251, 0},	/* Talk_PC */
-	{0xECDE, 4, K_BYTES, md_bss + 48253, 0},	/* TalkSavedPC */
-	{0xECE2, 1000, K_BYTES, md_bss + 48257, 0},	/* TalkStrBuf */
-	{0xF0CA, 2, K_BYTES, md_bss + 49257, 0},	/* DirtFailed */
-	{0xF0CC, 4, K_FAR, (char *)(md_bss + 49259) + 0, 0},	/* timbreBank */
-	{0xF0D0, 10, K_BYTES, md_bss + 49267, 0},	/* musTimerHook */
-	{0xF0DA, 10, K_BYTES, md_bss + 49277, 0},	/* drvTimerHook */
-	{0xF0E4, 4, K_FAR, (char *)(md_bss + 49287) + 0, 0},	/* trackPtr */
-	{0xF0E8, 4, K_FAR, (char *)(md_bss + 49287) + 8, 0},	/* trackPtr */
-	{0xF0EC, 4, K_FAR, (char *)(md_bss + 49287) + 16, 0},	/* trackPtr */
-	{0xF0F0, 4, K_FAR, (char *)(md_bss + 49287) + 24, 0},	/* trackPtr */
-	{0xF0F4, 4, K_FAR, (char *)(md_bss + 49287) + 32, 0},	/* trackPtr */
-	{0xF0F8, 4, K_FAR, (char *)(md_bss + 49287) + 40, 0},	/* trackPtr */
-	{0xF0FC, 4, K_FAR, (char *)(md_bss + 49287) + 48, 0},	/* trackPtr */
-	{0xF100, 4, K_FAR, (char *)(md_bss + 49287) + 56, 0},	/* trackPtr */
-	{0xF104, 4, K_FAR, (char *)(md_bss + 49287) + 64, 0},	/* trackPtr */
-	{0xF108, 4, K_FAR, (char *)(md_bss + 49287) + 72, 0},	/* trackPtr */
-	{0xF10C, 4, K_FAR, (char *)(md_bss + 49287) + 80, 0},	/* trackPtr */
-	{0xF110, 4, K_FAR, (char *)(md_bss + 49287) + 88, 0},	/* trackPtr */
-	{0xF114, 4, K_FAR, (char *)(md_bss + 49287) + 96, 0},	/* trackPtr */
-	{0xF118, 4, K_FAR, (char *)(md_bss + 49287) + 104, 0},	/* trackPtr */
-	{0xF11C, 4, K_FAR, (char *)(md_bss + 49287) + 112, 0},	/* trackPtr */
-	{0xF120, 4, K_FAR, (char *)(md_bss + 49287) + 120, 0},	/* trackPtr */
-	{0xF124, 4, K_FAR, (char *)(md_bss + 49287) + 128, 0},	/* trackPtr */
-	{0xF128, 4, K_FAR, (char *)(md_bss + 49287) + 136, 0},	/* trackPtr */
-	{0xF12C, 4, K_FAR, (char *)(md_bss + 49287) + 144, 0},	/* trackPtr */
-	{0xF130, 4, K_FAR, (char *)(md_bss + 49287) + 152, 0},	/* trackPtr */
-	{0xF134, 4, K_FAR, (char *)(md_bss + 49287) + 160, 0},	/* trackPtr */
-	{0xF138, 4, K_FAR, (char *)(md_bss + 49287) + 168, 0},	/* trackPtr */
-	{0xF13C, 4, K_FAR, (char *)(md_bss + 49287) + 176, 0},	/* trackPtr */
-	{0xF140, 4, K_FAR, (char *)(md_bss + 49287) + 184, 0},	/* trackPtr */
-	{0xF144, 4, K_FAR, (char *)(md_bss + 49287) + 192, 0},	/* trackPtr */
-	{0xF148, 4, K_FAR, (char *)(md_bss + 49287) + 200, 0},	/* trackPtr */
-	{0xF14C, 4, K_FAR, (char *)(md_bss + 49287) + 208, 0},	/* trackPtr */
-	{0xF150, 4, K_FAR, (char *)(md_bss + 49287) + 216, 0},	/* trackPtr */
-	{0xF154, 4, K_FAR, (char *)(md_bss + 49287) + 224, 0},	/* trackPtr */
-	{0xF158, 4, K_FAR, (char *)(md_bss + 49287) + 232, 0},	/* trackPtr */
-	{0xF15C, 4, K_FAR, (char *)(md_bss + 49287) + 240, 0},	/* trackPtr */
-	{0xF160, 4, K_FAR, (char *)(md_bss + 49287) + 248, 0},	/* trackPtr */
-	{0xF164, 32, K_BYTES, md_bss + 49543, 0},	/* trackStatus */
-	{0xF184, 128, K_BYTES, md_bss + 49575, 0},	/* trackDelay */
-	{0xF204, 64, K_BYTES, md_bss + 49703, 0},	/* trackEnded */
-	{0xF244, 2, K_BYTES, md_bss + 49767, 0},	/* midiFormat */
-	{0xF246, 2, K_BYTES, md_bss + 49769, 0},	/* numTracks */
-	{0xF248, 2, K_BYTES, md_bss + 49771, 0},	/* ticksPerQuarter */
-	{0xF24A, 4, K_FAR, (char *)(md_bss + 49773) + 0, 0},	/* heapBlock */
+	{0x3232, 2, K_BYTES, (char *)(md_bss + 0) + 0, 0},	/* Screen */
+	{0x3234, 4, K_FAR, (char *)(md_bss + 0) + 2, 0},	/* Screen */
+	{0x3238, 8, K_BYTES, (char *)(md_bss + 0) + 10, 0},	/* Screen */
+	{0x3240, 32, K_BYTES, md_bss + 18, 0},	/* AnimFrameMask */
+	{0x3260, 2, K_BYTES, md_bss + 50, 0},	/* GrMemoryKB */
+	{0x3262, 4, K_FAR, (char *)(md_bss + 52) + 0, 0},	/* TalkFlagsHi */
+	{0x3266, 3072, K_BYTES, md_bss + 60, 0},	/* ObjStatus */
+	{0x3E66, 8, K_BYTES, (char *)(md_bss + 3132) + 0, 0},	/* Mouse */
+	{0x3E6E, 4, K_FAR, (char *)(md_bss + 3132) + 8, 0},	/* Mouse */
+	{0x3E72, 2, K_BYTES, (char *)(md_bss + 3132) + 16, 0},	/* Mouse */
+	{0x3E74, 2, K_NEAR, (char *)(md_bss + 3132) + 18, 0},	/* Mouse */
+	{0x3E76, 4, K_FAR, (char *)(md_bss + 3132) + 26, 0},	/* Mouse */
+	{0x3E7A, 4, K_CODE, (char *)(md_bss + 3132) + 34, 0},	/* Mouse */
+	{0x3E7E, 1, K_BYTES, (char *)(md_bss + 3132) + 42, 0},	/* Mouse */
+	{0x3E80, 4, K_FAR, (char *)(md_bss + 3175) + 0, 0},	/* LzcWorkBuf */
+	{0x3E84, 1600, K_BYTES, md_bss + 3183, 0},	/* AreaFlags */
+	{0x44C4, 256, K_BYTES, md_bss + 4783, 0},	/* MovePts */
+	{0x45C4, 4, K_FAR, (char *)(md_bss + 5039) + 0, 0},	/* SchedIndex */
+	{0x45C8, 4, K_FAR, (char *)(md_bss + 5047) + 0, 0},	/* PathData */
+	{0x45CC, 4, K_FAR, (char *)(md_bss + 5055) + 0, 0},	/* NPCFlag */
+	{0x45D0, 256, K_BYTES, md_bss + 5063, 0},	/* DEXTE */
+	{0x46D0, 4, K_FAR, (char *)(md_bss + 5319) + 0, 0},	/* NPCMode */
+	{0x46D4, 1600, K_BYTES, md_bss + 5327, 0},	/* AreaTiles */
+	{0x4D14, 400, K_BYTES, md_bss + 6927, 0},	/* ScreenScanlines */
+	{0x4EA4, 18, K_BYTES, md_bss + 7327, 0},	/* Party */
+	{0x4EB6, 4, K_FAR, (char *)(md_bss + 7345) + 0, 0},	/* Level */
+	{0x4EBA, 4, K_FAR, (char *)(md_bss + 7353) + 0, 0},	/* Schedule */
+	{0x4EBE, 514, K_BYTES, md_bss + 7361, 0},	/* SchedPointer */
+	{0x50C0, 4, K_FAR, (char *)(md_bss + 7875) + 0, 0},	/* ScratchBuf */
+	{0x50C4, 2, K_BYTES, md_bss + 7883, 0},	/* GrMemorySeg */
+	{0x50C6, 4, K_FAR, (char *)(md_bss + 7885) + 0, 0},	/* PointerShapes */
+	{0x50CA, 4, K_FAR, (char *)(md_bss + 7893) + 0, 0},	/* Leader */
+	{0x50CE, 224, K_BYTES, md_bss + 7901, 0},	/* Names */
+	{0x51AE, 512, K_BYTES, md_bss + 8125, 0},	/* ExpPoints */
+	{0x53AE, 4, K_FAR, (char *)(md_bss + 8637) + 0, 0},	/* NPCComMode */
+	{0x53B2, 256, K_BYTES, md_bss + 8645, 0},	/* STREN */
+	{0x54B2, 4, K_FAR, (char *)(md_bss + 8901) + 0, 0},	/* ScratchBufHigh */
+	{0x54B6, 4, K_BYTES, md_bss + 8909, 0},	/* GrMemorySize */
+	{0x54BA, 6144, K_BYTES, md_bss + 8913, 0},	/* Amount */
+	{0x6CBA, 256, K_BYTES, md_bss + 15057, 0},	/* NPCStatus */
+	{0x6DBA, 4, K_FAR, (char *)(md_bss + 15313) + 0, 0},	/* TileFlag */
+	{0x6DBE, 256, K_BYTES, md_bss + 15321, 0},	/* HitPoints */
+	{0x6EBE, 4, K_FAR, (char *)(md_bss + 15577) + 0, 0},	/* BaseTile */
+	{0x6EC2, 4, K_FAR, (char *)(md_bss + 15585) + 0, 0},	/* TalkBuf */
+	{0x6EC6, 256, K_BYTES, md_bss + 15593, 0},	/* TalkFlags */
+	{0x6FC6, 1600, K_BYTES, md_bss + 15849, 0},	/* AreaLight */
+	{0x7606, 4, K_FAR, (char *)(md_bss + 17449) + 0, 0},	/* TypeWeight */
+	{0x760A, 4, K_FAR, (char *)(md_bss + 17457) + 0, 0},	/* TileFlag2 */
+	{0x760E, 256, K_BYTES, md_bss + 17465, 0},	/* INTEL */
+	{0x770E, 64, K_BYTES, md_bss + 17721, 0},	/* AnimFirstFrame */
+	{0x774E, 352, K_BYTES, md_bss + 17785, 0},	/* MapScanlines */
+	{0x78AE, 9216, K_BYTES, md_bss + 18137, 0},	/* ObjPos */
+	{0x9CAE, 2, K_BYTES, (char *)(md_bss + 27353) + 0, 0},	/* MapSurface */
+	{0x9CB0, 4, K_FAR, (char *)(md_bss + 27353) + 2, 0},	/* MapSurface */
+	{0x9CB4, 8, K_BYTES, (char *)(md_bss + 27353) + 10, 0},	/* MapSurface */
+	{0x9CBC, 4, K_FAR, (char *)(md_bss + 27371) + 0, 0},	/* GrMemory */
+	{0x9CC0, 2, K_BYTES, md_bss + 27379, 0},	/* PartySize */
+	{0x9CC2, 2, K_BYTES, md_bss + 27381, 0},	/* NumAnimData */
+	{0x9CC4, 6144, K_BYTES, md_bss + 27383, 0},	/* ObjShapeType */
+	{0xB4C4, 4, K_FAR, (char *)(md_bss + 33527) + 0, 0},	/* TerrainType */
+	{0xB4C8, 64, K_BYTES, md_bss + 33535, 0},	/* AnimTile */
+	{0xB508, 4, K_FAR, (char *)(md_bss + 33599) + 0, 0},	/* OrigShapeType */
+	{0xB50C, 32, K_BYTES, md_bss + 33607, 0},	/* AnimFrameShift */
+	{0xB52C, 4, K_FAR, (char *)(md_bss + 33639) + 0, 0},	/* VGAPalette */
+	{0xB530, 2, K_BYTES, md_bss + 33647, 0},	/* barge_scrap_count */
+	{0xB532, 2, K_BYTES, md_bss + 33649, 0},	/* barge_piece_count */
+	{0xB534, 32, K_BYTES, md_bss + 33651, 0},	/* controllers */
+	{0xB554, 32, K_BYTES, md_bss + 33683, 0},	/* bargeids */
+	{0xB574, 2, K_BYTES, md_bss + 33715, 0},	/* numbarges */
+	{0xB576, 1024, K_BYTES, md_bss + 33717, 0},	/* barge_scrap */
+	{0xB976, 2, K_BYTES, md_bss + 34741, 0},	/* barge_num */
+	{0xB978, 18, K_BYTES, md_bss + 34743, 0},	/* CurrentBarge */
+	{0xB98A, 64, K_BYTES, md_bss + 34761, 0},	/* barge_pieces */
+	{0xB9CA, 2, K_BYTES, md_bss + 34825, 0},	/* MissileHitObj */
+	{0xB9CC, 2, K_BYTES, md_bss + 34827, 0},	/* KillX */
+	{0xB9CE, 2, K_BYTES, md_bss + 34829, 0},	/* KillY */
+	{0xB9D0, 2, K_BYTES, md_bss + 34831, 0},	/* KillBody */
+	{0xB9D2, 4, K_BYTES, md_bss + 34833, 0},	/* MissileEnd */
+	{0xB9D6, 128, K_BYTES, md_bss + 34837, 0},	/* MissileHitList */
+	{0xBA56, 16, K_BYTES, md_bss + 34965, 0},	/* EquipWeapons */
+	{0xBA66, 4, K_FAR, (char *)(md_bss + 34981) + 0, 0},	/* GrInfo */
+	{0xBA6A, 4, K_HGR, (char *)(md_bss + 34989) + 0, 0},	/* GrDriver */
+	{0xBA6E, 2, K_BYTES, md_bss + 34997, 0},	/* DirtyLeft */
+	{0xBA70, 2, K_BYTES, md_bss + 34999, 0},	/* DirtyTop */
+	{0xBA72, 2, K_BYTES, md_bss + 35001, 0},	/* ShakeWidth */
+	{0xBA74, 2, K_BYTES, md_bss + 35003, 0},	/* DirtyRight */
+	{0xBA76, 2, K_BYTES, md_bss + 35005, 0},	/* DirtyBottom */
+	{0xBA78, 4, K_FAR, (char *)(md_bss + 35007) + 0, 0},	/* PaperDollPic */
+	{0xBA7C, 2, K_BYTES, md_bss + 35015, 0},	/* PaperDollEntry */
+	{0xBA7E, 4, K_FAR, (char *)(md_bss + 35017) + 0, 0},	/* ScreenParts */
+	{0xBA82, 2, K_BYTES, md_bss + 35025, 0},	/* AreaOffset */
+	{0xBA84, 256, K_BYTES, md_bss + 35027, 0},	/* VisQueueX */
+	{0xBB84, 256, K_BYTES, md_bss + 35283, 0},	/* VisQueueY */
+	{0xBC84, 5, K_BYTES, md_bss + 35539, 0},	/* HexInputBuf */
+	{0xBC89, 5, K_BYTES, md_bss + 35544, 0},	/* DecInputBuf */
+	{0xBC8E, 32, K_BYTES, md_bss + 35549, 0},	/* StateAnimData */
+	{0xBCAE, 32, K_BYTES, md_bss + 35581, 0},	/* ChunkCacheAge */
+	{0xBCCE, 2, K_BYTES, md_bss + 35613, 0},	/* AreaFirstCol */
+	{0xBCD0, 2, K_BYTES, md_bss + 35615, 0},	/* AreaFirstRow */
+	{0xBCD2, 32, K_BYTES, md_bss + 35617, 0},	/* ChunkCacheIdx */
+	{0xBCF2, 1024, K_BYTES, md_bss + 35649, 0},	/* ChunkCache */
+	{0xC0F2, 2, K_BYTES, md_bss + 36673, 0},	/* AreaLastCol */
+	{0xC0F4, 2, K_BYTES, md_bss + 36675, 0},	/* AreaLastRow */
+	{0xC0F6, 4, K_FAR, (char *)(md_bss + 36677) + 0, 0},	/* ChunkIndexBuf */
+	{0xC0FA, 2, K_BYTES, md_bss + 36685, 0},	/* AreaX */
+	{0xC0FC, 2, K_BYTES, md_bss + 36687, 0},	/* AreaY */
+	{0xC0FE, 2, K_BYTES, md_bss + 36689, 0},	/* MonClassLastType */
+	{0xC100, 2, K_BYTES, md_bss + 36691, 0},	/* MonClassLast */
+	{0xC102, 16, K_BYTES, md_bss + 36693, 0},	/* FormationObjs */
+	{0xC112, 2, K_BYTES, md_bss + 36709, 0},	/* PTH_Cur */
+	{0xC114, 2, K_BYTES, md_bss + 36711, 0},	/* PTH_AnX */
+	{0xC116, 2, K_BYTES, md_bss + 36713, 0},	/* PTH_AnY */
+	{0xC118, 1, K_BYTES, md_bss + 36715, 0},	/* PTH_MaxCost */
+	{0xC119, 3, K_BYTES, md_bss + 36716, 0},	/* PTH_Index */
+	{0xC11C, 2, K_BYTES, md_bss + 36719, 0},	/* PTH_Top */
+	{0xC11E, 2, K_BYTES, md_bss + 36721, 0},	/* PTH_object */
+	{0xC120, 2, K_BYTES, md_bss + 36723, 0},	/* PTH_direct */
+	{0xC122, 14, K_BYTES, md_bss + 36725, 0},	/* PTH_Found */
+	{0xC130, 122, K_BYTES, md_bss + 36739, 0},	/* Obj_11x11 */
+	{0xC1AA, 512, K_BYTES, md_bss + 36861, 0},	/* CellObjTile */
+	{0xC3AA, 256, K_BYTES, md_bss + 37373, 0},	/* CellObjNext */
+	{0xC4AA, 242, K_BYTES, md_bss + 37629, 0},	/* Tile_11x11 */
+	{0xC59C, 6144, K_BYTES, md_bss + 37871, 0},	/* Link */
+	{0xDD9C, 2, K_BYTES, md_bss + 44015, 0},	/* FreeMonsterCount */
+	{0xDD9E, 2, K_BYTES, md_bss + 44017, 0},	/* InvOfTypeCursor */
+	{0xDDA0, 2, K_BYTES, md_bss + 44019, 0},	/* AreaX1 */
+	{0xDDA2, 2, K_BYTES, md_bss + 44021, 0},	/* AreaX2 */
+	{0xDDA4, 2, K_BYTES, md_bss + 44023, 0},	/* FreeMonsterHead */
+	{0xDDA6, 2, K_BYTES, md_bss + 44025, 0},	/* InvOfTypeOwner */
+	{0xDDA8, 2, K_BYTES, md_bss + 44027, 0},	/* AreaY1 */
+	{0xDDAA, 2, K_BYTES, md_bss + 44029, 0},	/* AreaY2 */
+	{0xDDAC, 2, K_BYTES, md_bss + 44031, 0},	/* AreaZ */
+	{0xDDAE, 2, K_BYTES, md_bss + 44033, 0},	/* InvOfTypeType */
+	{0xDDB0, 2, K_BYTES, md_bss + 44035, 0},	/* FreeObjHead */
+	{0xDDB2, 3200, K_BYTES, md_bss + 44037, 0},	/* MapObjPtr */
+	{0xEA32, 26, K_BYTES, md_bss + 47237, 0},	/* TileStringBuf */
+	{0xEA4C, 2, K_BYTES, md_bss + 47263, 0},	/* FreeObjCount */
+	{0xEA4E, 2, K_BYTES, md_bss + 47265, 0},	/* AreaWrapX */
+	{0xEA50, 2, K_BYTES, md_bss + 47267, 0},	/* AreaWrapY */
+	{0xEA52, 4, K_CODE, (char *)(md_bss + 47269) + 0, 0},	/* drvProgram */
+	{0xEA56, 4, K_FAR, (char *)(md_bss + 47277) + 0, 0},	/* drvEntry14 */
+	{0xEA5A, 4, K_CODE, (char *)(md_bss + 47285) + 0, 0},	/* drvInit */
+	{0xEA5E, 8, K_BYTES, (char *)(md_bss + 47285) + 8, 0},	/* drvInit */
+	{0xEA66, 4, K_CODE, (char *)(md_bss + 47301) + 0, 0},	/* drvNote */
+	{0xEA6A, 8, K_BYTES, (char *)(md_bss + 47301) + 8, 0},	/* drvNote */
+	{0xEA72, 4, K_CODE, (char *)(md_bss + 47317) + 0, 0},	/* drvLoadTimbres */
+	{0xEA76, 4, K_FAR, (char *)(md_bss + 47325) + 0, 0},	/* LoopVoice */
+	{0xEA7A, 2, K_BYTES, (char *)(md_bss + 47325) + 8, 0},	/* LoopVoice */
+	{0xEA7C, 4, K_FAR, (char *)(md_bss + 47335) + 0, 0},	/* drvCode */
+	{0xEA80, 4, K_CODE, (char *)(md_bss + 47343) + 0, 0},	/* drvShutdown */
+	{0xEA84, 4, K_FAR, (char *)(md_bss + 47351) + 0, 0},	/* drvTimer */
+	{0xEA88, 4, K_FAR, (char *)(md_bss + 47359) + 0, 0},	/* drvEntry12 */
+	{0xEA8C, 4, K_FAR, (char *)(md_bss + 47367) + 0, 0},	/* drvInfo */
+	{0xEA90, 4, K_FAR, (char *)(md_bss + 47375) + 0, 0},	/* Songs */
+	{0xEA94, 4, K_FAR, (char *)(md_bss + 47375) + 8, 0},	/* Songs */
+	{0xEA98, 4, K_FAR, (char *)(md_bss + 47375) + 16, 0},	/* Songs */
+	{0xEA9C, 4, K_FAR, (char *)(md_bss + 47375) + 24, 0},	/* Songs */
+	{0xEAA0, 4, K_FAR, (char *)(md_bss + 47375) + 32, 0},	/* Songs */
+	{0xEAA4, 4, K_FAR, (char *)(md_bss + 47375) + 40, 0},	/* Songs */
+	{0xEAA8, 4, K_FAR, (char *)(md_bss + 47375) + 48, 0},	/* Songs */
+	{0xEAAC, 4, K_FAR, (char *)(md_bss + 47375) + 56, 0},	/* Songs */
+	{0xEAB0, 4, K_FAR, (char *)(md_bss + 47375) + 64, 0},	/* Songs */
+	{0xEAB4, 4, K_FAR, (char *)(md_bss + 47375) + 72, 0},	/* Songs */
+	{0xEAB8, 4, K_FAR, (char *)(md_bss + 47375) + 80, 0},	/* Songs */
+	{0xEABC, 4, K_FAR, (char *)(md_bss + 47375) + 88, 0},	/* Songs */
+	{0xEAC0, 4, K_FAR, (char *)(md_bss + 47375) + 96, 0},	/* Songs */
+	{0xEAC4, 4, K_FAR, (char *)(md_bss + 47375) + 104, 0},	/* Songs */
+	{0xEAC8, 4, K_FAR, (char *)(md_bss + 47375) + 112, 0},	/* Songs */
+	{0xEACC, 4, K_FAR, (char *)(md_bss + 47375) + 120, 0},	/* Songs */
+	{0xEAD0, 4, K_CODE, (char *)(md_bss + 47503) + 0, 0},	/* drvController */
+	{0xEAD4, 4, K_CODE, (char *)(md_bss + 47511) + 0, 0},	/* drvPitchBend */
+	{0xEAD8, 32, K_BYTES, md_bss + 47519, 0},	/* InvenSlotObj */
+	{0xEAF8, 1, K_BYTES, md_bss + 47551, 0},	/* InvenSize */
+	{0xEAF9, 7, K_BYTES, md_bss + 47552, 0},	/* Party_2Handed */
+	{0xEB00, 2, K_BYTES, md_bss + 47559, 0},	/* ShowNPCInven */
+	{0xEB02, 2, K_BYTES, md_bss + 47561, 0},	/* NPC_2Handed */
+	{0xEB04, 18, K_BYTES, md_bss + 47563, 0},	/* Equipment */
+	{0xEB16, 2, K_BYTES, md_bss + 47581, 0},	/* WeightEquip */
+	{0xEB18, 2, K_BYTES, md_bss + 47583, 0},	/* InvenOwner */
+	{0xEB1A, 2, K_BYTES, md_bss + 47585, 0},	/* WeightInven */
+	{0xEB1C, 1, K_BYTES, md_bss + 47587, 0},	/* PromptCnt */
+	{0xEB1D, 2, K_BYTES, md_bss + 47588, 0},	/* MouseHeldCmd */
+	{0xEB1F, 41, K_BYTES, md_bss + 47590, 0},	/* LineBufChars */
+	{0xEB48, 42, K_BYTES, md_bss + 47631, 0},	/* LineBufColors */
+	{0xEB72, 2, K_BYTES, md_bss + 47673, 0},	/* AdvanceDir */
+	{0xEB74, 2, K_BYTES, md_bss + 47675, 0},	/* PointerX */
+	{0xEB76, 2, K_BYTES, md_bss + 47677, 0},	/* PointerY */
+	{0xEB78, 2, K_BYTES, (char *)(md_bss + 47679) + 0, 0},	/* MouseArea */
+	{0xEB7A, 4, K_FAR, (char *)(md_bss + 47679) + 2, 0},	/* MouseArea */
+	{0xEB7E, 8, K_BYTES, (char *)(md_bss + 47679) + 10, 0},	/* MouseArea */
+	{0xEB86, 58, K_BYTES, md_bss + 47697, 0},	/* VarInt */
+	{0xEBC0, 14, K_BYTES, md_bss + 47755, 0},	/* GiveObjRefuses */
+	{0xEBCE, 2, K_BYTES, md_bss + 47769, 0},	/* SelectionObj */
+	{0xEBD0, 36, K_BYTES, md_bss + 47771, 0},	/* TextWindows */
+	{0xEBF4, 2, K_BYTES, md_bss + 47807, 0},	/* MouseButtons */
+	{0xEBF6, 2, K_BYTES, md_bss + 47809, 0},	/* SelectionX */
+	{0xEBF8, 2, K_BYTES, md_bss + 47811, 0},	/* SelectionY */
+	{0xEBFA, 2, K_NEAR, (char *)(md_bss + 47813) + 0, 0},	/* VarStr */
+	{0xEBFC, 2, K_NEAR, (char *)(md_bss + 47813) + 8, 0},	/* VarStr */
+	{0xEBFE, 2, K_NEAR, (char *)(md_bss + 47813) + 16, 0},	/* VarStr */
+	{0xEC00, 2, K_NEAR, (char *)(md_bss + 47813) + 24, 0},	/* VarStr */
+	{0xEC02, 2, K_NEAR, (char *)(md_bss + 47813) + 32, 0},	/* VarStr */
+	{0xEC04, 2, K_NEAR, (char *)(md_bss + 47813) + 40, 0},	/* VarStr */
+	{0xEC06, 2, K_NEAR, (char *)(md_bss + 47813) + 48, 0},	/* VarStr */
+	{0xEC08, 2, K_NEAR, (char *)(md_bss + 47813) + 56, 0},	/* VarStr */
+	{0xEC0A, 2, K_NEAR, (char *)(md_bss + 47813) + 64, 0},	/* VarStr */
+	{0xEC0C, 2, K_NEAR, (char *)(md_bss + 47813) + 72, 0},	/* VarStr */
+	{0xEC0E, 2, K_NEAR, (char *)(md_bss + 47813) + 80, 0},	/* VarStr */
+	{0xEC10, 2, K_NEAR, (char *)(md_bss + 47813) + 88, 0},	/* VarStr */
+	{0xEC12, 2, K_NEAR, (char *)(md_bss + 47813) + 96, 0},	/* VarStr */
+	{0xEC14, 2, K_NEAR, (char *)(md_bss + 47813) + 104, 0},	/* VarStr */
+	{0xEC16, 2, K_NEAR, (char *)(md_bss + 47813) + 112, 0},	/* VarStr */
+	{0xEC18, 2, K_NEAR, (char *)(md_bss + 47813) + 120, 0},	/* VarStr */
+	{0xEC1A, 2, K_NEAR, (char *)(md_bss + 47813) + 128, 0},	/* VarStr */
+	{0xEC1C, 2, K_NEAR, (char *)(md_bss + 47813) + 136, 0},	/* VarStr */
+	{0xEC1E, 2, K_NEAR, (char *)(md_bss + 47813) + 144, 0},	/* VarStr */
+	{0xEC20, 2, K_NEAR, (char *)(md_bss + 47813) + 152, 0},	/* VarStr */
+	{0xEC22, 2, K_NEAR, (char *)(md_bss + 47813) + 160, 0},	/* VarStr */
+	{0xEC24, 2, K_NEAR, (char *)(md_bss + 47813) + 168, 0},	/* VarStr */
+	{0xEC26, 2, K_NEAR, (char *)(md_bss + 47813) + 176, 0},	/* VarStr */
+	{0xEC28, 2, K_NEAR, (char *)(md_bss + 47813) + 184, 0},	/* VarStr */
+	{0xEC2A, 2, K_NEAR, (char *)(md_bss + 47813) + 192, 0},	/* VarStr */
+	{0xEC2C, 2, K_NEAR, (char *)(md_bss + 47813) + 200, 0},	/* VarStr */
+	{0xEC2E, 2, K_NEAR, (char *)(md_bss + 47813) + 208, 0},	/* VarStr */
+	{0xEC30, 2, K_NEAR, (char *)(md_bss + 47813) + 216, 0},	/* VarStr */
+	{0xEC32, 2, K_NEAR, (char *)(md_bss + 47813) + 224, 0},	/* VarStr */
+	{0xEC34, 2, K_NEAR, (char *)(md_bss + 47813) + 232, 0},	/* VarStr */
+	{0xEC36, 2, K_NEAR, (char *)(md_bss + 47813) + 240, 0},	/* VarStr */
+	{0xEC38, 2, K_NEAR, (char *)(md_bss + 47813) + 248, 0},	/* VarStr */
+	{0xEC3A, 2, K_NEAR, (char *)(md_bss + 47813) + 256, 0},	/* VarStr */
+	{0xEC3C, 2, K_NEAR, (char *)(md_bss + 47813) + 264, 0},	/* VarStr */
+	{0xEC3E, 2, K_NEAR, (char *)(md_bss + 47813) + 272, 0},	/* VarStr */
+	{0xEC40, 2, K_NEAR, (char *)(md_bss + 47813) + 280, 0},	/* VarStr */
+	{0xEC42, 2, K_BYTES, md_bss + 48101, 0},	/* LinesBeforeMore */
+	{0xEC44, 2, K_BYTES, md_bss + 48103, 0},	/* SelectionIsDark */
+	{0xEC46, 4, K_BYTES, md_bss + 48105, 0},	/* TargetDist */
+	{0xEC4A, 2, K_BYTES, md_bss + 48109, 0},	/* CharmedNPC */
+	{0xEC4C, 2, K_BYTES, md_bss + 48111, 0},	/* BridgeNum */
+	{0xEC4E, 2, K_BYTES, md_bss + 48113, 0},	/* BridgeX1 */
+	{0xEC50, 2, K_BYTES, md_bss + 48115, 0},	/* BridgeY1 */
+	{0xEC52, 2, K_BYTES, md_bss + 48117, 0},	/* BridgeLen */
+	{0xEC54, 2, K_BYTES, md_bss + 48119, 0},	/* BridgeX2 */
+	{0xEC56, 2, K_BYTES, md_bss + 48121, 0},	/* BridgeY2 */
+	{0xEC58, 2, K_BYTES, md_bss + 48123, 0},	/* BridgeNS */
+	{0xEC5A, 1, K_BYTES, md_bss + 48125, 0},	/* DosVerMajor */
+	{0xEC5B, 1, K_BYTES, md_bss + 48126, 0},	/* DosVerMinor */
+	{0xEC5C, 50, K_BYTES, md_bss + 48127, 0},	/* TalkNpcName */
+	{0xEC8E, 12, K_BYTES, md_bss + 48177, 0},	/* TalkKeyword */
+	{0xEC9A, 6, K_BYTES, md_bss + 48189, 0},	/* TalkDescPC */
+	{0xECA0, 4, K_BYTES, md_bss + 48195, 0},	/* TalkBase */
+	{0xECA4, 4, K_BYTES, md_bss + 48199, 0},	/* TalkNpcs */
+	{0xECA8, 50, K_BYTES, md_bss + 48203, 0},	/* TalkInput */
+	{0xECDA, 2, K_BYTES, md_bss + 48253, 0},	/* TalkAnswered */
+	{0xECDC, 2, K_BYTES, md_bss + 48255, 0},	/* Talk_PC */
+	{0xECDE, 4, K_BYTES, md_bss + 48257, 0},	/* TalkSavedPC */
+	{0xECE2, 1000, K_BYTES, md_bss + 48261, 0},	/* TalkStrBuf */
+	{0xF0CA, 2, K_BYTES, md_bss + 49261, 0},	/* DirtFailed */
+	{0xF0CC, 4, K_FAR, (char *)(md_bss + 49263) + 0, 0},	/* timbreBank */
+	{0xF0D0, 10, K_BYTES, md_bss + 49271, 0},	/* musTimerHook */
+	{0xF0DA, 10, K_BYTES, md_bss + 49281, 0},	/* drvTimerHook */
+	{0xF0E4, 4, K_FAR, (char *)(md_bss + 49291) + 0, 0},	/* trackPtr */
+	{0xF0E8, 4, K_FAR, (char *)(md_bss + 49291) + 8, 0},	/* trackPtr */
+	{0xF0EC, 4, K_FAR, (char *)(md_bss + 49291) + 16, 0},	/* trackPtr */
+	{0xF0F0, 4, K_FAR, (char *)(md_bss + 49291) + 24, 0},	/* trackPtr */
+	{0xF0F4, 4, K_FAR, (char *)(md_bss + 49291) + 32, 0},	/* trackPtr */
+	{0xF0F8, 4, K_FAR, (char *)(md_bss + 49291) + 40, 0},	/* trackPtr */
+	{0xF0FC, 4, K_FAR, (char *)(md_bss + 49291) + 48, 0},	/* trackPtr */
+	{0xF100, 4, K_FAR, (char *)(md_bss + 49291) + 56, 0},	/* trackPtr */
+	{0xF104, 4, K_FAR, (char *)(md_bss + 49291) + 64, 0},	/* trackPtr */
+	{0xF108, 4, K_FAR, (char *)(md_bss + 49291) + 72, 0},	/* trackPtr */
+	{0xF10C, 4, K_FAR, (char *)(md_bss + 49291) + 80, 0},	/* trackPtr */
+	{0xF110, 4, K_FAR, (char *)(md_bss + 49291) + 88, 0},	/* trackPtr */
+	{0xF114, 4, K_FAR, (char *)(md_bss + 49291) + 96, 0},	/* trackPtr */
+	{0xF118, 4, K_FAR, (char *)(md_bss + 49291) + 104, 0},	/* trackPtr */
+	{0xF11C, 4, K_FAR, (char *)(md_bss + 49291) + 112, 0},	/* trackPtr */
+	{0xF120, 4, K_FAR, (char *)(md_bss + 49291) + 120, 0},	/* trackPtr */
+	{0xF124, 4, K_FAR, (char *)(md_bss + 49291) + 128, 0},	/* trackPtr */
+	{0xF128, 4, K_FAR, (char *)(md_bss + 49291) + 136, 0},	/* trackPtr */
+	{0xF12C, 4, K_FAR, (char *)(md_bss + 49291) + 144, 0},	/* trackPtr */
+	{0xF130, 4, K_FAR, (char *)(md_bss + 49291) + 152, 0},	/* trackPtr */
+	{0xF134, 4, K_FAR, (char *)(md_bss + 49291) + 160, 0},	/* trackPtr */
+	{0xF138, 4, K_FAR, (char *)(md_bss + 49291) + 168, 0},	/* trackPtr */
+	{0xF13C, 4, K_FAR, (char *)(md_bss + 49291) + 176, 0},	/* trackPtr */
+	{0xF140, 4, K_FAR, (char *)(md_bss + 49291) + 184, 0},	/* trackPtr */
+	{0xF144, 4, K_FAR, (char *)(md_bss + 49291) + 192, 0},	/* trackPtr */
+	{0xF148, 4, K_FAR, (char *)(md_bss + 49291) + 200, 0},	/* trackPtr */
+	{0xF14C, 4, K_FAR, (char *)(md_bss + 49291) + 208, 0},	/* trackPtr */
+	{0xF150, 4, K_FAR, (char *)(md_bss + 49291) + 216, 0},	/* trackPtr */
+	{0xF154, 4, K_FAR, (char *)(md_bss + 49291) + 224, 0},	/* trackPtr */
+	{0xF158, 4, K_FAR, (char *)(md_bss + 49291) + 232, 0},	/* trackPtr */
+	{0xF15C, 4, K_FAR, (char *)(md_bss + 49291) + 240, 0},	/* trackPtr */
+	{0xF160, 4, K_FAR, (char *)(md_bss + 49291) + 248, 0},	/* trackPtr */
+	{0xF164, 32, K_BYTES, md_bss + 49547, 0},	/* trackStatus */
+	{0xF184, 128, K_BYTES, md_bss + 49579, 0},	/* trackDelay */
+	{0xF204, 64, K_BYTES, md_bss + 49707, 0},	/* trackEnded */
+	{0xF244, 2, K_BYTES, md_bss + 49771, 0},	/* midiFormat */
+	{0xF246, 2, K_BYTES, md_bss + 49773, 0},	/* numTracks */
+	{0xF248, 2, K_BYTES, md_bss + 49775, 0},	/* ticksPerQuarter */
+	{0xF24A, 4, K_FAR, (char *)(md_bss + 49777) + 0, 0},	/* heapBlock */
 };
 const unsigned md_dg_nents = sizeof md_dg_ents / sizeof md_dg_ents[0];
 
@@ -1732,7 +1737,7 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)BargeTooHeavy, 0xCFBE, 0x0697},
 	{(const void *)BeltStart, 0xFFA7, 0x0473},
 	{(const void *)BeltUpdate, 0xFFA7, 0x0000},
-	{(const void *)BestAction, 0xF18D, 0x04FD},
+	{(const void *)BestAction, 0xF18D, 0x0501},
 	{(const void *)BridgeExtend, 0xFFAD, 0x0237},
 	{(const void *)BridgeRetract, 0xFFAD, 0x0386},
 	{(const void *)BuildConfigString, 0xCEB5, 0x0836},
@@ -1750,7 +1755,7 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)CmdGet, 0xD06A, 0x1C0D},
 	{(const void *)CmdLook, 0xD06A, 0x0733},
 	{(const void *)CmdMove, 0xD06A, 0x26A4},
-	{(const void *)CmdUse, 0xF18D, 0x083C},
+	{(const void *)CmdUse, 0xF18D, 0x0840},
 	{(const void *)COMBAT_AI_Assault, 0xD3C1, 0x3C25},
 	{(const void *)COMBAT_AI_Berserk, 0xD3C1, 0x40A4},
 	{(const void *)COMBAT_AI_ChaseCape, 0xD3C1, 0x49FF},
@@ -1798,27 +1803,27 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)COMBAT_WormBackUp, 0xD3C1, 0x52E5},
 	{(const void *)ComputeLevel, 0xD3C1, 0x05F7},
 	{(const void *)ConversationNum, 0xDA0A, 0x16A8},
-	{(const void *)CON_createClip, 0xEE2E, 0x2BBF},
-	{(const void *)CON_DrawCharCb, 0xEE2E, 0x02FF},
-	{(const void *)CON_EchoChar, 0xEE2E, 0x13D0},
-	{(const void *)CON_getch, 0xEE2E, 0x28CC},
-	{(const void *)CON_gets, 0xEE2E, 0x2AF1},
-	{(const void *)CON_gotoxy, 0xEE2E, 0x2C41},
-	{(const void *)CON_itoa, 0xEE2E, 0x30EB},
-	{(const void *)CON_mouseOffAt, 0xEE2E, 0x0000},
-	{(const void *)CON_mouseOn, 0xEE2E, 0x0049},
-	{(const void *)CON_prompt, 0xEE2E, 0x1303},
-	{(const void *)CON_putch, 0xEE2E, 0x3197},
-	{(const void *)CON_putch0, 0xEE2E, 0x2CAC},
-	{(const void *)CON_PutRepeat, 0xEE2E, 0x30AF},
-	{(const void *)CON_puts, 0xEE2E, 0x33D6},
-	{(const void *)CON_PutsRaw, 0xEE2E, 0x30C9},
-	{(const void *)CON_PutStrAt, 0xEE2E, 0x14AA},
-	{(const void *)CON_ReadCommand, 0xEE2E, 0x20AD},
-	{(const void *)CON_ScrollUpCb, 0xEE2E, 0x0371},
-	{(const void *)CON_setClip, 0xEE2E, 0x2C0A},
-	{(const void *)CON_UpdateMousePointer, 0xEE2E, 0x01F1},
-	{(const void *)CON_WaitKeyOrClick, 0xEE2E, 0x2069},
+	{(const void *)CON_createClip, 0xEE2E, 0x2BC3},
+	{(const void *)CON_DrawCharCb, 0xEE2E, 0x0303},
+	{(const void *)CON_EchoChar, 0xEE2E, 0x13D4},
+	{(const void *)CON_getch, 0xEE2E, 0x28D0},
+	{(const void *)CON_gets, 0xEE2E, 0x2AF5},
+	{(const void *)CON_gotoxy, 0xEE2E, 0x2C45},
+	{(const void *)CON_itoa, 0xEE2E, 0x30EF},
+	{(const void *)CON_mouseOffAt, 0xEE2E, 0x0004},
+	{(const void *)CON_mouseOn, 0xEE2E, 0x004D},
+	{(const void *)CON_prompt, 0xEE2E, 0x1307},
+	{(const void *)CON_putch, 0xEE2E, 0x319B},
+	{(const void *)CON_putch0, 0xEE2E, 0x2CB0},
+	{(const void *)CON_PutRepeat, 0xEE2E, 0x30B3},
+	{(const void *)CON_puts, 0xEE2E, 0x33DA},
+	{(const void *)CON_PutsRaw, 0xEE2E, 0x30CD},
+	{(const void *)CON_PutStrAt, 0xEE2E, 0x14AE},
+	{(const void *)CON_ReadCommand, 0xEE2E, 0x20B1},
+	{(const void *)CON_ScrollUpCb, 0xEE2E, 0x0375},
+	{(const void *)CON_setClip, 0xEE2E, 0x2C0E},
+	{(const void *)CON_UpdateMousePointer, 0xEE2E, 0x01F5},
+	{(const void *)CON_WaitKeyOrClick, 0xEE2E, 0x206D},
 	{(const void *)Cutscene1, 0xFFCA, 0x02E1},
 	{(const void *)Cutscene10, 0xFFCA, 0x1429},
 	{(const void *)Cutscene11, 0xFFCA, 0x157A},
@@ -1837,27 +1842,27 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)DISK_init, 0xFFB0, 0x005D},
 	{(const void *)DISK_Unused, 0xFFB0, 0x0007},
 	{(const void *)DisplayTick, 0xDDFE, 0x021F},
-	{(const void *)DOS_close, 0xF64D, 0x002F},
-	{(const void *)DOS_create, 0xF651, 0x000E},
-	{(const void *)DOS_defaultHandler, 0xF64D, 0x002E},
-	{(const void *)DOS_open, 0xF64D, 0x0002},
-	{(const void *)DOS_read, 0xF654, 0x000A},
-	{(const void *)DOS_seek, 0xF663, 0x000A},
-	{(const void *)DOS_write, 0xF25F, 0x000A},
+	{(const void *)DOS_close, 0xF64D, 0x0033},
+	{(const void *)DOS_create, 0xF652, 0x0002},
+	{(const void *)DOS_defaultHandler, 0xF64D, 0x0032},
+	{(const void *)DOS_open, 0xF64D, 0x0006},
+	{(const void *)DOS_read, 0xF654, 0x000E},
+	{(const void *)DOS_seek, 0xF663, 0x000E},
+	{(const void *)DOS_write, 0xF25F, 0x000E},
 	{(const void *)Drawbridge, 0xFFAD, 0x0000},
-	{(const void *)DrawInvObject, 0xEE2E, 0x11E3},
+	{(const void *)DrawInvObject, 0xEE2E, 0x11E7},
 	{(const void *)DrawMapWindow, 0xDDFE, 0x0082},
 	{(const void *)DrawPaperDoll, 0xDA0A, 0x1869},
 	{(const void *)DrawPortrait, 0xDA0A, 0x13A6},
 	{(const void *)DrawSkyBar, 0xDA0A, 0x11F8},
-	{(const void *)DrawSlotCursor, 0xEE2E, 0x1D17},
-	{(const void *)DrawSlotTile, 0xEE2E, 0x12D0},
-	{(const void *)DrawSlotTile2, 0xEE2E, 0x12E7},
+	{(const void *)DrawSlotCursor, 0xEE2E, 0x1D1B},
+	{(const void *)DrawSlotTile, 0xEE2E, 0x12D4},
+	{(const void *)DrawSlotTile2, 0xEE2E, 0x12EB},
 	{(const void *)DrawStatusBackground, 0xDA0A, 0x1588},
-	{(const void *)DrawTile2OnBg, 0xEE2E, 0x1068},
-	{(const void *)DrawTileOnBg, 0xEE2E, 0x1026},
-	{(const void *)DrawTileWithNumber, 0xEE2E, 0x1127},
-	{(const void *)DrawTinyGlyph, 0xEE2E, 0x10BB},
+	{(const void *)DrawTile2OnBg, 0xEE2E, 0x106C},
+	{(const void *)DrawTileOnBg, 0xEE2E, 0x102A},
+	{(const void *)DrawTileWithNumber, 0xEE2E, 0x112B},
+	{(const void *)DrawTinyGlyph, 0xEE2E, 0x10BF},
 	{(const void *)DreamAddMapObj, 0xFFB8, 0x0000},
 	{(const void *)DreamAnimFaster, 0xFFB8, 0x0043},
 	{(const void *)DreamEndStage05, 0xFFBD, 0x0F20},
@@ -1883,13 +1888,13 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)EGG_GivePossessions, 0xE239, 0x0093},
 	{(const void *)EGG_hatchArea, 0xE239, 0x081C},
 	{(const void *)EGG_hatches, 0xE239, 0x0199},
-	{(const void *)EMS_merge, 0xF4C8, 0x0008},
-	{(const void *)EMS_next, 0xF514, 0x0000},
-	{(const void *)Encumbrance, 0xEC6D, 0x07D9},
+	{(const void *)EMS_merge, 0xF4C8, 0x000C},
+	{(const void *)EMS_next, 0xF514, 0x0004},
+	{(const void *)Encumbrance, 0xEC6D, 0x07DD},
 	{(const void *)execute_op, 0xFFDD, 0x110A},
 	{(const void *)Explosion, 0xDA0A, 0x0EE8},
 	{(const void *)FileErrorHandler, 0xCEB5, 0x0228},
-	{(const void *)FilterActions, 0xF18D, 0x045D},
+	{(const void *)FilterActions, 0xF18D, 0x0461},
 	{(const void *)FindFurnitureHere, 0xE302, 0x13F0},
 	{(const void *)FindInv, 0xE6FE, 0x0B21},
 	{(const void *)FindInvOfType, 0xE6FE, 0x0BF2},
@@ -1902,30 +1907,30 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)FlushViewIfDirty, 0xDDFE, 0x027E},
 	{(const void *)GameEnd, 0xFFCA, 0x16A8},
 	{(const void *)GameLoop, 0xDDFE, 0x1B38},
-	{(const void *)GAME_Load, 0xEE2E, 0x04B1},
-	{(const void *)GAME_Restore, 0xEE2E, 0x0416},
-	{(const void *)GAME_Save, 0xEE2E, 0x0CBE},
+	{(const void *)GAME_Load, 0xEE2E, 0x04B5},
+	{(const void *)GAME_Restore, 0xEE2E, 0x041A},
+	{(const void *)GAME_Save, 0xEE2E, 0x0CC2},
 	{(const void *)GetArmorPoints, 0xDBFB, 0x00C2},
 	{(const void *)getChunkIdxAt, 0xE123, 0x0F9F},
 	{(const void *)GetDamagePoints, 0xDBFB, 0x000C},
 	{(const void *)GetDex, 0xD3C1, 0x0575},
-	{(const void *)GetDigClass, 0xEE22, 0x005F},
+	{(const void *)GetDigClass, 0xEE22, 0x0063},
 	{(const void *)GetInt, 0xD3C1, 0x05BF},
 	{(const void *)GetMissileInfo, 0xDBFB, 0x00FD},
 	{(const void *)GetMonsterClass, 0xE239, 0x0008},
-	{(const void *)GetObjectString, 0xE6FE, 0x475D},
+	{(const void *)GetObjectString, 0xE6FE, 0x4761},
 	{(const void *)GetOuterHolder, 0xD06A, 0x0051},
 	{(const void *)GetPartyObjOrVehicle, 0xD06A, 0x000D},
 	{(const void *)GetProtection, 0xD3C1, 0x0CC1},
 	{(const void *)GetStr, 0xD3C1, 0x0520},
 	{(const void *)GetTileAtXYZ, 0xE123, 0x1080},
-	{(const void *)GetTileString, 0xE6FE, 0x46E8},
-	{(const void *)GetTypeWeight, 0xEC6D, 0x079D},
-	{(const void *)GetUseActions, 0xF18D, 0x02C1},
-	{(const void *)GetUseTarget, 0xF18D, 0x0002},
+	{(const void *)GetTileString, 0xE6FE, 0x46EC},
+	{(const void *)GetTypeWeight, 0xEC6D, 0x07A1},
+	{(const void *)GetUseActions, 0xF18D, 0x02C5},
+	{(const void *)GetUseTarget, 0xF18D, 0x0006},
 	{(const void *)GetWarmth, 0xDBFB, 0x015A},
 	{(const void *)GetWeaponRange, 0xDBFB, 0x0084},
-	{(const void *)GetWeight, 0xEC6D, 0x0747},
+	{(const void *)GetWeight, 0xEC6D, 0x074B},
 	{(const void *)GiveObj, 0xE6FE, 0x283B},
 	{(const void *)GoThroughEntrance, 0xE123, 0x097A},
 	{(const void *)GrowPlant, 0xDDFE, 0x07FE},
@@ -1939,7 +1944,7 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)IsBurnableType, 0xDBFB, 0x0245},
 	{(const void *)IsContainerType, 0xDBFB, 0x0184},
 	{(const void *)IsCrushableType, 0xDBFB, 0x03B3},
-	{(const void *)IsEarthenWallTile, 0xEE22, 0x00A4},
+	{(const void *)IsEarthenWallTile, 0xEE22, 0x00A8},
 	{(const void *)IsFragileType, 0xDBFB, 0x01AB},
 	{(const void *)IsInvulnerable, 0xD3C1, 0x0074},
 	{(const void *)IsLitLightType, 0xDBFB, 0x01F9},
@@ -1951,9 +1956,9 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)IsPlantType, 0xDBFB, 0x040E},
 	{(const void *)IsPushableType, 0xDBFB, 0x0220},
 	{(const void *)IsSquareOutOfArea, 0xE302, 0x0082},
-	{(const void *)IsTrackTile, 0xEE22, 0x0033},
+	{(const void *)IsTrackTile, 0xEE22, 0x0037},
 	{(const void *)IsUnlitLightType, 0xDBFB, 0x01D2},
-	{(const void *)IsWaterTile, 0xEE22, 0x0008},
+	{(const void *)IsWaterTile, 0xEE22, 0x000C},
 	{(const void *)IsWeightPer10Type, 0xDBFB, 0x026C},
 	{(const void *)JoinParty, 0xFFD8, 0x0A85},
 	{(const void *)KBD_GetKey, 0xDBF5, 0x000A},
@@ -1962,22 +1967,22 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)LeverDream, 0xFFC3, 0x0556},
 	{(const void *)LeverMachinery, 0xFFC3, 0x034B},
 	{(const void *)LeverObjects, 0xFFC3, 0x0076},
-	{(const void *)LIB_close, 0xF6C6, 0x0172},
-	{(const void *)LIB_entrySize, 0xF698, 0x000F},
-	{(const void *)LIB_open, 0xF6C6, 0x0001},
-	{(const void *)LIB_read, 0xF6DE, 0x0003},
-	{(const void *)LIB_seek, 0xF6E8, 0x000A},
-	{(const void *)LinearToPtr, 0xF2E5, 0x0006},
-	{(const void *)ListRemove, 0xF18D, 0x028A},
+	{(const void *)LIB_close, 0xF6C6, 0x0176},
+	{(const void *)LIB_entrySize, 0xF699, 0x0003},
+	{(const void *)LIB_open, 0xF6C6, 0x0005},
+	{(const void *)LIB_read, 0xF6DE, 0x0007},
+	{(const void *)LIB_seek, 0xF6E8, 0x000E},
+	{(const void *)LinearToPtr, 0xF2E5, 0x000A},
+	{(const void *)ListRemove, 0xF18D, 0x028E},
 	{(const void *)LoadConversation, 0xDA0A, 0x16F0},
 	{(const void *)LoadFileGr, 0xCEB5, 0x01A6},
-	{(const void *)LoadNewRegions, 0xE6FE, 0x3855},
+	{(const void *)LoadNewRegions, 0xE6FE, 0x3859},
 	{(const void *)LoadPalette, 0xCEB5, 0x05F7},
 	{(const void *)LoiterNear, 0xE302, 0x243C},
 	{(const void *)LoseHP, 0xD3C1, 0x1D63},
-	{(const void *)LZC_decompress, 0xF667, 0x0002},
-	{(const void *)LZC_load, 0xF6B7, 0x0003},
-	{(const void *)LZC_loadType, 0xF6A1, 0x0003},
+	{(const void *)LZC_decompress, 0xF667, 0x0006},
+	{(const void *)LZC_load, 0xF6B7, 0x0007},
+	{(const void *)LZC_loadType, 0xF6A1, 0x0007},
 	{(const void *)MachineryOff, 0xFFC7, 0x0210},
 	{(const void *)MachineryOn, 0xFFC7, 0x0000},
 	{(const void *)MapDistance, 0xE123, 0x1137},
@@ -1986,33 +1991,33 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)MAP_LoadAround, 0xE123, 0x057D},
 	{(const void *)MAP_LoadChunkIndexes, 0xE123, 0x00D2},
 	{(const void *)MaxHP, 0xD3C1, 0x064D},
-	{(const void *)MemMove, 0xF2FB, 0x000B},
+	{(const void *)MemMove, 0xF2FB, 0x000F},
 	{(const void *)Missiles, 0xDA0A, 0x02B1},
 	{(const void *)MissileSpray, 0xDA0A, 0x1001},
-	{(const void *)MkDirection, 0xEE2E, 0x0062},
-	{(const void *)mkMouseDir, 0xEE2E, 0x14D3},
+	{(const void *)MkDirection, 0xEE2E, 0x0066},
+	{(const void *)mkMouseDir, 0xEE2E, 0x14D7},
 	{(const void *)mkRandom, 0xE239, 0x005B},
 	{(const void *)mk_npcnum, 0xFFDD, 0x007A},
 	{(const void *)MoveFollowers, 0xE302, 0x097A},
 	{(const void *)MoveObj, 0xE6FE, 0x1F56},
-	{(const void *)MUS_AreaSong, 0xEB9E, 0x0280},
-	{(const void *)MUS_AttackedSong, 0xEB9E, 0x033B},
-	{(const void *)MUS_CombatEndSong, 0xEB9E, 0x03EA},
-	{(const void *)MUS_CombatOutcomeSong, 0xEB9E, 0x048E},
-	{(const void *)MUS_CombatSong, 0xEB9E, 0x0565},
-	{(const void *)MUS_EventJingle, 0xEB9E, 0x04FD},
-	{(const void *)MUS_InitDriver, 0xEB9E, 0x0006},
-	{(const void *)MUS_LoadSongs, 0xEB9E, 0x00A1},
-	{(const void *)MUS_MachinerySfx, 0xEB9E, 0x0B0D},
-	{(const void *)MUS_MorningSong, 0xEB9E, 0x02DE},
-	{(const void *)MUS_PlayAreaSong, 0xEB9E, 0x02C5},
-	{(const void *)MUS_PlayLoopSfx, 0xEB9E, 0x09B5},
-	{(const void *)MUS_PlayMelody, 0xEB9E, 0x0C25},
-	{(const void *)MUS_PlaySfx, 0xEB9E, 0x0929},
-	{(const void *)MUS_PlaySong, 0xEB9E, 0x01B8},
-	{(const void *)MUS_SplashSfx, 0xEB9E, 0x0BF4},
-	{(const void *)MUS_StopSfx, 0xEB9E, 0x0CE2},
-	{(const void *)MUS_SweepSfx, 0xEB9E, 0x0A9A},
+	{(const void *)MUS_AreaSong, 0xEB9E, 0x0284},
+	{(const void *)MUS_AttackedSong, 0xEB9E, 0x033F},
+	{(const void *)MUS_CombatEndSong, 0xEB9E, 0x03EE},
+	{(const void *)MUS_CombatOutcomeSong, 0xEB9E, 0x0492},
+	{(const void *)MUS_CombatSong, 0xEB9E, 0x0569},
+	{(const void *)MUS_EventJingle, 0xEB9E, 0x0501},
+	{(const void *)MUS_InitDriver, 0xEB9E, 0x000A},
+	{(const void *)MUS_LoadSongs, 0xEB9E, 0x00A5},
+	{(const void *)MUS_MachinerySfx, 0xEB9E, 0x0B11},
+	{(const void *)MUS_MorningSong, 0xEB9E, 0x02E2},
+	{(const void *)MUS_PlayAreaSong, 0xEB9E, 0x02C9},
+	{(const void *)MUS_PlayLoopSfx, 0xEB9E, 0x09B9},
+	{(const void *)MUS_PlayMelody, 0xEB9E, 0x0C29},
+	{(const void *)MUS_PlaySfx, 0xEB9E, 0x092D},
+	{(const void *)MUS_PlaySong, 0xEB9E, 0x01BC},
+	{(const void *)MUS_SplashSfx, 0xEB9E, 0x0BF8},
+	{(const void *)MUS_StopSfx, 0xEB9E, 0x0CE6},
+	{(const void *)MUS_SweepSfx, 0xEB9E, 0x0A9E},
 	{(const void *)NextArea, 0xE6FE, 0x0DDB},
 	{(const void *)NextInv, 0xE6FE, 0x0B7A},
 	{(const void *)NextInvOfType, 0xE6FE, 0x0CA8},
@@ -2022,49 +2027,49 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)NPC_BecomeObject, 0xE302, 0x3E9B},
 	{(const void *)NPC_TakeTurn, 0xE302, 0x2C16},
 	{(const void *)NPC_TryStep, 0xDC3E, 0x056D},
-	{(const void *)OBJ_CommitBlocks, 0xE6FE, 0x3A9E},
+	{(const void *)OBJ_CommitBlocks, 0xE6FE, 0x3AA2},
 	{(const void *)OBJ_CountEquipped, 0xE6FE, 0x12C1},
 	{(const void *)OBJ_CountInv, 0xE6FE, 0x129E},
-	{(const void *)OBJ_DeleteContents, 0xE6FE, 0x4967},
-	{(const void *)OBJ_DeleteTmpBlocks, 0xE6FE, 0x2CD6},
+	{(const void *)OBJ_DeleteContents, 0xE6FE, 0x496B},
+	{(const void *)OBJ_DeleteTmpBlocks, 0xE6FE, 0x2CDA},
 	{(const void *)OBJ_FindInContainer, 0xE6FE, 0x0006},
 	{(const void *)OBJ_FindNPCAt, 0xE6FE, 0x1085},
 	{(const void *)OBJ_FindTypeAt, 0xE6FE, 0x09CB},
-	{(const void *)OBJ_InitLists, 0xE6FE, 0x45DE},
+	{(const void *)OBJ_InitLists, 0xE6FE, 0x45E2},
 	{(const void *)OBJ_InvSlotsUsed, 0xE6FE, 0x0D38},
 	{(const void *)OBJ_IsInside, 0xE6FE, 0x1ED3},
 	{(const void *)OBJ_IsLocLoaded, 0xE6FE, 0x0060},
 	{(const void *)OBJ_IsOnScreen, 0xE6FE, 0x090F},
-	{(const void *)OBJ_JoinCreepingCacti, 0xE6FE, 0x486C},
+	{(const void *)OBJ_JoinCreepingCacti, 0xE6FE, 0x4870},
 	{(const void *)OBJ_MakeDeadBody, 0xE6FE, 0x1C47},
 	{(const void *)OBJ_MakeDirFrame, 0xE6FE, 0x00C7},
 	{(const void *)OBJ_MapObjAt, 0xE6FE, 0x08C0},
 	{(const void *)OBJ_MoveLastOnSquare, 0xE6FE, 0x2691},
 	{(const void *)OBJ_NextOfTypeAt, 0xE6FE, 0x0A61},
 	{(const void *)OBJ_PurgeFarLocals, 0xE6FE, 0x1A21},
-	{(const void *)OBJ_RebuildMapObjPtr, 0xE6FE, 0x35A4},
-	{(const void *)OBJ_RelinkNPCs, 0xE6FE, 0x464C},
+	{(const void *)OBJ_RebuildMapObjPtr, 0xE6FE, 0x35A8},
+	{(const void *)OBJ_RelinkNPCs, 0xE6FE, 0x4650},
 	{(const void *)OBJ_ReviveFromBody, 0xE6FE, 0x1DF9},
-	{(const void *)OBJ_ShowMultiTile, 0xE6FE, 0x3D4B},
+	{(const void *)OBJ_ShowMultiTile, 0xE6FE, 0x3D4F},
 	{(const void *)OSI_callback, 0xCBE7, 0x0244},
 	{(const void *)OSI_close, 0xCBE7, 0x0284},
 	{(const void *)OSI_copy, 0xCBE7, 0x0526},
 	{(const void *)OSI_create, 0xCBE7, 0x02B8},
-	{(const void *)OSI_delay, 0xF2BD, 0x0004},
-	{(const void *)OSI_delay_clean, 0xF2BD, 0x005C},
-	{(const void *)OSI_delay_init, 0xF2BD, 0x002F},
+	{(const void *)OSI_delay, 0xF2BD, 0x0008},
+	{(const void *)OSI_delay_clean, 0xF2BD, 0x0060},
+	{(const void *)OSI_delay_init, 0xF2BD, 0x0033},
 	{(const void *)OSI_delete, 0xCBE7, 0x02F8},
 	{(const void *)OSI_fileSize, 0xCBE7, 0x0617},
-	{(const void *)OSI_lowInit, 0xF26A, 0x0002},
+	{(const void *)OSI_lowInit, 0xF26A, 0x0006},
 	{(const void *)OSI_memory, 0xCBE7, 0x0634},
 	{(const void *)OSI_open, 0xCBE7, 0x0245},
-	{(const void *)OSI_Rand, 0xF2C4, 0x0021},
-	{(const void *)OSI_rand, 0xF2C4, 0x0021},
-	{(const void *)OSI_randomize, 0xF2C4, 0x0046},
+	{(const void *)OSI_Rand, 0xF2C4, 0x0025},
+	{(const void *)OSI_rand, 0xF2C4, 0x0025},
+	{(const void *)OSI_randomize, 0xF2C4, 0x004A},
 	{(const void *)OSI_Read, 0xCBE7, 0x0336},
 	{(const void *)OSI_read, 0xCBE7, 0x0336},
 	{(const void *)OSI_rename, 0xCBE7, 0x04E1},
-	{(const void *)OSI_resetVideo, 0xF25E, 0x0000},
+	{(const void *)OSI_resetVideo, 0xF25E, 0x0004},
 	{(const void *)OSI_write, 0xCBE7, 0x041C},
 	{(const void *)PaletteAnimation, 0xCEB5, 0x064E},
 	{(const void *)PanelRubyLenses, 0xFFED, 0x0CF3},
@@ -2075,21 +2080,21 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)PartyEnter, 0xE123, 0x05A7},
 	{(const void *)PartyExit, 0xE123, 0x0824},
 	{(const void *)PartyTeleport, 0xE123, 0x0914},
-	{(const void *)PartyUnconscious, 0xEB9E, 0x0613},
+	{(const void *)PartyUnconscious, 0xEB9E, 0x0617},
 	{(const void *)PassTime, 0xDDFE, 0x0A45},
 	{(const void *)PeerMap, 0xDA0A, 0x1AB0},
 	{(const void *)PlayCutscene, 0xFFCA, 0x0000},
 	{(const void *)PortraitBackground, 0xDA0A, 0x1359},
 	{(const void *)PrintObjCountOrArticle, 0xD06A, 0x0454},
 	{(const void *)PrintTileArticle, 0xD06A, 0x0415},
-	{(const void *)PromptUseTarget, 0xF18D, 0x022F},
+	{(const void *)PromptUseTarget, 0xF18D, 0x0233},
 	{(const void *)PTH_AddObjResist, 0xE302, 0x3381},
 	{(const void *)PTH_BuildPath, 0xE302, 0x1593},
 	{(const void *)PTH_FindPath, 0xE302, 0x1C4F},
 	{(const void *)PTH_ReversePath, 0xE302, 0x1BBC},
 	{(const void *)PTH_SearchPaths, 0xE302, 0x3689},
 	{(const void *)PTH_Visit, 0xE302, 0x19FC},
-	{(const void *)PtrToLinear, 0xF2E7, 0x000A},
+	{(const void *)PtrToLinear, 0xF2E7, 0x000E},
 	{(const void *)PushObj, 0xD06A, 0x234B},
 	{(const void *)QuanType, 0xDBFB, 0x0293},
 	{(const void *)RandomSpread, 0xE302, 0x211B},
@@ -2104,18 +2109,18 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)REST_LevelUp, 0xFFD1, 0x0131},
 	{(const void *)REST_OthersNear, 0xFFD1, 0x0087},
 	{(const void *)ResurrectParty, 0xE123, 0x0C5F},
-	{(const void *)rp_checkpoint, 0xF718, 0x2B21},
-	{(const void *)rp_exec, 0xF718, 0x2B7A},
-	{(const void *)rp_joy, 0xF718, 0x2981},
-	{(const void *)rp_joyb, 0xF718, 0x29FB},
-	{(const void *)rp_key, 0xF718, 0x21E3},
-	{(const void *)rp_mbuttons, 0xF718, 0x2483},
-	{(const void *)rp_mouse, 0xF718, 0x23CE},
-	{(const void *)rp_slave_timer, 0xF718, 0x1E37},
-	{(const void *)rp_sound, 0xF718, 0x268F},
-	{(const void *)rp_sound_at, 0xF718, 0x260F},
-	{(const void *)rp_time, 0xF718, 0x205F},
-	{(const void *)rp_value, 0xF718, 0x2B9D},
+	{(const void *)rp_checkpoint, 0xF718, 0x2B25},
+	{(const void *)rp_exec, 0xF718, 0x2B7E},
+	{(const void *)rp_joy, 0xF718, 0x2985},
+	{(const void *)rp_joyb, 0xF718, 0x29FF},
+	{(const void *)rp_key, 0xF718, 0x21E7},
+	{(const void *)rp_mbuttons, 0xF718, 0x2487},
+	{(const void *)rp_mouse, 0xF718, 0x23D2},
+	{(const void *)rp_slave_timer, 0xF718, 0x1E3B},
+	{(const void *)rp_sound, 0xF718, 0x2693},
+	{(const void *)rp_sound_at, 0xF718, 0x2613},
+	{(const void *)rp_time, 0xF718, 0x2063},
+	{(const void *)rp_value, 0xF718, 0x2BA1},
 	{(const void *)RunNPCTurns, 0xE302, 0x3A71},
 	{(const void *)SearchArea, 0xE6FE, 0x0EE2},
 	{(const void *)SearchHole, 0xFFE2, 0x0EDB},
@@ -2128,31 +2133,31 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)ShowDreamPicture, 0xDA0A, 0x15CF},
 	{(const void *)ShowMainScreen, 0xCEB5, 0x0509},
 	{(const void *)ShowMdMap, 0xFFCA, 0x032D},
-	{(const void *)ShowObject, 0xE6FE, 0x3C41},
-	{(const void *)ShowObjects, 0xE6FE, 0x3E1C},
+	{(const void *)ShowObject, 0xE6FE, 0x3C45},
+	{(const void *)ShowObjects, 0xE6FE, 0x3E20},
 	{(const void *)ShowPortrait, 0xD06A, 0x024A},
 	{(const void *)ShrinkWormsbane, 0xDDFE, 0x09C5},
-	{(const void *)Specificity, 0xF18D, 0x04D7},
+	{(const void *)Specificity, 0xF18D, 0x04DB},
 	{(const void *)SPELL_ReviveNPC, 0xFFAA, 0x0000},
 	{(const void *)StartScheduleAction, 0xE302, 0x1462},
-	{(const void *)STAT_CheckUnready, 0xEC6D, 0x19CD},
-	{(const void *)STAT_ComputeEquipment, 0xEC6D, 0x08C4},
-	{(const void *)STAT_ComputeWeights, 0xEC6D, 0x0829},
-	{(const void *)STAT_DrawEquipment, 0xEC6D, 0x09C7},
-	{(const void *)STAT_DrawInventory, 0xEC6D, 0x0E34},
-	{(const void *)STAT_FindEquipSlot, 0xEC6D, 0x1705},
+	{(const void *)STAT_CheckUnready, 0xEC6D, 0x19D1},
+	{(const void *)STAT_ComputeEquipment, 0xEC6D, 0x08C8},
+	{(const void *)STAT_ComputeWeights, 0xEC6D, 0x082D},
+	{(const void *)STAT_DrawEquipment, 0xEC6D, 0x09CB},
+	{(const void *)STAT_DrawInventory, 0xEC6D, 0x0E38},
+	{(const void *)STAT_FindEquipSlot, 0xEC6D, 0x1709},
 	{(const void *)STAT_GetEquipSlot, 0xDBFB, 0x02BE},
-	{(const void *)STAT_PickEquipSlot, 0xEC6D, 0x1623},
-	{(const void *)STAT_PickInvenSlot, 0xEC6D, 0x1572},
-	{(const void *)STAT_PrintHP, 0xEC6D, 0x0003},
-	{(const void *)STAT_Ready, 0xEC6D, 0x172C},
-	{(const void *)STAT_refreshComMode, 0xEC6D, 0x030B},
-	{(const void *)STAT_RefreshInventory, 0xEC6D, 0x1179},
-	{(const void *)STAT_ShowInventory, 0xEC6D, 0x11ED},
-	{(const void *)STAT_ShowParty, 0xEC6D, 0x009D},
-	{(const void *)STAT_ShowPortrait, 0xEC6D, 0x03F1},
-	{(const void *)STAT_StopEquipEffect, 0xEC6D, 0x1A6F},
-	{(const void *)STAT_Unready, 0xEC6D, 0x1A78},
+	{(const void *)STAT_PickEquipSlot, 0xEC6D, 0x1627},
+	{(const void *)STAT_PickInvenSlot, 0xEC6D, 0x1576},
+	{(const void *)STAT_PrintHP, 0xEC6D, 0x0007},
+	{(const void *)STAT_Ready, 0xEC6D, 0x1730},
+	{(const void *)STAT_refreshComMode, 0xEC6D, 0x030F},
+	{(const void *)STAT_RefreshInventory, 0xEC6D, 0x117D},
+	{(const void *)STAT_ShowInventory, 0xEC6D, 0x11F1},
+	{(const void *)STAT_ShowParty, 0xEC6D, 0x00A1},
+	{(const void *)STAT_ShowPortrait, 0xEC6D, 0x03F5},
+	{(const void *)STAT_StopEquipEffect, 0xEC6D, 0x1A73},
+	{(const void *)STAT_Unready, 0xEC6D, 0x1A7C},
 	{(const void *)str_i_compare, 0xFFDD, 0x0000},
 	{(const void *)SubMov, 0xE302, 0x086C},
 	{(const void *)SubTerrainMov, 0xE302, 0x214F},
@@ -2175,7 +2180,7 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)TriggerJet, 0xFFD5, 0x0000},
 	{(const void *)TryMoveTo, 0xE302, 0x25D9},
 	{(const void *)TryStraightMove, 0xE302, 0x2235},
-	{(const void *)TypeInList, 0xF18D, 0x0403},
+	{(const void *)TypeInList, 0xF18D, 0x0407},
 	{(const void *)UpdateJet, 0xFFD5, 0x01C2},
 	{(const void *)UpdateMoveFrame, 0xE302, 0x0174},
 	{(const void *)UpdateSchedules, 0xE302, 0x3DA1},
@@ -2225,7 +2230,7 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)UseMap, 0xFFF6, 0x1B00},
 	{(const void *)UseMirror, 0xFFF6, 0x18F3},
 	{(const void *)UseMoveDirt, 0xFFE2, 0x1545},
-	{(const void *)UseObject, 0xF18D, 0x059D},
+	{(const void *)UseObject, 0xF18D, 0x05A1},
 	{(const void *)UseOil, 0xFFF6, 0x11E0},
 	{(const void *)UseOnCrate, 0xFFE2, 0x09C9},
 	{(const void *)UseOpenHatch, 0xFFE2, 0x0A67},
@@ -2256,63 +2261,63 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)VIS_FloodFill, 0xDD47, 0x0116},
 	{(const void *)VIS_UpdateView, 0xDD47, 0x0310},
 	{(const void *)WanderRandomly, 0xE302, 0x2823},
-	{(const void *)WantsTarget, 0xF18D, 0x038E},
+	{(const void *)WantsTarget, 0xF18D, 0x0392},
 	{(const void *)WrapDelta, 0xE123, 0x110F},
-	{(const void *)ChanFind, 0xF306, 0x0135},
-	{(const void *)ChanFree, 0xF306, 0x00D3},
-	{(const void *)ChanInsert, 0xF306, 0x0009},
-	{(const void *)ChanTake, 0xF306, 0x003A},
-	{(const void *)ChanToMusic, 0xF306, 0x07F6},
-	{(const void *)ChunkLength, 0xF306, 0x0A32},
-	{(const void *)CON_printf, 0xEE2E, 0x33F8},
-	{(const void *)EMS_alloc, 0xF6F7, 0x0002},
-	{(const void *)EMS_free, 0xF6F7, 0x01BE},
-	{(const void *)EMS_init, 0xF4DA, 0x0008},
-	{(const void *)EMS_isVirtual, 0xF4ED, 0x0000},
-	{(const void *)EMS_largestFree, 0xF4FD, 0x00B1},
-	{(const void *)EMS_map, 0xF4ED, 0x001C},
-	{(const void *)EMS_reset, 0xF4DA, 0x00AB},
-	{(const void *)EMS_restoreMap, 0xF4ED, 0x00D5},
-	{(const void *)EMS_saveMap, 0xF4ED, 0x009F},
-	{(const void *)EMS_shutdown, 0xF4DA, 0x0104},
-	{(const void *)EMS_totalFree, 0xF4FD, 0x000C},
+	{(const void *)ChanFind, 0xF306, 0x0139},
+	{(const void *)ChanFree, 0xF306, 0x00D7},
+	{(const void *)ChanInsert, 0xF306, 0x000D},
+	{(const void *)ChanTake, 0xF306, 0x003E},
+	{(const void *)ChanToMusic, 0xF306, 0x07FA},
+	{(const void *)ChunkLength, 0xF306, 0x0A36},
+	{(const void *)CON_printf, 0xEE2E, 0x33FC},
+	{(const void *)EMS_alloc, 0xF6F7, 0x0006},
+	{(const void *)EMS_free, 0xF6F7, 0x01C2},
+	{(const void *)EMS_init, 0xF4DA, 0x000C},
+	{(const void *)EMS_isVirtual, 0xF4ED, 0x0004},
+	{(const void *)EMS_largestFree, 0xF4FE, 0x00A5},
+	{(const void *)EMS_map, 0xF4ED, 0x0020},
+	{(const void *)EMS_reset, 0xF4DA, 0x00AF},
+	{(const void *)EMS_restoreMap, 0xF4ED, 0x00D9},
+	{(const void *)EMS_saveMap, 0xF4ED, 0x00A3},
+	{(const void *)EMS_shutdown, 0xF4DA, 0x0108},
+	{(const void *)EMS_totalFree, 0xF4FE, 0x0000},
 	{(const void *)execl, 0xCBE7, 0x0866},
-	{(const void *)FadeOutMusic, 0xF306, 0x14A0},
-	{(const void *)FadeToSong, 0xF306, 0x1A88},
+	{(const void *)FadeOutMusic, 0xF306, 0x14A4},
+	{(const void *)FadeToSong, 0xF306, 0x1A8C},
 	{(const void *)gettime, 0xCBE7, 0x0E10},
-	{(const void *)HEAP_alloc, 0xF519, 0x07B2},
-	{(const void *)HEAP_allocTop, 0xF519, 0x0451},
-	{(const void *)HEAP_free, 0xF519, 0x0B13},
-	{(const void *)HEAP_freeEntry, 0xF519, 0x010F},
-	{(const void *)HEAP_init, 0xF519, 0x029A},
-	{(const void *)HEAP_largestFree, 0xF5E6, 0x009D},
-	{(const void *)HEAP_merge, 0xF519, 0x000D},
-	{(const void *)HEAP_reset, 0xF519, 0x01A7},
-	{(const void *)HEAP_shutdown, 0xF519, 0x03EE},
-	{(const void *)HEAP_size, 0xF519, 0x0BC7},
-	{(const void *)HEAP_totalFree, 0xF5E6, 0x000E},
-	{(const void *)HookVector, 0xF2C9, 0x0006},
-	{(const void *)InitSound, 0xF306, 0x1660},
+	{(const void *)HEAP_alloc, 0xF51A, 0x07A6},
+	{(const void *)HEAP_allocTop, 0xF51A, 0x0445},
+	{(const void *)HEAP_free, 0xF51A, 0x0B07},
+	{(const void *)HEAP_freeEntry, 0xF51A, 0x0103},
+	{(const void *)HEAP_init, 0xF51A, 0x028E},
+	{(const void *)HEAP_largestFree, 0xF5E7, 0x0091},
+	{(const void *)HEAP_merge, 0xF51A, 0x0001},
+	{(const void *)HEAP_reset, 0xF51A, 0x019B},
+	{(const void *)HEAP_shutdown, 0xF51A, 0x03E2},
+	{(const void *)HEAP_size, 0xF51A, 0x0BBB},
+	{(const void *)HEAP_totalFree, 0xF5E7, 0x0002},
+	{(const void *)HookVector, 0xF2C9, 0x000A},
+	{(const void *)InitSound, 0xF306, 0x1664},
 	{(const void *)inportb, 0xCBE7, 0x1411},
 	{(const void *)int86, 0xCBE7, 0x141C},
 	{(const void *)int86x, 0xCBE7, 0x1445},
 	{(const void *)intdos, 0xCBE7, 0x14E1},
 	{(const void *)intdosx, 0xCBE7, 0x1507},
-	{(const void *)IsChunk, 0xF306, 0x0A00},
-	{(const void *)LoadSoundDriver, 0xF306, 0x14FA},
-	{(const void *)LoopDelay, 0xF2E9, 0x0102},
-	{(const void *)LZW_decompress, 0xF624, 0x014A},
+	{(const void *)IsChunk, 0xF306, 0x0A04},
+	{(const void *)LoadSoundDriver, 0xF306, 0x14FE},
+	{(const void *)LoopDelay, 0xF2EA, 0x00F6},
+	{(const void *)LZW_decompress, 0xF624, 0x014E},
 	{(const void *)main, 0xCEB5, 0x0971},
-	{(const void *)MEM_alloc, 0xF5FA, 0x00AF},
-	{(const void *)MEM_free, 0xF5FA, 0x0134},
-	{(const void *)MEM_init, 0xF5FA, 0x0044},
-	{(const void *)MEM_largestFree, 0xF5FA, 0x0234},
-	{(const void *)MEM_reset, 0xF5FA, 0x000A},
-	{(const void *)MEM_shutdown, 0xF5FA, 0x007B},
-	{(const void *)MEM_size, 0xF5FA, 0x016D},
-	{(const void *)MEM_totalFree, 0xF5FA, 0x01DF},
-	{(const void *)MidiMetaEvent, 0xF306, 0x0A73},
-	{(const void *)MidiVarLen, 0xF306, 0x096C},
+	{(const void *)MEM_alloc, 0xF5FA, 0x00B3},
+	{(const void *)MEM_free, 0xF5FA, 0x0138},
+	{(const void *)MEM_init, 0xF5FA, 0x0048},
+	{(const void *)MEM_largestFree, 0xF5FA, 0x0238},
+	{(const void *)MEM_reset, 0xF5FA, 0x000E},
+	{(const void *)MEM_shutdown, 0xF5FA, 0x007F},
+	{(const void *)MEM_size, 0xF5FA, 0x0171},
+	{(const void *)MEM_totalFree, 0xF5FA, 0x01E3},
+	{(const void *)MidiMetaEvent, 0xF306, 0x0A77},
+	{(const void *)MidiVarLen, 0xF306, 0x0970},
 	{(const void *)MOUSE_0055, 0xE2C7, 0x00A4},
 	{(const void *)MOUSE_0297, 0xE2C7, 0x02F5},
 	{(const void *)MOUSE_02CF, 0xE2C7, 0x032D},
@@ -2324,33 +2329,33 @@ const struct dg_fn md_dg_fns[] = {
 	{(const void *)MOUSE_SAVE_BG, 0xE2C7, 0x01E1},
 	{(const void *)MOUSE_SERVE, 0xE2C7, 0x00EE},
 	{(const void *)MOUSE_SHOW, 0xE2C7, 0x0193},
-	{(const void *)MusicNotesOff, 0xF306, 0x1267},
-	{(const void *)NextTrack, 0xF306, 0x0B38},
+	{(const void *)MusicNotesOff, 0xF306, 0x126B},
+	{(const void *)NextTrack, 0xF306, 0x0B3C},
 	{(const void *)outportb, 0xCBE7, 0x16F1},
-	{(const void *)PlayMidiEvents, 0xF306, 0x0BDC},
-	{(const void *)PlaySong, 0xF306, 0x1A5C},
-	{(const void *)PlaySound, 0xF306, 0x04F5},
-	{(const void *)RewindTracks, 0xF306, 0x13FC},
+	{(const void *)PlayMidiEvents, 0xF306, 0x0BE0},
+	{(const void *)PlaySong, 0xF306, 0x1A60},
+	{(const void *)PlaySound, 0xF306, 0x04F9},
+	{(const void *)RewindTracks, 0xF306, 0x1400},
 	{(const void *)segread, 0xCBE7, 0x1949},
-	{(const void *)SetChanVolumes, 0xF306, 0x12A4},
-	{(const void *)SetMusicOn, 0xF306, 0x1B81},
-	{(const void *)SetMusicVolume, 0xF306, 0x1B37},
-	{(const void *)SetNextSong, 0xF306, 0x1AF4},
-	{(const void *)SetSoundParam, 0xF306, 0x0680},
-	{(const void *)SetTimerRate, 0xF2C9, 0x009D},
-	{(const void *)SfxStartStep, 0xF306, 0x017D},
-	{(const void *)SfxStop, 0xF306, 0x0864},
-	{(const void *)SfxTick, 0xF306, 0x0398},
-	{(const void *)ShutdownSound, 0xF306, 0x17D4},
-	{(const void *)SoundTimer, 0xF306, 0x12DB},
-	{(const void *)StartSong, 0xF306, 0x1856},
-	{(const void *)StopAllSounds, 0xF306, 0x0921},
-	{(const void *)StopSound, 0xF306, 0x08D6},
-	{(const void *)TimerDelay, 0xF2C9, 0x00FE},
-	{(const void *)TrackAddDelta, 0xF306, 0x0B1E},
-	{(const void *)UnhookAll, 0xF2C9, 0x017F},
-	{(const void *)UnhookVector, 0xF2C9, 0x0148},
-	{(const void *)WaitMusicFlags, 0xF306, 0x1B18},
+	{(const void *)SetChanVolumes, 0xF306, 0x12A8},
+	{(const void *)SetMusicOn, 0xF306, 0x1B85},
+	{(const void *)SetMusicVolume, 0xF306, 0x1B3B},
+	{(const void *)SetNextSong, 0xF306, 0x1AF8},
+	{(const void *)SetSoundParam, 0xF306, 0x0684},
+	{(const void *)SetTimerRate, 0xF2C9, 0x00A1},
+	{(const void *)SfxStartStep, 0xF306, 0x0181},
+	{(const void *)SfxStop, 0xF306, 0x0868},
+	{(const void *)SfxTick, 0xF306, 0x039C},
+	{(const void *)ShutdownSound, 0xF306, 0x17D8},
+	{(const void *)SoundTimer, 0xF306, 0x12DF},
+	{(const void *)StartSong, 0xF306, 0x185A},
+	{(const void *)StopAllSounds, 0xF306, 0x0925},
+	{(const void *)StopSound, 0xF306, 0x08DA},
+	{(const void *)TimerDelay, 0xF2C9, 0x0102},
+	{(const void *)TrackAddDelta, 0xF306, 0x0B22},
+	{(const void *)UnhookAll, 0xF2C9, 0x0183},
+	{(const void *)UnhookVector, 0xF2C9, 0x014C},
+	{(const void *)WaitMusicFlags, 0xF306, 0x1B1C},
 	{(const void *)wou_mouse_poll, 0xE2C7, 0x0018},
 	{0, 0, 0}
 };
@@ -2362,5 +2367,5 @@ const struct dg_wstr md_dg_wstrs[] = {
 };
 
 /* the static functions, each game source's table (port/game/tu_NAME.c), ended by a 0 */
-const struct dg_fn *const md_dg_sfns[] = {0};
-const unsigned md_dg_nsfns[] = {0};
+const struct dg_fn *const md_dg_sfns[] = {md_dgf_disk, md_dgf_gfx, 0};
+const unsigned md_dg_nsfns[] = {1, 1, 0};
