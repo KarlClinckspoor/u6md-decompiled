@@ -171,7 +171,7 @@ char *TALK_GetCharName(int16);
 		if(OBJ_IsOnScreen(i))
 			VarInt['O' - 0x37] ++;
 	/*set strings $*/
-	VarStr['N' - 0x37] = "Winona Ryder is a really hot babe";/*[n]ame of NPC (a buffer)*/
+	VarStr['N' - 0x37] = WRITABLE_STR(/*247C*/"Winona Ryder is a really hot babe");/*[n]ame of NPC (a buffer, written into: mdport.h)*/
 	VarStr['P' - 0x37] = Names[0];/*name of [p]layer*/
 	if(Time_H < 12)
 		VarStr['T' - 0x37] = "morning";

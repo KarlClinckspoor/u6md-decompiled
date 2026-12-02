@@ -45,6 +45,12 @@ keys = "down enter space space space space t:Avatar enter space a space space sp
 feed = 40
 keys = "space space space space left left down down right right up up"
 
+# a conversation: Talk, party member 2 (Spector), four lines of it. talk.c's $N buffer, the
+# literal the NPC's name is written into (WRITABLE_STR in the port: docs/CODE_REVIEW.md CR-001)
+[talk]
+feed = 40
+keys = "space space space space t 2 space space space space"
+
 # a longer walk in and around the capsule, into its walls too (the music plays: its player's state
 # and STRAX.DRV's data, which its timer interrupt steps, are masked in exhume.toml)
 [walk]

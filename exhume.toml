@@ -118,6 +118,20 @@ scope = "cross"
 why = "ChunksFile and MapFile: DOS file handles. In the replay build replay.c's REPLAY.IN (or RECORD.OUT) and STATE.OUT and VROOMM's overlay file (GAME.EXE) hold handles 5 to 7, so the game's first file gets 8; the port's replay files are host files and its overlays code, so its handles start at 5 (Savage Empire's mask)"
 
 [[replay.mask]]
+section = "BSS"
+lo = 0xB9C8
+hi = 0xB9F6
+scope = "cross"
+why = "VarStr (DS:EBFA, 36 words) before its 'N' slot: near pointers to the conversation's strings, string literals of talk.c ($G, $T: host memory in the port, written FFFF). Ultima VI's mask"
+
+[[replay.mask]]
+section = "BSS"
+lo = 0xB9F8
+hi = 0xBA10
+scope = "cross"
+why = "VarStr after its 'N' slot (which points to the NPC name buffer, a writable literal the port writes at DS:247C, so it is compared): near pointers to string literals"
+
+[[replay.mask]]
 section = "DATA"
 lo = 0x2E7E
 hi = 0x2E80

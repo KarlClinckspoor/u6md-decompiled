@@ -2363,6 +2363,7 @@ const unsigned md_dg_nfns = sizeof md_dg_fns / sizeof md_dg_fns[0] - 1;
 
 /* the string literals the game writes into (WRITABLE_STR): their text and DOS offset */
 const struct dg_wstr md_dg_wstrs[] = {
+	{"Winona Ryder is a really hot babe", 0x247C},
 	{0, 0}
 };
 
