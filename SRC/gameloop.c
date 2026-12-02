@@ -51,12 +51,7 @@ struct tGr {
 };
 
 /*the graphic driver: GrDriver's offset selects the entry*/
-#define GR_SET_COLOR(c)               (GrDriver.iii.ofs = 0x06, (*GrDriver.f)(c))
-#define GR_PUT_PIXEL(x,y)             (GrDriver.iii.ofs = 0x09, (*GrDriver.f)(x,y))
-#define GR_PUT_TILE(tile,x,y)         (GrDriver.iii.ofs = 0x42, (*GrDriver.f)(tile,x,y))
-#define GR_COPY_TO_SCREEN(a,b,c,d,e,g) (GrDriver.iii.ofs = 0x45, (*GrDriver.f)(a,b,c,d,e,g))
-#define GR_FADE_TO_SCREEN(a,b,c,d,e,g) (GrDriver.iii.ofs = 0x48, (*GrDriver.f)(a,b,c,d,e,g))
-#define GR_SET_ANIM_FRAME(a,b)        (GrDriver.iii.ofs = 0x4b, (*GrDriver.f)(a,b))
+#include "gr.h"
 
 /*OSI library (asm)*/
 extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
@@ -276,7 +271,6 @@ extern int16 Tile_11x11[11][11];
 extern struct tSurface MouseArea;
 
 #define IN_VEHICLE (Active == PartySize)
-#define GR_DRAW_BITMAP(s,x,y,p,m)    (GrDriver.iii.ofs = 0x30, (*GrDriver.f)(s,x,y,p,m))
 #define GetOwner(i) (*(int16 *)&(ObjPos[i].raw[0]))
 
 #define GetType(i) (ObjShapeType[i] & 0x3ff)

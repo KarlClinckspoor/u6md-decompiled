@@ -81,13 +81,9 @@ struct tRGB {
 	unsigned char content[3];
 };
 
-/*the graphic driver: GrDriver's offset selects the entry*/
-#define GR_SHUTDOWN()             (GrDriver.iii.ofs = 0x03, (*GrDriver.f)())
-#define GR_INIT_PALETTE()         (GrDriver.iii.ofs = 0x24, (*GrDriver.f)())
-#define GR_CYCLE_PALETTE(a)       (GrDriver.iii.ofs = 0x27, (*GrDriver.f)(a))
-#define GR_INIT_MEMORY(seg,size)  (GrDriver.iii.ofs = 0x2a, (*GrDriver.f)(seg,size))
-/*0x30: draw a bitmap on a surface (surface, 0, 0, bitmap, 0)*/
-#define GR_DRAW_BITMAP(s,a,b,p,c) (GrDriver.iii.ofs = 0x30, (*GrDriver.f)(s,a,b,p,c))
+/*the graphic driver: GrDriver's offset selects the entry (gr.h; 0x30 draws a bitmap on a
+  surface: surface, 0, 0, bitmap, 0)*/
+#include "gr.h"
 
 /*declared before its definition: main stores its segment as a relocated
   immediate (mov [x+2],seg), not from CS*/

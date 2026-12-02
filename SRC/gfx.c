@@ -73,26 +73,9 @@ struct tGr {
 	void (*pfnClose)();/*_30*/
 };
 
-/*the graphic driver: GrDriver's offset selects the entry*/
-#define GR_INIT(a)                         (GrDriver.iii.ofs = 0x00, (struct tGr far *)(*GrDriver.f)(a))
-#define GR_SHUTDOWN()                      (GrDriver.iii.ofs = 0x03, (*GrDriver.f)())
-#define GR_SET_COLOR(c)                    (GrDriver.iii.ofs = 0x06, (*GrDriver.f)(c))
-#define GR_PUT_PIXEL(x,y)                  (GrDriver.iii.ofs = 0x09, (*GrDriver.f)(x,y))
-#define GR_FILL_RECT(x0,y0,x1,y1)          (GrDriver.iii.ofs = 0x12, (*GrDriver.f)(x0,y0,x1,y1))
-#define GR_PUT_TILE_SCREEN(tile,x,y)       (GrDriver.iii.ofs = 0x2d, (*GrDriver.f)(tile,x,y))
-/*draw a bitmap on a surface (surface, x, y, bitmap, mode)*/
-#define GR_DRAW_BITMAP(s,x,y,p,c)          (GrDriver.iii.ofs = 0x30, (*GrDriver.f)(s,x,y,p,c))
-/*(slot, tile, rotation, pivotX, pivotY) build a rotated sprite*/
-#define GR_DEFINE_SPRITE(i,a,b,c,d)        (GrDriver.iii.ofs = 0x33, (*GrDriver.f)(i,a,b,c,d))
-/*draw sprite slot at x,y in the back buffer (also puts a saved background back)*/
-#define GR_DRAW_SPRITE(i,x,y)              (GrDriver.iii.ofs = 0x36, (*GrDriver.f)(i,x,y))
-/*save the back buffer under x,y into a sprite slot*/
-#define GR_SAVE_SPRITE_BG(i,x,y)           (GrDriver.iii.ofs = 0x39, (*GrDriver.f)(i,x,y))
-#define GR_PUT_TILE(tile,x,y)              (GrDriver.iii.ofs = 0x42, (*GrDriver.f)(tile,x,y))
-/*copy back buffer rect x0,y0,x1,y1 to screen at x,y*/
-#define GR_COPY_TO_SCREEN(x0,y0,x1,y1,x,y) (GrDriver.iii.ofs = 0x45, (*GrDriver.f)(x0,y0,x1,y1,x,y))
-/*same with a fade-in effect*/
-#define GR_FADE_TO_SCREEN(x0,y0,x1,y1,x,y) (GrDriver.iii.ofs = 0x48, (*GrDriver.f)(x0,y0,x1,y1,x,y))
+/*the graphic driver: GrDriver's offset selects the entry (gr.h: GR_COPY_TO_SCREEN copies the back
+  buffer rect x0,y0,x1,y1 to the screen at x,y; GR_FADE_TO_SCREEN the same with a fade-in)*/
+#include "gr.h"
 
 /*OSI*/
 extern int16 OSI_open(char *);
