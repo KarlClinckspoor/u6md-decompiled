@@ -6,8 +6,11 @@ the model, Ultima VI's tools/rp.py before it).
                                                       DGROUP moved
     python3 tools/md/rp.py chargen [--force]          the character every session starts from: MARTIAN.EXE's
                                                       character creation run by [_chargen]'s keys (cached)
-    python3 tools/md/rp.py record OUT [--session NAME | --keys "KEYS"] [--feed N] [--timeout S]
-                                                      record a session in headless DOSBox-X from that
+    python3 tools/md/rp.py stage [--session NAME | --setup "CMD; CMD"]
+                                                      the saved game a session starts from: the character
+                                                      with its setup (tools/md/mdsave.py commands) applied
+    python3 tools/md/rp.py record OUT [--session NAME | --keys "KEYS"] [--setup "CMD; CMD"] [--feed N]
+                                      [--timeout S]   record a session in headless DOSBox-X from that
                                                       character; F9, the stop key, is sent after the keys
     python3 tools/md/rp.py replay REC OUT [--timeout S]   replay REC (a RECORD.OUT) in DOSBox-X
     python3 tools/md/rp.py check OUT [--session NAME | --keys "KEYS" | --rec REC]
@@ -240,41 +243,55 @@ def rec_setup(rec):
     return open(p).read().strip() if os.path.exists(p) else ''
 
 
-# a session's `setup`: changes to the character's saved game (rp.py chargen's) before it runs,
-# each a name: the stage made from it is build/dos/stage-NAME[-NAME...]. Each:
-# [(file in SAVEGAME, offset, 'or' or 'set', value)], or (file, None, 'append', (count, 8-byte
-# record)): count copies of the record after the file's records, its count raised. None yet:
-# Martian Dreams' set-ups come with its sessions (docs/PORT_PLAN.md, Phase G).
+# a session's `setup`: changes to the character's saved game (rp.py chargen's) before it runs, as
+# Ultima VI's sessions make them: tools/md/mdsave.py commands separated by ';' (or a TOML list of
+# them), e.g. "teleport 408 620 0; give avatar 0x39 50; set Time_H 20". A word that names one of
+# SETUPS stands for its commands. The stage is build/dos/stage-HASH, cached by a sha1 of the
+# commands, the character's OBJLIST and mdsave.py; DOS's runs and the port's start from it.
 SETUPS = {}
 
 
+def setup_commands(setup):
+    """a setup's mdsave commands: SETUPS names expanded"""
+    if isinstance(setup, (list, tuple)):
+        setup = '; '.join(setup)
+    out = []
+    for c in (x.strip() for x in setup.split(';')):
+        if not c:
+            continue
+        if c in SETUPS:
+            out += SETUPS[c]
+        else:
+            out.append(c)
+    return out
+
+
+def setup_text(setup):
+    """a setup as one line (setup.txt beside a recording)"""
+    return '; '.join(setup) if isinstance(setup, (list, tuple)) else setup
+
+
 def stage_for(setup):
-    """the stage directory for a setup ('' or 'NAME NAME' ...): rp.py chargen's, changed"""
-    names = setup.split()
+    """the stage directory for a setup ('' or mdsave commands): rp.py chargen's, changed"""
+    sys.path.insert(0, HERE)
+    import mdsave
     base = chargen()
-    if not names:
+    cmds = setup_commands(setup)
+    if not cmds:
         return base
-    for n in names:
-        if n not in SETUPS:
-            sys.exit('rp: unknown setup %s (there are: %s)' % (n, ' '.join(SETUPS) or 'none'))
-    d = base + '-' + '-'.join(names)
+    h = hashlib.sha1('\n'.join(cmds).encode())
+    h.update(open(os.path.join(base, 'SAVEGAME', 'OBJLIST'), 'rb').read())
+    h.update(open(os.path.join(HERE, 'mdsave.py'), 'rb').read())
+    key = h.hexdigest()
+    d = base + '-' + key[:10]
+    stamp = d + '.sha1'
+    if os.path.isdir(d) and os.path.exists(stamp) and open(stamp).read().strip() == key:
+        return d
     shutil.rmtree(d, ignore_errors=True)
     shutil.copytree(base, d)
-    sg = os.path.join(d, 'SAVEGAME')
-    for n in names:
-        for f, off, op, v in SETUPS[n]:
-            p = os.path.join(sg, f)
-            if not os.path.exists(p):         # the stage has OBJLIST only: the game folder's file
-                gsg = os.path.join(gamedata(), names_in(gamedata())['SAVEGAME'])
-                shutil.copy(os.path.join(gsg, names_in(gsg)[f]), p)
-            b = bytearray(open(p, 'rb').read())
-            if op == 'append':
-                cnt, rec = v
-                struct.pack_into('<H', b, 0, struct.unpack_from('<H', b, 0)[0] + cnt)
-                b += rec * cnt
-            else:
-                b[off] = (b[off] | v) if op == 'or' else v
-            open(p, 'wb').write(b)
+    files = mdsave.edit(d, cmds, base=gamedata())
+    print('rp: setup: %d commands, wrote %s in %s' % (len(cmds), ' '.join(files), d))
+    open(stamp, 'w').write(key + '\n')
     return d
 
 
@@ -304,7 +321,7 @@ def record(out, keys, feed=40, timeout=600, stage=None, args='', setup=''):
         collect(g, out)
         open(os.path.join(out, 'keys.txt'), 'w').write('feed %d\n%s\n' % (feed, ' '.join(keys)))
         open(os.path.join(out, 'args.txt'), 'w').write(args + '\n')
-        open(os.path.join(out, 'setup.txt'), 'w').write(setup + '\n')
+        open(os.path.join(out, 'setup.txt'), 'w').write(setup_text(setup) + '\n')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     if not os.path.exists(os.path.join(out, 'RECORD.OUT')) or not os.path.getsize(os.path.join(out, 'RECORD.OUT')):
@@ -374,6 +391,7 @@ def main():
         p.add_argument('--timeout', type=int, default=600)
         if name == 'check':
             p.add_argument('--rec')
+    p = sub.add_parser('stage'); p.add_argument('--session'); p.add_argument('--setup')
     p = sub.add_parser('replay'); p.add_argument('rec'); p.add_argument('out'); p.add_argument('--timeout', type=int, default=600)
     p = sub.add_parser('compare'); p.add_argument('a'); p.add_argument('b')
     p = sub.add_parser('show'); p.add_argument('state'); p.add_argument('pngdir', nargs='?')
@@ -383,6 +401,13 @@ def main():
         return build(a.force)
     if a.cmd == 'chargen':
         print(chargen(a.force))
+        return 0
+    if a.cmd == 'stage':
+        setup = a.setup if a.setup is not None else session(a.session).get('setup', '') if a.session else ''
+        st = stage_for(setup)
+        print('rp: %s' % st)
+        import mdsave
+        mdsave.Save(st, gamedata()).cmd_show()
         return 0
     if a.cmd in ('record', 'check'):
         rec = getattr(a, 'rec', None)

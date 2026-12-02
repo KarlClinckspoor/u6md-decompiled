@@ -126,6 +126,22 @@ pointer in this phase. When it does later, its 51 goldens decide.
 **Check: the port replays `smoke`, `walk` and `save`, every dump identical to DOS, saved games
 file for file.** From here on, every change is checked against DOS automatically.
 
+Status (2026-12-02):
+- VGA: done. MD's driver turned out to be Ultima VI's U6MCGA.DRV with SE's one change
+  (GR_FADE_TO_SCREEN takes a destination), not SE's driver changed further: the tile loader asks
+  for disk 5, GR_INIT_MEMORY loads ANIMMASK.VGA (MD has none: the load fails, as in DOS) and
+  GR_ANIMATE_TILES (3Fh) is U6's. `port/gfx/mcga.c` is SE's C with those parts put back at MD's
+  offsets; `port/tests/mcga_diff.py` passes (54,830 calls in three configurations, 4379 of the
+  4398 code bytes run; the rest are empty procedure frames and NOPs).
+- STRAX.DRV and SUPERTM.DRV are byte for byte SE's, so SE's `strax_diff.py` and
+  `supertm_diff.py` already cover them. TM.DRV differs: Phase F.
+- EMS and sound effects: the runtime's, unchanged; proved by the sessions.
+- Test set-ups: `tools/md/mdsave.py` (Ultima VI's `u6save.py` with MD's OBJLIST) edits the
+  character's saved game; `rp.py`'s `setup` takes its commands and stages the result for DOS and
+  the port alike (`rp.py stage --setup "..."`).
+- Still to do for the check: the port's replay commands in `rp.py` (port, verify), and the
+  sessions `walk` and `save`.
+
 ### Phase F. MARTIAN.EXE: title, introduction, character creation, ending, 2-3 days
 
 1. `port/martian/` from SE's `port/savage/`: the OSI rewrites (`SRC_M/OSILIB`: mouse, text,
