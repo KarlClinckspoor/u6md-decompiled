@@ -16,3 +16,95 @@ build = "build"
 # Origin's library modules 1.01 (each file's /* compiler: */ line; docs/FINDINGS.md, "Build")
 profile = "borland-tc101"
 c_opts = "-mm -p -c -O -Z -d"       # GAME.EXE's (tools/md/target.py)
+
+# The replay DOS build of GAME.EXE (docs/PORT_PLAN.md, Phase C): tools/md/rp.py builds
+# (tools/md/rpbuild.py), records and replays it in DOSBox-X itself, and calls Exhume's
+# tools/replay.py for compare, show and log, which read this section.
+[replay]
+magic = "MDGR"                   # rpgame.h's RP_MAGIC_TAG
+exe_name = "GAME.EXE"
+work = "dos/replay"              # build/dos/replay: the replay build
+sessions = "tests/replay"
+# the user's own copy of the game (not in the repository): the folder with GAME.EXE, which the
+# DOS runs stage as C:\
+data = "${MD_GAMEDATA:-gamedata/MARTIAN}"
+dosbox_conf = "tests/replay/dosbox-x.conf"
+build = "{python} tools/md/rpbuild.py --out {work}"
+shared_opts = "-mm -p -c -O -Z -d -Y -DRP_FAR_STORAGE"
+stop_key = "F9"                  # rpgame.h's RP_STOP_KEY
+keystate_len = 1                 # rpgame.h's RP_KEYSTATE_LEN
+env = ["UWRPCK", "UWRPTRACE", "UWRPFULL", "UWRPHOOK"]
+# the DOS environment, set in this order in the batch before the program, in every run (Savage
+# Empire's and Ultima VI's): Turbo C's start-up sizes the near heap by the environment block
+dos_env = ["PROMPT=", "PATH=Z:\\", "COMSPEC=Z:\\COMMAND.COM", "BLASTER=A220 I7 D1 H5 T6"]
+out_files = ["RECORD.OUT", "STATE.OUT", "TRACE.OUT"]
+saves = ["SAVEGAME"]
+
+[replay.segments]
+# SEGS (rpgame.h): DGROUP, then the heap. DGROUP's paragraph in RGAME.MAP (its _DATA segment's
+# start, 3419h since rpgame.h's md_rp_open_in, 3416h before); it must follow the replay build.
+# The EXE's paragraphs, code and DGROUP (to the end of its stack, F400h bytes on), move with the
+# load segment. To be checked against the port (Phase D): VROOMM's overlay buffer sits between
+# the program and the heap.
+first_block_para = 0x3419
+exe_range = [0x0000, 0x4359]
+heap_block = 1
+
+# rpgame.h's sections: bytes that are the program's machinery or an interrupt's, not game state.
+# lo inclusive, hi exclusive. None of them is zeroed in the dump. Savage Empire's, at Martian
+# Dreams' offsets; more come from the first comparisons of two runs.
+[[replay.mask]]
+section = "DATA"
+lo = 0x94
+hi = 0x98
+scope = "always"
+why = "C0's _starttime, the BIOS tick count at start-up (for clock(), which GAME does not call); different in every run"
+
+[[replay.mask]]
+section = "DATA"
+lo = 0x2B50
+hi = 0x2D89
+scope = "always"
+why = "the music player's state (music.c): sfxReady, musicMarker, the fade, the next and current song, the 32 voices, the channel tables, tickTime and midiTime, which its timer interrupt (SoundTimer) steps whenever it comes. The game reads only musicStopped, recorded at each read (hookgame.h's RV_MUSIC_STOPPED). soundCard (2B4E) and the drum tables after midiTime are checked"
+
+[[replay.mask]]
+section = "DATA"
+lo = 0x2E23
+hi = 0x2E27
+scope = "always"
+why = "the music player's musicStopped and musicFlags, set by its timer interrupt (as above)"
+
+[[replay.mask]]
+section = "BSS"
+lo = 0xBE9E
+hi = 0xC018
+scope = "always"
+why = "the music player's uninitialised state, DS:F0D0..F249 (music.c: the two timer hooks, each track's position, running status, next delta and end flag, the MIDI header), stepped by its timer interrupt"
+
+[[replay.mask]]
+section = "STAK"
+lo = 4
+hi = 6
+scope = "always"
+why = "STACKRP's lowest stack address written: interrupts push wherever SP is when they come; a measurement, not state"
+
+[[replay.mask]]
+section = "HEAP"
+lo = 0x8CA6
+hi = 0x8EBD
+scope = "always"
+why = "STRAX.DRV's data, from after its entry table and info (+16h) to its first instruction (+22Dh; constant tables from +1A0h): the AdLib layer's channel and timing variables, which the music player's timer interrupt changes. With VGA, mouse and AdLib (CONFIG.MD) the driver is always loaded at heap offset 8C90h (InitSound, at start-up, in the same order every run: drvCode); its code is checked"
+
+[[replay.mask]]
+section = "NULL"
+lo = 0x8B
+hi = 0x8F
+scope = "always"
+why = "the int 16h vector (NULL holds DS:0..30h, the checksum word, then the vector table from 33h): in a recording typed by tools/md/keyfeed.py's KEYFEED.COM it points into KEYFEED, in a replay at the BIOS. The game neither sets nor reads it"
+
+[[replay.mask]]
+section = "NULL"
+lo = 0xB7
+hi = 0xBB
+scope = "always"
+why = "the int 21h vector: KEYFEED.COM's in a recording (it gives the program a fixed date and time, so a fixed seed), DOS's in a replay. The game neither sets nor reads it"

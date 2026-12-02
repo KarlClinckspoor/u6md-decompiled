@@ -93,6 +93,22 @@ extern unsigned cdecl md_stack_low(void);
 extern void cdecl md_stack_info(void);
 #define RP_START()      md_stack_fill()
 
+/* REPLAY.IN's open, which fails in a recording: Turbo C's intdosx then sets errno and _doserrno
+   (2, file not found), game state a replay would not have. md_rp_open_in gives both back as they
+   were (in locals: the harness has nothing in DGROUP). */
+#if defined(__TURBOC__) && defined(RP_FAR_STORAGE)
+#include <errno.h>
+static int rp_dos_open(const char far *name, int create);
+static int md_rp_open_in(const char far *name)
+{
+    int e = errno, d = _doserrno, fd = rp_dos_open(name, 0);
+    errno = e;
+    _doserrno = d;
+    return fd;
+}
+#define RP_OPEN_IN(name) md_rp_open_in(name)
+#endif
+
 /* The clock: as in Ultima VI, none read through a hook (no GAME_TIME, no SLAVE_TIMER, no
    SND_READ; OSI_delay's tick count decides nothing and DELAYRP.ASM keeps it out of DGROUP), so
    the dumps' clock stays 0 and the dumps are the input ones, the end, and UWRPHOOK's. For the

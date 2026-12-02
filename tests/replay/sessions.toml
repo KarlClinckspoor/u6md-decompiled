@@ -1,0 +1,58 @@
+# The replay DOS build's sessions (tools/md/rp.py; Savage Empire's tests/replay/sessions.toml is
+# the model). Each is a key script recorded in DOSBox-X from the saved game with the character that
+# [_chargen] makes (below). rp.py sends the stop key, F9, after the last key; a script must not
+# contain it.
+#
+# Sessions with `feed` are typed by tools/md/keyfeed.py's KEYFEED.COM (mode bios), loaded high
+# before GAME.EXE: KEY/N is offered after N polls of the keyboard that said "no key" since the
+# last key was read (default `feed`), and the clock reads 1990-01-01 12:00:00 (so GAME's seed,
+# gettime's seconds, is fixed). The run is then the same on every host and every time.
+# Names: tools/md/keyfeed.py (esc enter space left right up down home end pageup pagedown f1..f10,
+# one character as typed, ctrl+X, alt+X, t:TEXT).
+
+[_chargen]
+# MARTIAN.EXE N X (no music, so the title ends at the first key and not at a point of its song;
+# no introduction) from a fresh copy of the game, typed by KEYFEED.COM (mode dos: Turbo C's kbhit
+# and getch, which MARTIAN.EXE reads keys with). The first key ends the title and is the menu's:
+#   down enter            the main menu's second entry, character creation (CreateCharacter)
+# then the dialogue (main.c's creationLines; each line waits for a key, an answer or the name):
+#   space x4              its first four lines
+#   t:Avatar enter        the name
+#   space a               a line, then the first answer (a: a man)
+#   space space           LINES(8)
+#   space space a         LINES(0Eh): two lines and the first question's answer
+#   space                 LINES(12h)
+#   space a               LINES(14h): the second question
+#   space a               LINES(17h): the third
+#   a                     LINES(1Dh): the fourth
+#   space space           LINES(1Fh)
+#   space space           LINES(45h), the last; OBJLIST is written
+#   ctrl+q                back at the main menu: quit
+args = "N X"
+date = "1991-06-01"
+time = "12:00:00"
+gap = 30
+# KEYFEED's clock goes on a second every 3000 calls of int 21h 2Ch: MARTIAN.EXE's Calibrate waits
+# for time() to change, then counts (one call each) until it changes again, so it counts 2999
+# (machineSpeed 1, every frame drawn, a fast machine's), in every run
+tick = 3000
+timeout = 300
+objlist_sha1 = "dcf0000402f5bf2ba4e7929e2c6589e99e998c9f"
+keys = "down enter space space space space t:Avatar enter space a space space space space a space space a space a a space space space space ctrl+q"
+
+# the party in the space capsule, where the game opens: four passes, then a few steps
+[smoke]
+feed = 40
+keys = "space space space space left left down down right right up up"
+
+# a longer walk in and around the capsule, into its walls too (the music plays: its player's state
+# and STRAX.DRV's data, which its timer interrupt steps, are masked in exhume.toml)
+[walk]
+feed = 40
+keys = "space left left left left up up up up right right right right right right right right right right right right right right right right down down down down down down down right right right right right right right right up up up up left left left left down down down down down down"
+
+# a few steps and the game's own save (Ctrl+S, then Y): the saved games of every run are compared
+# file for file
+[save]
+feed = 40
+keys = "space right right right down ctrl+s y left left"
