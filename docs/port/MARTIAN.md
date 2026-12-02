@@ -40,7 +40,11 @@ and its two title drivers are SAVAGE.EXE's code.
   Each is tested against the original driver run in Unicorn, call by call, on MD's own shapes
   (TITLE, CREATE, SCENE1, ENDGAME, MDMENU and LOGOS.LZC, the font from FONTS.LZC).
 - **Its assembly in C**: `port/martian/osilib/`, SE's `port/savage/osilib/` with MD's names.
-  `port/tests/sosi_diff.py` still has to become `mosi_diff.py` with MARTIAN.EXE's addresses.
+  `port/tests/mosi_diff.py` runs each routine against the original's in MARTIAN.EXE (Unicorn),
+  call by call, as SE's `sosi_diff.py` does: TEXT (with `TXT_select`, MARTIAN.EXE's alone),
+  SHAPE, VIDEO, MOUSE, EVENTS, KEYB, CALIB and RANDOM all pass. The addresses are
+  MARTIAN.EXE's: the link map's publics, and the rest found by their code bytes or moved with
+  their module. The DS offsets come from the assembly's comments.
 - **The Turbo C library calls** `GAME.EXE` does not make: `port/martian/mrun.c`. These are
   `kbhit`, `getch`, `ctrlbrk`, `setcbrk`, `time`, `clock`, `gettime`, `delay`, `open`, `read`,
   `write`, `close`, `fopen` (`mport.h` maps them to the `m_` functions), and the frame wait.
@@ -117,7 +121,6 @@ Seen headless, with screenshots: `martian.exe !`, run as GAME.EXE runs it after 
 plays the ending and the credits from the new character's saved game.
 
 Not yet:
-- `mosi_diff.py`, the Unicorn test of the assembly ported to C;
 - `MARTIAN.EXE`'s replay build;
 - a comparison of the title and introduction. They read no keys and run on time and on the
   music, so they need a frame clock first.

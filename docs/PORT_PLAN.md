@@ -179,7 +179,8 @@ Status (2026-12-02):
    The introduction reads no keys. To compare it at all, MD's longer introduction needs a frame
    clock (the `--video` virtual clock is the start).
 
-Status (2026-12-02): done but for `mosi_diff.py`.
+Status (2026-12-02): done. `port/tests/mosi_diff.py` (SE's `sosi_diff.py` with MARTIAN.EXE's
+addresses) passes on every group.
 - `port/martian/` holds SE's OSI C and drivers, renamed; `port/tools/gen_martian.py` writes
   `mrename.h`, `mbss.c` and the keep wrappers.
 - `rp.py port-chargen` writes DOS's OBJLIST byte for byte (dcf00004...).
@@ -197,8 +198,7 @@ Status (2026-12-02): done but for `mosi_diff.py`.
   arithmetic (`ReadLines`); a 4-byte `0L` read as a pointer (`LZC_loadType`, Win64 only);
   LZC.C's near-malloc path; the empty loop in `WaitMusicFlags`. The last two are in shared code
   GAME.EXE never reaches.
-- Left: `port/tests/sosi_diff.py` → `mosi_diff.py`, which needs MARTIAN.EXE's addresses, and
-  `docs/port/MARTIAN.md`.
+- `docs/port/MARTIAN.md` describes it all.
 
 ### Phase G. Sessions across the game, 3-5 days
 
