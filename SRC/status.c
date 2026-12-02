@@ -38,34 +38,34 @@ struct tClipInfo/*size:9*/ {
 };
 
 /*console*/
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
 extern DrawInvObject(int16, int16, int16);/*DrawInvObject(objNum, x, y)*/
 extern DrawSlotTile(int16, int16, int16, int16);/*DrawSlotTile(tile, background tile, x, y)*/
 extern DrawSlotTile2(int16, int16, int16, int16, int16);/*DrawSlotTile2(tile, middle tile, background tile, x, y)*/
 extern CON_setClip(struct tClipInfo *);
 extern CON_gotoxy(int16, int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 /*object*/
-extern int16 OBJ_MakeDirFrame(int16, int16);/*OBJ_MakeDirFrame(type, direction)*/
-extern int16 FindInv(int16);
-extern int16 NextInv(void);
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
-extern int16 AddInvObj(int16, int16, int16, int16);/*AddInvObj(shape, position, quantity, owner)*/
+extern OBJ_MakeDirFrame(int16, int16);/*OBJ_MakeDirFrame(type, direction)*/
+extern FindInv(int16);
+extern NextInv(void);
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
+extern AddInvObj(int16, int16, int16, int16);/*AddInvObj(shape, position, quantity, owner)*/
 extern DeleteObj(int16);
-extern int16 OBJ_IsInside(int16, int16);/*OBJ_IsInside(objNum, container)*/
-extern int16 InsertObj(int16, int16, int16);/*InsertObj(objNum, owner, position)*/
+extern OBJ_IsInside(int16, int16);/*OBJ_IsInside(objNum, container)*/
+extern InsertObj(int16, int16, int16);/*InsertObj(objNum, owner, position)*/
 extern char *GetObjectString(int16);
 /*other modules*/
-extern int16 GetStr(int16);/*an NPC's strength*/
-extern int16 GetDex(int16);/*an NPC's dexterity*/
-extern int16 GetInt(int16);/*an NPC's intelligence*/
-extern int16 MaxHP(int16);
-extern int16 IsContainerType(int16);
-extern int16 IsLitLightType(int16);
-extern int16 IsWeightPer10Type(int16);
-extern int16 QuanType(int16);/*4 quantity on 16 bits, 2 on 8 bits, else 0*/
-extern int16 STAT_GetEquipSlot(int16);
+extern GetStr(int16);/*an NPC's strength*/
+extern GetDex(int16);/*an NPC's dexterity*/
+extern GetInt(int16);/*an NPC's intelligence*/
+extern MaxHP(int16);
+extern IsContainerType(int16);
+extern IsLitLightType(int16);
+extern IsWeightPer10Type(int16);
+extern QuanType(int16);/*4 quantity on 16 bits, 2 on 8 bits, else 0*/
+extern STAT_GetEquipSlot(int16);
 extern DrawPortrait(int16, int16, int16);/*DrawPortrait(npcNum, x, y)*/
 extern DrawPaperDoll(int16, int16, int16);/*DrawPaperDoll(x, y, npcNum)*/
 extern UsePutOutLight(int16, int16, int16);

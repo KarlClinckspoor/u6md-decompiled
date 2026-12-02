@@ -70,6 +70,19 @@ typedef int64_t NEARLONG;
 #define AX_KEEP(v, e) ((v) = (e))
 #endif
 
+/*a use action (use.c's actions table): here, where every file sees it, for the prototypes
+  (port/include/portprot.h, tools/md/mkprotos.py)*/
+typedef void (*tUseFunc)(int16, int16, int16);
+
+/*DS_FAR(p): a far pointer to the near variable *p (the library's DOS_read and LIB_read take far
+  buffers): Turbo C's MK_FP(_DS, p), the same bytes; on the host, where MK_FP is the DOS arena's,
+  the pointer itself*/
+#ifdef __TURBOC__
+#define DS_FAR(p) MK_FP(_DS, p)
+#else
+#define DS_FAR(p) ((void far *)(p))
+#endif
+
 /*MD_FIX(f): whether the port's fix f of the original's faults is on (port/sys/fixes.h,
   docs/port/FIXES.md). Used only in lines under #ifndef __TURBOC__, so that neither DOS build sees
   a fix (GAME.EXE's bytes, the gate, and the replay build's size, which every recording depends

@@ -35,10 +35,14 @@ extern int32 pascal PtrToLinear(void far *p);/*LIB/PTRLIN.ASM*/
 		prev = p;
 		q = EMS_map(p);
 		/* used = *(unsigned long far *)(q - 4) & 1; TC narrows this to a byte read: */
+#ifdef __TURBOC__
 		asm les bx,q
 		asm mov ax,es:[bx-4]
 		asm and ax,1
 		asm mov used,al
+#else
+		used = *(uint16 far *)(q - 4) & 1;
+#endif
 		p = EMS_next(p);
 		if(p == 0)
 			break;

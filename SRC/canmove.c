@@ -38,21 +38,21 @@ extern uint16 ObjShapeType[];
 extern unsigned char far *TerrainType;
 extern char far WontGoThatWayMsg[];
 
-extern int16 PushObj(int16, int16, int16, int16);/*push obj from (x, y) in dir: 0 moved, 2 message*/
-extern int16 IsPushableType(int16);
-extern int16 WrapDelta(int16);
+extern PushObj(int16, int16, int16, int16);/*push obj from (x, y) in dir: 0 moved, 2 message*/
+extern IsPushableType(int16);
+extern WrapDelta(int16);
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 GetMonsterClass(int16);/*GetMonsterClass(type): < 0 if none*/
+extern GetMonsterClass(int16);/*GetMonsterClass(type): < 0 if none*/
 extern MUS_PlaySfx(int16);
-extern int16 NextLoc();/*next object of FindLoc's search*/
-extern int16 FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
-extern int16 OBJ_MapObjAt(int16, int16);
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern NextLoc();/*next object of FindLoc's search*/
+extern FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
+extern OBJ_MapObjAt(int16, int16);
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
 extern MoveObj(int16, int16, int16, int16);/*MoveObj(obj, x, y, z)*/
 extern ShowObjects();
-extern int16 IsWaterTile(int16);
-extern int16 GetDigClass(int16);
-extern cdecl CON_printf(char far *, ...);
+extern IsWaterTile(int16);
+extern GetDigClass(int16);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern void cdecl TimerDelay(int32);
 
 

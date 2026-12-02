@@ -20,9 +20,9 @@
 extern void cdecl TimerDelay(int32);/*wait (2383 per millisecond)*/
 
 /*other modules*/
-extern int16 IsUnlitLightType(int16);
-extern int16 IsBurnableType(int16);
-extern int16 QuanType(int16);/*4 quantity on 16 bits, 2 on 8 bits, else 0*/
+extern IsUnlitLightType(int16);
+extern IsBurnableType(int16);
+extern QuanType(int16);/*4 quantity on 16 bits, 2 on 8 bits, else 0*/
 extern BurnMoney(int16);
 extern ShowMdMap(int16);/*a map of MDMAP.LZC*/
 extern DreamReleaseNpc(int16);
@@ -40,32 +40,32 @@ extern VIS_UpdateView();
 extern MAP_LoadAround();
 extern DisplayTick();
 extern PassTime(int16);
-extern int16 COMBAT_GetTargetAt(int16, int16, int16);/*(objNum, x, y)*/
+extern COMBAT_GetTargetAt(int16, int16, int16);/*(objNum, x, y)*/
 extern __DoHit(int16, int16, int16, int16);/*(attacker, defender, hitPts, kind) (combat.c)*/
-extern int16 LoseHP(int16, int16, int16);
+extern LoseHP(int16, int16, int16);
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 IsEarthenWallTile(int16);
-extern int16 IsWaterTile(int16);
-extern int16 GetDigClass(int16);
+extern IsEarthenWallTile(int16);
+extern IsWaterTile(int16);
+extern GetDigClass(int16);
 extern char *GetTileString(int16);
-extern int16 OBJ_FindNPCAt(int16, int16, int16);/*OBJ_FindNPCAt(startNum, x, y)*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 OBJ_MapObjAt(int16, int16);
-extern int16 FindLoc(int16, int16, int16);
-extern int16 NextLoc();
-extern int16 SearchArea(int16, int16, int16, int16);
-extern int16 NextArea();
-extern int16 FindInvType(int16, int16, int16);
-extern int16 FindInvOfType(int16, int16);
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
-extern int16 AddInvObj(int16, int16, int16, int16);
+extern OBJ_FindNPCAt(int16, int16, int16);/*OBJ_FindNPCAt(startNum, x, y)*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern OBJ_MapObjAt(int16, int16);
+extern FindLoc(int16, int16, int16);
+extern NextLoc();
+extern SearchArea(int16, int16, int16, int16);
+extern NextArea();
+extern FindInvType(int16, int16, int16);
+extern FindInvOfType(int16, int16);
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
+extern AddInvObj(int16, int16, int16, int16);
 extern DeleteObj(int16);
 extern MoveObj(int16, int16, int16, int16);
-extern SearchObj(int16);
+extern void SearchObj(int16);
 extern ShowObjects();
 extern char *GetObjectString(int16);
-extern int16 CON_getch();
-extern cdecl CON_printf(char far *, ...);
+extern CON_getch();
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern int16 OSI_rand(int16, int16);
 
 extern signed char DirIncrX[8], DirIncrY[8];

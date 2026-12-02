@@ -14,6 +14,10 @@
 #include <dos.h>
 
 #include "mdport.h"	/* int16, uint16, int32, uint32 (Exhume's portable.h) */
+/*the port only: a prototype of every game function (tools/md/mkprotos.py)*/
+#ifndef __TURBOC__
+#include "portprot.h"
+#endif
 
 /*a step of a sound effect (8 bytes)*/
 struct tSfxStep {

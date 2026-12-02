@@ -15,7 +15,7 @@
  */
 #include "se.h"
 
-extern int16 GetMonsterClass(int16);/*GetMonsterClass(type): < 0 if none*/
+extern GetMonsterClass(int16);/*GetMonsterClass(type): < 0 if none*/
 
 extern unsigned char far MonsterDamage[];/*by GetMonsterClass*/
 

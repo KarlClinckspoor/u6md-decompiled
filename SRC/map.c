@@ -92,10 +92,10 @@ extern int16 MapObjPtr[AREA_H][AREA_W];
 extern int16 SelectionObj;
 
 extern DrawSkyBar();
-extern int16 COMBAT_TileDistance(int16, int16, int16);/*COMBAT_TileDistance(objNum, x, y)*/
+extern COMBAT_TileDistance(int16, int16, int16);/*COMBAT_TileDistance(objNum, x, y)*/
 extern COMBAT_breakOff();
-extern int16 MaxHP(int16);
-extern int16 GetDex(int16);/*an NPC's dexterity*/
+extern MaxHP(int16);
+extern GetDex(int16);/*an NPC's dexterity*/
 extern VIS_UpdateView();
 extern DisplayTick();
 extern PassTime(int16);
@@ -103,10 +103,10 @@ extern SetPartyMode();
 extern EGG_hatchArea();
 extern MoveFollowers(int16, int16);
 extern TryStraightMove(int16, int16, int16);
-extern int16 TryMoveTo(int16, int16, int16);
-extern int16 NextLoc();/*next object of FindLoc's search*/
-extern int16 FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
+extern TryMoveTo(int16, int16, int16);
+extern NextLoc();/*next object of FindLoc's search*/
+extern FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
 extern DeleteObj(int16);
 extern OBJ_PurgeFarLocals(int16, int16, int16);
 extern OBJ_ReviveFromBody(int16);
@@ -119,9 +119,9 @@ extern MUS_PlayAreaSong();
 extern MUS_PlaySfx(int16);/*play a sound effect?*/
 extern MUS_StopSfx();
 extern STAT_ShowParty(int16);
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern SPELL_ReviveNPC(int16);
 extern TALK_talkTo(int16, int16, int16);
 extern char far AlienDeviceMsg[];/*far messages*/

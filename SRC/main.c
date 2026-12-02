@@ -20,6 +20,10 @@
 
 /*int16, uint16, int32, uint32 and the port's macros (Exhume's portable.h)*/
 #include "mdport.h"
+/*the port only: a prototype of every game function (tools/md/mkprotos.py)*/
+#ifndef __TURBOC__
+#include "portprot.h"
+#endif
 
 union tHandler {
 	struct {
@@ -116,10 +120,10 @@ extern struct tClipInfo *CurClip;
 extern GameLoop();
 extern far CON_UpdateMousePointer();
 extern GAME_Load();
-extern int16 CON_getch();
+extern CON_getch();
 extern CON_createClip(struct tClipInfo *, int16, int16, int16, int16);
 extern CON_setClip(struct tClipInfo *);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern MAP_InitChunkCache();
 extern OBJ_DeleteTmpBlocks();
 extern OBJ_InitLists();
@@ -140,7 +144,7 @@ extern cdecl MEM_shutdown(int16);
 extern void far * cdecl MEM_alloc(int32 size, int16 flags);
 extern cdecl MEM_free(void far *);
 extern int32 cdecl MEM_largestFree(int16);
-extern cdecl ShutdownSound(void);
+extern void cdecl ShutdownSound(void);
 extern cdecl UnhookAll(void);
 extern int32 LIB_entrySize(char far *name, int16 index);
 extern void far *LZC_loadType(char far *name, int16 index, void far *out, int16 memflags, char far *work);

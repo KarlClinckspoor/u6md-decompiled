@@ -18,15 +18,15 @@
 /*other modules*/
 extern void cdecl TimerDelay(int32);/*wait (2383 per millisecond)*/
 extern DisplayTick();
-extern int16 NextLoc();/*next object of FindLoc's search*/
-extern int16 FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
-extern int16 NextArea(void);
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
+extern NextLoc();/*next object of FindLoc's search*/
+extern FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
+extern NextArea(void);
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
 extern DeleteObj(int16);
 extern ShowObjects();
 extern MUS_PlaySfx(int16);/*play a sound effect?*/
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 
 extern int16 MapZ;
 extern unsigned char ObjStatus[];

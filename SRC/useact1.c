@@ -29,46 +29,48 @@ struct tClipInfo/*size:9*/ {
 
 extern void far *LZC_loadType(char far *name, int16 index, void far *out, int16 memflags, char far *work);
 extern void cdecl TimerDelay(int32);/*wait (2383 per millisecond)*/
+#ifdef __TURBOC__	/*the host's is <ctype.h>'s*/
 extern int16 cdecl toupper(int16);
+#endif
 
 /*other modules*/
-extern int16 AskHowMany(int16);
+extern AskHowMany(int16);
 extern void SearchObj(int16);
-extern int16 MaxHP(int16);
+extern MaxHP(int16);
 extern COMBAT_showHit(int16);
-extern int16 LoseHP(int16, int16, int16);
+extern LoseHP(int16, int16, int16);
 extern ClearMapWindow(int16);
 extern VIS_UpdateView();
 extern DrawMapWindow(int16);
 extern DisplayTick();
 extern PassTime(int16);
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 NextLoc();
-extern int16 FindLoc(int16, int16, int16);
-extern int16 OBJ_MapObjAt(int16, int16);
-extern int16 OBJ_FindTypeAt(int16, int16, int16);
-extern int16 FindInv(int16);
-extern int16 NextInv();
-extern int16 NextArea();
-extern int16 SearchArea(int16, int16, int16, int16);
-extern int16 NextInvType();
-extern int16 FindInvType(int16, int16, int16);
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
-extern int16 AddInvObj(int16, int16, int16, int16);
+extern NextLoc();
+extern FindLoc(int16, int16, int16);
+extern OBJ_MapObjAt(int16, int16);
+extern OBJ_FindTypeAt(int16, int16, int16);
+extern FindInv(int16);
+extern NextInv();
+extern NextArea();
+extern SearchArea(int16, int16, int16, int16);
+extern NextInvType();
+extern FindInvType(int16, int16, int16);
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
+extern AddInvObj(int16, int16, int16, int16);
 extern DeleteObj(int16);
 extern MoveObj(int16, int16, int16, int16);
-extern int16 InsertObj(int16, int16, int16);
+extern InsertObj(int16, int16, int16);
 extern ShowObjects();
 extern char *GetObjectString(int16);
 extern MUS_PlaySfx(int16);
 extern STAT_DrawInventory();
 extern STAT_Ready();
-extern int16 GetDigClass(int16);
-extern int16 CON_prompt();
+extern GetDigClass(int16);
+extern CON_prompt();
 extern CON_WaitKeyOrClick();
 extern CON_gotoxy(int16, int16);
 extern CON_setClip(struct tClipInfo *);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern int16 OSI_rand(int16, int16);
 extern BeltStart();
 extern DreamWakeUp();
@@ -78,7 +80,7 @@ extern Cutscene1();
 extern Cutscene3();
 extern REST_Command(int16, int16);
 extern TALK_talkTo(int16, int16, int16);
-extern int16 IsNpcOnScreen(int16);
+extern IsNpcOnScreen(int16);
 
 extern char far PressAnyKeyMsg[];/*"\nPress any key..."*/
 extern char far NoSleepInDreamMsg[];/*"You can't sleep in a dream.\n"*/

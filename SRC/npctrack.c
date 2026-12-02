@@ -55,37 +55,37 @@ typedef struct {
 } t40x40;
 
 /*console, map*/
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern MAP_LoadAround();
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 WrapDelta(int16);
-extern int16 MapDistance(int16, int16);
+extern WrapDelta(int16);
+extern MapDistance(int16, int16);
 extern GoThroughEntrance(int16);/*goes through an entrance*/
 extern PartyTeleport(int16, int16, int16, int16);
 /*objects*/
-extern int16 NextLoc();
-extern int16 FindLoc(int16, int16, int16);/*FindLoc(x, y, z)*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 OBJ_NextOfTypeAt(int16);/*the next object of the same type there*/
-extern int16 OBJ_IsOnScreen(int16);
-extern int16 NextArea();
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(shape, status, amount, x, y, z)*/
+extern NextLoc();
+extern FindLoc(int16, int16, int16);/*FindLoc(x, y, z)*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern OBJ_NextOfTypeAt(int16);/*the next object of the same type there*/
+extern OBJ_IsOnScreen(int16);
+extern NextArea();
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(shape, status, amount, x, y, z)*/
 extern DeleteObj(int16);
 extern OBJ_PurgeFarLocals(int16, int16, int16);
-extern int16 MoveObj(int16, int16, int16, int16);/*MoveObj(objNum, x, y, z)*/
+extern MoveObj(int16, int16, int16, int16);/*MoveObj(objNum, x, y, z)*/
 extern OBJ_ShowMultiTile(int16, int16, int16, int16);
 extern ShowObjects();
-extern int16 IsCrushableType(int16);
+extern IsCrushableType(int16);
 /*combat*/
 extern COMBAT_stopCharm(int16);
-extern int16 COMBAT_TileDistance(int16, int16, int16);/*COMBAT_TileDistance(objNum, x, y)*/
-extern int16 GetDex(int16);/*an NPC's dexterity*/
+extern COMBAT_TileDistance(int16, int16, int16);/*COMBAT_TileDistance(objNum, x, y)*/
+extern GetDex(int16);/*an NPC's dexterity*/
 extern SetTypeUnconscious(int16);/*an NPC falls asleep (shape)*/
-extern int16 COMBAT_canSee(int16, int16);/*COMBAT_canSee(objNum, target)*/
+extern COMBAT_canSee(int16, int16);/*COMBAT_canSee(objNum, target)*/
 extern COMBAT_showHit(int16);
-extern int16 COMBAT_range(int16, int16, int16, int16);/*distance of (x1, y1) and (x2, y2)*/
-extern int16 COMBAT_pickOpponent(int16);
+extern COMBAT_range(int16, int16, int16, int16);/*distance of (x1, y1) and (x2, y2)*/
+extern COMBAT_pickOpponent(int16);
 extern COMBAT_AI_Assault(int16);
 extern COMBAT_AI_Range(int16);
 extern COMBAT_AI_Berserk(int16);
@@ -106,7 +106,7 @@ extern AI_SeekSeed(int16);/*A.I. of mode 0x18*/
 /*other modules*/
 extern int16 OSI_rand(int16, int16);
 extern void cdecl TimerDelay(int32);/*wait (2383 per millisecond)*/
-extern int16 NPC_TryStep(int16, int16, int16);/*SE: CanMoveTo*/
+extern NPC_TryStep(int16, int16, int16);/*SE: CanMoveTo*/
 extern DisplayTick();
 extern FlushViewIfDirty();
 extern SetActive(int16);
@@ -129,7 +129,7 @@ extern char far MustBeInPartyMsg[];/*you must be in party mode to %s*/
 extern char far StokerBlockedMsg[];
 extern char far AarghMsg[];/*failure message*/
 /*functions of this file called before their definition*/
-extern int16 TryMoveTo(int16, int16, int16);
+extern TryMoveTo(int16, int16, int16);
 extern NPC_BecomeObject(int16);
 extern TalkWhenNear(int16);
 

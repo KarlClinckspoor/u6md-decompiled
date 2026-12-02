@@ -38,7 +38,7 @@ extern int pascal LIB_read(struct libfile *f, void far *buf, int32 n);
 			if (!(f.type & ~0xC0))
 				size = f.length;
 			else {
-				LIB_read(&f, MK_FP(_DS, &size), 4L);
+				LIB_read(&f, DS_FAR(&size), 4L);
 				if (osiError)
 					size = -1;
 			}

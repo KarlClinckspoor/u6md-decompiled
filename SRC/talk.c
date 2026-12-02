@@ -19,47 +19,49 @@
 #include "se.h"
 
 /*other modules*/
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern CON_itoa(uint16, char far *, int16, int16);/*CON_itoa(number, str, max length, base)*/
 extern TalkDriver(int16, int16);/*TalkDriver(talker, npc): overlay 2F88*/
 extern OSI_resetVideo();
 extern cdecl MEM_shutdown(int16);
 extern void cdecl TimerDelay(int32);/*wait (2383 per millisecond)*/
+#ifdef __TURBOC__	/*the host's is the runtime's compat.h's (port_exit)*/
 extern void cdecl exit(int16);
-extern int16 COMBAT_TryTeleport(int16, int16);/*(npc, ?): 0 makes TALK_Event delete the new NPC*/
-extern int16 GetStr(int16);/*strength of an NPC (with modifiers?)*/
-extern int16 GetDex(int16);/*an NPC attribute (#A)*/
-extern int16 GetInt(int16);/*an NPC attribute (#I)*/
-extern int16 MaxHP(int16);
+#endif
+extern COMBAT_TryTeleport(int16, int16);/*(npc, ?): 0 makes TALK_Event delete the new NPC*/
+extern GetStr(int16);/*strength of an NPC (with modifiers?)*/
+extern GetDex(int16);/*an NPC attribute (#A)*/
+extern GetInt(int16);/*an NPC attribute (#I)*/
+extern MaxHP(int16);
 extern SetTypeUnconscious(int16);
 extern COMBAT_begin();/*called when not InCombat*/
 extern COMBAT_Missile(int16, int16 *, int16 *, int16, int16);
 extern COMBAT_Kill(int16);
-extern int16 HasConversation(int16);
-extern LoadConversation(int16, unsigned char far *);/*LoadConversation(npc, buffer)*/
+extern HasConversation(int16);
+extern LoadConversation(int16 objNum, void far *dest);/*LoadConversation(npc, buffer)*/
 extern DisplayTick();
 extern VIS_UpdateView();
 extern MAP_LoadAround();
 extern PartyTeleport(int16, int16, int16, int16);
-extern int16 WrapDelta(int16);/*wraps a map distance*/
-extern int16 MapDistance(int16, int16);/*distance of two map coordinates (wrapping)*/
-extern int16 EGG_generate(int16, int16, int16, int16);/*EGG_generate(type, x, y, z)*/
+extern WrapDelta(int16);/*wraps a map distance*/
+extern MapDistance(int16, int16);/*distance of two map coordinates (wrapping)*/
+extern EGG_generate(int16, int16, int16, int16);/*EGG_generate(type, x, y, z)*/
 extern MUS_EventJingle();
 extern MUS_PlaySfx(int16);
-extern int16 OBJ_FindInContainer(int16, int16, int16);/*OBJ_FindInContainer(npc, type, quality)*/
-extern int16 OBJ_IsOnScreen(int16);
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 FindInv(int16);
-extern int16 NextInv();
-extern int16 FindInvOfType(int16, int16);/*first object of a type in an inventory*/
-extern int16 NextInvOfType();/*next one*/
-extern int16 NextArea();/*next object of an area search*/
-extern int16 SearchArea(int16, int16, int16, int16);/*first object of an area search*/
-extern int16 OBJ_FindNPCAt(int16, int16, int16);
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
-extern int16 AddInvObj(int16, int16, int16, int16);
+extern OBJ_FindInContainer(int16, int16, int16);/*OBJ_FindInContainer(npc, type, quality)*/
+extern OBJ_IsOnScreen(int16);
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern FindInv(int16);
+extern NextInv();
+extern FindInvOfType(int16, int16);/*first object of a type in an inventory*/
+extern NextInvOfType();/*next one*/
+extern NextArea();/*next object of an area search*/
+extern SearchArea(int16, int16, int16, int16);/*first object of an area search*/
+extern OBJ_FindNPCAt(int16, int16, int16);
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
+extern AddInvObj(int16, int16, int16, int16);
 extern DeleteObj(int16);/*DeleteObj?*/
 extern OBJ_PurgeFarLocals(int16, int16, int16);
 extern OBJ_ReviveFromBody(int16);

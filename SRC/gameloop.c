@@ -69,18 +69,18 @@ extern int16 cdecl MOUSE_IN_AREA(struct tSurface *);
 extern int16 far MonsterFlags[];/*by GetMonsterClass*/
 
 /*other modules*/
-extern int16 IsInvulnerable(int16);
-extern int16 MaxHP(int16);
+extern IsInvulnerable(int16);
+extern MaxHP(int16);
 extern LoseHP(int16, int16, int16);/*(npc, damage, kind)*/
 extern Missiles(int16, int16, int16, int16 *, int16 *, int16, int16, int16);
-extern Explosion(int16, int16, int16);
+extern int16 * Explosion(int16, int16, int16);
 extern VIS_UpdateView();
 extern DrawSlotCursor(int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 GetMonsterClass(int16);
-extern int16 NextLoc();
-extern int16 FindLoc(int16, int16, int16);/*FindLoc(x, y, z)*/
+extern GetMonsterClass(int16);
+extern NextLoc();
+extern FindLoc(int16, int16, int16);/*FindLoc(x, y, z)*/
 extern ShowObjects();
 extern MUS_PlaySfx(int16);
 extern ShakeScreen(int16, int16);
@@ -96,26 +96,26 @@ extern STAT_ShowParty(int16);
 extern STAT_ShowPortrait(int16);
 extern STAT_ShowInventory(int16);
 extern char *TALK_GetCharName(int16);
-extern ShowPortrait(int16);
-extern PrintTileArticle(int16);/*shows a tile in the text window*/
+extern void ShowPortrait(int16);
+extern void PrintTileArticle(int16);/*shows a tile in the text window*/
 extern COMBAT_stopCharm(int16);
-extern int16 GetStr(int16);/*an NPC's strength*/
-extern int16 GetInt(int16);/*an NPC's intelligence*/
-extern int16 GetWarmth(int16);/*of a worn type*/
-extern int16 IsLitLightType(int16);
-extern int16 IsOutOfArea(int16);
+extern GetStr(int16);/*an NPC's strength*/
+extern GetInt(int16);/*an NPC's intelligence*/
+extern GetWarmth(int16);/*of a worn type*/
+extern IsLitLightType(int16);
+extern IsOutOfArea(int16);
 extern UpdateSchedules();
-extern int16 OBJ_IsLocLoaded(int16, int16, int16);/*OBJ_IsLocLoaded(x, y, z)*/
-extern int16 FindInv(int16);
-extern int16 NextInv();
-extern int16 FindInvOfType(int16, int16);/*first object of a type in an inventory*/
-extern int16 NextInvOfType();/*next one*/
+extern OBJ_IsLocLoaded(int16, int16, int16);/*OBJ_IsLocLoaded(x, y, z)*/
+extern FindInv(int16);
+extern NextInv();
+extern FindInvOfType(int16, int16);/*first object of a type in an inventory*/
+extern NextInvOfType();/*next one*/
 extern char *GetObjectString(int16);
 extern char far PsychicPowerFadesMsg[];
 extern char far IceMeltedMsg[];
 extern char far PoisonedMsg[];
-extern int16 WrapDelta(int16);
-extern int16 MapDistance(int16, int16);/*wrapping*/
+extern WrapDelta(int16);
+extern MapDistance(int16, int16);/*wrapping*/
 extern InitNPCTracker();
 extern PartyAdvance(int16);
 extern MoveFollowers(int16, int16);
@@ -124,17 +124,17 @@ extern RunNPCTurns();
 extern COMBAT_begin();
 extern COMBAT_breakOff();
 extern COMBAT_attack();
-extern int16 COMBAT_Missile(int16, int16 *, int16 *, int16, int16);
-extern CmdLook();
-extern CmdDrop();
-extern CmdGet();
-extern CmdMove();
+extern COMBAT_Missile(int16, int16 *, int16 *, int16, int16);
+extern void CmdLook();
+extern void CmdDrop();
+extern void CmdGet();
+extern void CmdMove();
 extern CmdUse();
 extern TALK_talkTo(int16, int16, int16);
 extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
 extern far CON_UpdateMousePointer();
-extern int16 CON_getch();
+extern CON_getch();
 extern CON_EchoChar(int16);
 extern GAME_Save();
 extern GAME_Restore();
@@ -150,9 +150,9 @@ extern MUS_PlayLoopSfx(int16);
 extern MUS_SweepSfx();
 extern MUS_MachinerySfx();
 extern MUS_SplashSfx();
-extern int16 QuanType(int16);
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(shape, status, amount, x, y, z)*/
-extern int16 AddInvObj(int16, int16, int16, int16);/*AddInvObj(shape, status, amount, owner)*/
+extern QuanType(int16);
+extern AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(shape, status, amount, x, y, z)*/
+extern AddInvObj(int16, int16, int16, int16);/*AddInvObj(shape, status, amount, owner)*/
 extern Cutscene1();
 extern Cutscene2();
 extern Cutscene3();
@@ -183,8 +183,8 @@ extern char far KilledHelperMsg[];
 extern char far HistoricalFigureDeadMsg[];
 extern char far NoEmsMsg[];/*no EMS for the music*/
 extern char far VersionMsg[];/*version*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 FindInvType(int16, int16, int16);/*FindInvType(owner, type, quality)*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern FindInvType(int16, int16, int16);/*FindInvType(owner, type, quality)*/
 extern DeleteObj(int16);
 extern char far AarghMsg[];/*failure message*/
 

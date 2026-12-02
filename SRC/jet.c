@@ -14,12 +14,12 @@
 #include "se.h"
 
 /*other modules*/
-extern int16 LoseHP(int16, int16, int16);/*hurt (objNum, damage, ?)*/
-extern int16 Missiles(int16, int16, int16, int16 *, int16 *, int16, int16, int16);/*show a missile/jet (x, y, length, xs, ys, ?, tile?, ?)*/
-extern int16 IsBreakableType(int16);
+extern LoseHP(int16, int16, int16);/*hurt (objNum, damage, ?)*/
+extern Missiles(int16, int16, int16, int16 *, int16 *, int16, int16, int16);/*show a missile/jet (x, y, length, xs, ys, ?, tile?, ?)*/
+extern IsBreakableType(int16);
 extern FlushViewIfDirty();
 extern MUS_PlaySfx(int16);/*play a sound effect?*/
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
 
 extern char DirIncrX[8], DirIncrY[8];

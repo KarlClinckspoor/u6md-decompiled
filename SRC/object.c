@@ -138,13 +138,13 @@ extern int16 WeightInven;
 extern int16 CharmedNPC;/*an NPC charmed (gameloop.c)*/
 
 extern ApplyTerrainEffects(int16, int16, int16);
-extern cdecl CON_printf(char far *, ...);
-extern int16 GetWeight(int16);
-extern int16 GetTypeWeight(int16, int16);
+extern cdecl CON_printf(unsigned char far *format, ...);
+extern GetWeight(int16);
+extern GetTypeWeight(int16, int16);
 extern STAT_ComputeWeights(int16);
 extern STAT_RefreshInventory(int16);
 extern SubMov(int16, int16);/*SubMov(npc, points)*/
-extern int16 IsContainerType(int16);
+extern IsContainerType(int16);
 
 
 
@@ -152,25 +152,25 @@ extern int16 IsContainerType(int16);
 static OBJ_FindListPos(int16, int16, int16);
 NextLoc();
 static OBJ_LastOfSubtree(int16);
-int16 FindInvType(int16, int16, int16);
-int16 OBJ_CountInv(int16);
-int16 OBJ_CountEquipped(int16);
-int16 AddMapObj(int16, int16, int16, int16, int16, int16);
-int16 AddInvObj(int16, int16, int16, int16);
+FindInvType(int16, int16, int16);
+OBJ_CountInv(int16);
+OBJ_CountEquipped(int16);
+AddMapObj(int16, int16, int16, int16, int16, int16);
+AddInvObj(int16, int16, int16, int16);
 DeleteObj(int16);
-int16 OBJ_IsInside(int16, int16);
-int16 MoveObj(int16, int16, int16, int16);
-int16 InsertObj(int16, int16, int16);
+OBJ_IsInside(int16, int16);
+MoveObj(int16, int16, int16, int16);
+InsertObj(int16, int16, int16);
 ShowObjects();
 OBJ_JoinCreepingCacti();
 
 /*more of the other modules*/
-extern int16 QuanType(int16);/*objtype.c*/
-extern int16 WrapDelta(int16);/*map.c*/
-extern int16 MapDistance(int16, int16);/*map.c*/
+extern QuanType(int16);/*objtype.c*/
+extern WrapDelta(int16);/*map.c*/
+extern MapDistance(int16, int16);/*map.c*/
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 IsWaterTile(int16);
-extern int16 GetStr(int16);
+extern IsWaterTile(int16);
+extern GetStr(int16);
 extern DisplayTick();
 extern void cdecl TimerDelay(int32);/*wait (2383 per millisecond)*/
 extern MUS_PlayLoopSfx(int16);/*start a looping sound effect (-1 stops)*/
@@ -243,7 +243,13 @@ extern unsigned char TalkFlags[];
 #define IsTileBa(tile) (TileFlag2[tile] & 0x20)
 #define IsTerrainWall(tile) (TerrainType[tile] & 0x04)
 
+/*a pointer advanced by one byte through a cast lvalue (Turbo C accepts it, ISO C does not:
+  the host's form is Ultima VI's u6port.h's)*/
+#ifdef __TURBOC__
 #define CHARPTR_POSTINC(p) (((char far *)p)++)
+#else
+#define CHARPTR_POSTINC(p) ((*(char **)&(p))++)
+#endif
 
 /*FindLoc/NextLoc: is object o at location t (struct coord)?*/
 #define LOC_AT(o, t) ( \

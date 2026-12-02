@@ -32,30 +32,30 @@ extern void cdecl TimerDelay(int32);
 /*other game modules*/
 extern COMBAT_breakOff();
 extern SetTypeUnconscious(int16);
-extern int16 LoseHP(int16, int16, int16);/*hurt (objNum, damage, ?)*/
-extern int16 COMBAT_range(int16, int16, int16, int16);/*distance of (x1, y1) and (x2, y2)*/
+extern LoseHP(int16, int16, int16);/*hurt (objNum, damage, ?)*/
+extern COMBAT_range(int16, int16, int16, int16);/*distance of (x1, y1) and (x2, y2)*/
 extern ResetMapView();
-extern int16 IsBurnableType(int16);
-extern int16 STAT_GetEquipSlot(int16);
-extern int16 NPC_TryStep(int16, int16, int16);
+extern IsBurnableType(int16);
+extern STAT_GetEquipSlot(int16);
+extern NPC_TryStep(int16, int16, int16);
 extern VIS_UpdateView();
 extern AnimateTiles();
 extern DisplayTick();
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
 extern MAP_LoadAround();
-extern int16 MapDistance(int16, int16);
-extern int16 GetMonsterClass(int16);/*GetMonsterClass(type): < 0 if none*/
+extern MapDistance(int16, int16);
+extern GetMonsterClass(int16);/*GetMonsterClass(type): < 0 if none*/
 extern SubMov(int16, int16);/*SubMov(npc, points)*/
 extern TryStraightMove(int16, int16, int16);
-extern int16 NextLoc();
-extern int16 FindLoc(int16, int16, int16);/*FindLoc(x, y, z)*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 FindInv(int16);/*first object of an inventory*/
-extern int16 NextInv(void);
-extern int16 NextArea(void);/*next object of SearchArea*/
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(type, status, amount, x, y, z)*/
-extern int16 AddInvObj(int16, int16, int16, int16);/*AddInvObj(shape, position, quantity, owner)*/
+extern NextLoc();
+extern FindLoc(int16, int16, int16);/*FindLoc(x, y, z)*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern FindInv(int16);/*first object of an inventory*/
+extern NextInv(void);
+extern NextArea(void);/*next object of SearchArea*/
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(type, status, amount, x, y, z)*/
+extern AddInvObj(int16, int16, int16, int16);/*AddInvObj(shape, position, quantity, owner)*/
 extern DeleteObj(int16);
 extern MoveObj(int16, int16, int16, int16);/*MoveObj(obj, x, y, z)*/
 extern ShowObjects();
@@ -66,10 +66,10 @@ extern MUS_PlaySfx(int16);
 extern STAT_RefreshInventory(int16);
 extern STAT_ShowInventory(int16);
 extern TALK_talkTo(int16, int16, int16);
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
 extern CON_setClip(struct tClipInfo *);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern char far MoneyPyreMsg[];
 extern char far WormEatsPodMsg[];
 extern char far AarghMsg[];/*failure message*/

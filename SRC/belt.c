@@ -18,19 +18,19 @@
 /*other modules*/
 extern DisplayTick();
 extern MAP_LoadAround();
-extern int16 WrapDelta(int16);
-extern int16 NextLoc();/*next object of FindLoc's search*/
-extern int16 FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 NextArea(void);
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
+extern WrapDelta(int16);
+extern NextLoc();/*next object of FindLoc's search*/
+extern FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern NextArea(void);
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
 extern DeleteObj(int16);
 extern MoveObj(int16, int16, int16, int16);
 extern MachineryOn();
 extern MachineryOff();
 extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern char far CoalMovingMsg[];/*"The coal begins moving down the belt.\n"*/
 extern char far BeltStopsMsg[];/*"The conveyor belt stops.\n"*/
 extern char far AarghMsg[];/*"Aargh!\n"*/

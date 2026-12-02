@@ -16,8 +16,8 @@
 
 /*other modules*/
 extern AnimateTiles();
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
 extern DeleteObj(int16);
 
 extern int16 VisibilityDirty;

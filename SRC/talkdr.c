@@ -160,43 +160,43 @@ struct tClipInfo/*size:9*/ {
 };
 
 /*other modules*/
-extern int16 MkDirection(int16, int16);/*MkDirection(x, y): direction of the screen point from the party, or -1*/
-extern int16 CON_getch();
+extern MkDirection(int16, int16);/*MkDirection(x, y): direction of the screen point from the party, or -1*/
+extern CON_getch();
 extern CON_gets(char *, int16);/*CON_gets(buffer, max length)*/
 extern CON_setClip(struct tClipInfo *);
 extern CON_gotoxy(int16, int16);
 extern CON_putch(int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern DrawMapWindow(int16);/*redraws the map window (U6: DrawMapWindow?)*/
 extern DisplayTick();/*one animation frame*/
 extern VIS_UpdateView();
-extern int16 FindInv(int16);/*first object of an inventory*/
-extern int16 NextInv();
-extern int16 FindInvType(int16, int16, int16);/*FindInvType(npc, type, quality)*/
+extern FindInv(int16);/*first object of an inventory*/
+extern NextInv();
+extern FindInvType(int16, int16, int16);/*FindInvType(npc, type, quality)*/
 extern InsertObj(int16, int16, int16);/*InsertObj(obj, owner, how)*/
-extern int16 GiveObj(int16, int16, int16);/*GiveObj(npc, type, quality/quantity): -1 on failure*/
+extern GiveObj(int16, int16, int16);/*GiveObj(npc, type, quality/quantity): -1 on failure*/
 extern TakeObj(int16, int16, int16);/*TakeObj(npc, type, quality/quantity)*/
-extern int16 TestObj(int16, int16);/*TestObj(npc, type)*/
-extern int16 IsWeightPer10Type(int16);
+extern TestObj(int16, int16);/*TestObj(npc, type)*/
+extern IsWeightPer10Type(int16);
 extern STAT_ComputeEquipment(int16);/*SE: STAT_ComputeWeights*/
-extern int16 OBJ_FindInContainer(int16, int16, int16);/*OBJ_FindInContainer(npc, type, quality)*/
-extern int16 SPELL_ReviveNPC(int16);/*SPELL_ReviveNPC(dead body): the NPC, or < 0*/
+extern OBJ_FindInContainer(int16, int16, int16);/*OBJ_FindInContainer(npc, type, quality)*/
+extern SPELL_ReviveNPC(int16);/*SPELL_ReviveNPC(dead body): the NPC, or < 0*/
 extern UpdateTurnFrame(int16, int16);/*turns an NPC towards dir*/
-extern int16 GetStr(int16);/*strength of an NPC (with modifiers?)*/
-extern int16 MaxHP(int16);
+extern GetStr(int16);/*strength of an NPC (with modifiers?)*/
+extern MaxHP(int16);
 extern SetTypeUnconscious(int16);/*an NPC falls asleep (shape)*/
-extern int16 ParseNumberInput(char *, int16);
-extern ShowPortrait(int16);/*ShowPortraitAndInventory*/
-extern LoadConversation(int16, unsigned char far *);/*LoadConversation(npc, buffer)*/
-extern int16 HasConversation(int16);/*has the npc a conversation script?*/
+extern ParseNumberInput(unsigned char *str, int16 coordMode);
+extern void ShowPortrait(int16);/*ShowPortraitAndInventory*/
+extern LoadConversation(int16 objNum, void far *dest);/*LoadConversation(npc, buffer)*/
+extern HasConversation(int16);/*has the npc a conversation script?*/
 extern ClearMapWindow(int16);
 extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
 /*overlay 2F83 (talk.c's code in Savage Empire's talkdr.c)*/
 extern char *TALK_GetCharName(int16);
-extern int16 IsNpcOnScreen(int16);
-extern int16 JoinParty(int16);
-extern int16 LeaveParty(int16);
-extern int16 FindPartyMemberWithObj(int16, int16);
+extern IsNpcOnScreen(int16);
+extern JoinParty(int16);
+extern LeaveParty(int16);
+extern FindPartyMemberWithObj(int16, int16);
 extern TALK_Event(int16);/*scripted events (OP_EVENT)*/
 extern char far NotInSoloMsg[];/*far messages*/
 extern char far NoResponseMsg[];/*far messages*/

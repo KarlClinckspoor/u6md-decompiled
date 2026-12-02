@@ -114,21 +114,21 @@ extern DrawMapWindow(int16);
 extern DisplayTick();
 extern MAP_BuildArea();
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 WrapDelta(int16);
-extern int16 MapDistance(int16, int16);
+extern WrapDelta(int16);
+extern MapDistance(int16, int16);
 extern VIS_FloodFill(int16, int16, int16, int16);
 extern VIS_UpdateView();
-extern int16 NextLoc();
-extern int16 FindLoc(int16, int16, int16);/*FindLoc(x, y, z)*/
-extern int16 NextArea(void);
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 IsBreakableType(int16);
-extern int16 COMBAT_GetTargetAt(int16, int16, int16);/*COMBAT_GetTargetAt(shooter, x, y)*/
+extern NextLoc();
+extern FindLoc(int16, int16, int16);/*FindLoc(x, y, z)*/
+extern NextArea(void);
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern IsBreakableType(int16);
+extern COMBAT_GetTargetAt(int16, int16, int16);/*COMBAT_GetTargetAt(shooter, x, y)*/
 extern MUS_PlaySfx(int16);
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
 extern CON_WaitKeyOrClick();
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern char far AarghMsg[];
 
 

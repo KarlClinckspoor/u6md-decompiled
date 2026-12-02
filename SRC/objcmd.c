@@ -43,77 +43,77 @@ extern DisplayTick(void);
 extern PassTime(int16);
 extern RefreshStatus(void);
 /*console*/
-extern int16 MkDirection(int16, int16);
+extern MkDirection(int16, int16);
 extern CON_UpdateMousePointer(void);
-extern int16 mkMouseDir(void);
+extern mkMouseDir(void);
 extern CON_ReadCommand(void);/*reads a command (U6: CON_ReadCommand)*/
 extern DrawSlotCursor(int16);
-extern int16 CON_getch(void);
+extern CON_getch(void);
 extern CON_gets(char *, int16);
 extern CON_putch(int16);
 extern CON_setClip(struct tClipInfo *);
 extern CON_gotoxy(int16, int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 /*map*/
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 MapDistance(int16, int16);/*wrapping*/
+extern MapDistance(int16, int16);/*wrapping*/
 /*visible*/
 extern VIS_UpdateView(void);
 /*object*/
-extern int16 FindLoc(int16, int16, int16);
-extern int16 NextLoc(void);
-extern int16 FindInv(int16);
-extern int16 OBJ_FindTypeAt(int16, int16, int16);
-extern int16 OBJ_FindNPCAt(int16, int16, int16);
-extern int16 OBJ_InvSlotsUsed(int16, int16);/*inventory slots used by objNum with a type added*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
-extern int16 AddInvObj(int16, int16, int16, int16);
+extern FindLoc(int16, int16, int16);
+extern NextLoc(void);
+extern FindInv(int16);
+extern OBJ_FindTypeAt(int16, int16, int16);
+extern OBJ_FindNPCAt(int16, int16, int16);
+extern OBJ_InvSlotsUsed(int16, int16);/*inventory slots used by objNum with a type added*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
+extern AddInvObj(int16, int16, int16, int16);
 extern DeleteObj(int16);
 extern MoveObj(int16, int16, int16, int16);
-extern int16 InsertObj(int16, int16, int16);
+extern InsertObj(int16, int16, int16);
 extern char *GetObjectString(int16);
 extern char *GetTileString(int16);
 extern ShowObjects(void);
 extern int16 LocCursor[4];/*FindLoc's cursors*/
 extern int16 LocPartOffset;
 /*objtype*/
-extern int16 IsContainerType(int16);
-extern int16 IsFragileType(int16);/*breaks when thrown far*/
-extern int16 IsUnlitLightType(int16);
-extern int16 IsLitLightType(int16);
-extern int16 IsPushableType(int16);
-extern int16 IsBreakableType(int16);
-extern int16 IsWeightPer10Type(int16);
-extern int16 QuanType(int16);
-extern int16 STAT_GetEquipSlot(int16);
+extern IsContainerType(int16);
+extern IsFragileType(int16);/*breaks when thrown far*/
+extern IsUnlitLightType(int16);
+extern IsLitLightType(int16);
+extern IsPushableType(int16);
+extern IsBreakableType(int16);
+extern IsWeightPer10Type(int16);
+extern QuanType(int16);
+extern STAT_GetEquipSlot(int16);
 /*typetest*/
-extern int16 IsWaterTile(int16);
-extern int16 IsTrackTile(int16);
+extern IsWaterTile(int16);
+extern IsTrackTile(int16);
 /*status*/
 extern STAT_DrawInventory(void);
-extern int16 GetWeight(int16);
-extern int16 Encumbrance(int16);
+extern GetWeight(int16);
+extern Encumbrance(int16);
 extern STAT_ComputeWeights(int16);
 extern STAT_RefreshInventory(int16);
-extern int16 STAT_FindEquipSlot(int16);
-extern int16 STAT_CheckUnready(int16, int16);
+extern STAT_FindEquipSlot(int16);
+extern STAT_CheckUnready(int16, int16);
 extern STAT_StopEquipEffect(int16, int16);
 /*talkdr*/
 extern char *TALK_GetCharName(int16);
-extern int16 IsNpcOnScreen(int16);
+extern IsNpcOnScreen(int16);
 /*talk*/
 extern TALK_talkTo(int16, int16, int16);
 /*canmove*/
-extern int16 CanMoveTo(int16, int16, int16);
+extern CanMoveTo(int16, int16, int16);
 /*npctrack*/
 extern UpdateTurnFrame(int16, int16);/*turns an NPC towards dir*/
 extern SubMov(int16, int16);
 /*combat*/
-extern int16 GetStr(int16);
-extern int16 COMBAT_Missile(int16, int16 *, int16 *, int16, int16);/*the flight of a thrown object (actor, &x, &y, range, tile): 0 when blocked, x/y where it stops*/
+extern GetStr(int16);
+extern COMBAT_Missile(int16, int16 *, int16 *, int16, int16);/*the flight of a thrown object (actor, &x, &y, range, tile): 0 when blocked, x/y where it stops*/
 extern COMBAT_showHit(int16);
 extern LoseHP(int16, int16, int16);/*hurt (objNum, damage, kind)*/
-extern int16 COMBAT_range(int16, int16, int16, int16);/*distance of (x1, y1) and (x2, y2)*/
+extern COMBAT_range(int16, int16, int16, int16);/*distance of (x1, y1) and (x2, y2)*/
 /*sound*/
 extern MUS_PlaySfx(int16);
 extern MUS_SweepSfx(void);/*splash*/

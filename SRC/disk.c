@@ -14,8 +14,8 @@
 extern void (*DriveErrorCallback)();/*DriveErrorCallback (LOW.ASM): called by OSI_selectDrive when selection fails*/
 
 /*console*/
-extern int16 CON_getch();
-extern cdecl CON_printf(char far *, ...);
+extern CON_getch();
+extern cdecl CON_printf(unsigned char far *format, ...);
 
 extern int16 MapAnimEnabled;
 /*EC5A*/extern unsigned char DosVerMajor;/*the DOS version*/

@@ -166,21 +166,21 @@ extern DisplayTick(void);
 extern RedrawMapWithObjects(int16);
 extern PassTime(int16);
 extern SetPartyMode(void);
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 WrapDelta(int16);
-extern int16 MapDistance(int16, int16);
-extern int16 GetMonsterClass(int16);
-extern int16 CanMoveTo(int16, int16, int16);
+extern WrapDelta(int16);
+extern MapDistance(int16, int16);
+extern GetMonsterClass(int16);
+extern CanMoveTo(int16, int16, int16);
 extern VIS_UpdateView(void);
-extern int16 FindLoc(int16, int16, int16);
-extern int16 NextLoc(void);
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 FindInv(int16);
-extern int16 NextInv(void);
-extern int16 FindInvOfType(int16, int16);
+extern FindLoc(int16, int16, int16);
+extern NextLoc(void);
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern FindInv(int16);
+extern NextInv(void);
+extern FindInvOfType(int16, int16);
 extern TryMoveTo(int16, int16, int16);
 extern WanderRandomly(int16);
 extern TryStraightMove(int16, int16, int16);
@@ -190,43 +190,43 @@ extern DreamWakeUp();
 extern Cutscene9();/*the weapon 0x139 hits NPC 0x66*/
 extern int16 AreaX, AreaY;
 extern int16 LocPartOffset;
-extern int16 InsertObj(int16, int16, int16);
-extern int16 OBJ_FindNPCAt(int16, int16, int16);/*OBJ_FindNPCAt(startNum, x, y)*/
-extern int16 IsOutOfArea(int16);
-extern int16 OBJ_IsOnScreen(int16);
+extern InsertObj(int16, int16, int16);
+extern OBJ_FindNPCAt(int16, int16, int16);/*OBJ_FindNPCAt(startNum, x, y)*/
+extern IsOutOfArea(int16);
+extern OBJ_IsOnScreen(int16);
 extern int16 far *Explosion(int16, int16, int16);/*Explosion(x, y, missileTile): the objects hit, -1 terminated*/
-extern int16 IsSquareOutOfArea(int16, int16, int16);
-extern int16 UpdateStepFrame(int16, int16);
-extern int16 NPC_TryStep(int16, int16, int16);
-extern int16 OBJ_NextOfTypeAt(int16);/*the next map object of the same type on the same square*/
+extern IsSquareOutOfArea(int16, int16, int16);
+extern UpdateStepFrame(int16, int16);
+extern NPC_TryStep(int16, int16, int16);
+extern OBJ_NextOfTypeAt(int16);/*the next map object of the same type on the same square*/
 extern void cdecl TimerDelay(int32);/*wait (2383 per millisecond)*/
-extern int16 FindInvType(int16, int16, int16);/*FindInvType(owner, type, quality)*/
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 NextArea(void);
-extern int16 AddMonster(int16, int16, int16, int16);/*AddMonster(type, x, y, z)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(shape, status, amount, x, y, z)*/
-extern int16 AddInvObj(int16, int16, int16, int16);/*AddInvObj(shapeType, status, amount, owner)*/
+extern FindInvType(int16, int16, int16);/*FindInvType(owner, type, quality)*/
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern NextArea(void);
+extern AddMonster(int16, int16, int16, int16);/*AddMonster(type, x, y, z)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(shape, status, amount, x, y, z)*/
+extern AddInvObj(int16, int16, int16, int16);/*AddInvObj(shapeType, status, amount, owner)*/
 extern DeleteObj(int16);
-extern int16 OBJ_MakeDeadBody(int16);
+extern OBJ_MakeDeadBody(int16);
 extern MoveObj(int16, int16, int16, int16);
-extern int16 OBJ_MoveLastOnSquare(int16);/*moves a map object after the last one of its square*/
+extern OBJ_MoveLastOnSquare(int16);/*moves a map object after the last one of its square*/
 extern TakeObj(int16, int16, int16);/*TakeObj(npc, type, quantity)*/
 extern ShowObject(int16, int16, int16, int16);/*ShowObject(tile, x, y, mode)*/
 extern ShowObjects(void);
 extern char *GetObjectString(int16);
 extern OBJ_DeleteContents(int16);
-extern int16 GetDamagePoints(int16);
-extern int16 GetWeaponRange(int16);
-extern int16 GetArmorPoints(int16);/*protection of an armour object*/
+extern GetDamagePoints(int16);
+extern GetWeaponRange(int16);
+extern GetArmorPoints(int16);/*protection of an armour object*/
 extern GetMissileInfo(int16, int16 *, int16 *, int16 *);/*the missile tile, sound and ammunition of a weapon type*/
-extern int16 IsBurnableType(int16);
-extern int16 QuanType(int16);
-extern int16 IsBreakableType(int16);
-extern int16 IsPlantType(int16);
-extern int16 EGG_generate(int16, int16, int16, int16);/*EGG_generate(type, x, y, z)*/
+extern IsBurnableType(int16);
+extern QuanType(int16);
+extern IsBreakableType(int16);
+extern IsPlantType(int16);
+extern EGG_generate(int16, int16, int16, int16);/*EGG_generate(type, x, y, z)*/
 extern PartyTeleport(int16, int16, int16, int16);
-extern int16 IsTrackTile(int16);
-extern int16 IsOpenWater(int16, int16);
+extern IsTrackTile(int16);
+extern IsOpenWater(int16, int16);
 extern STAT_ShowParty(int16);
 extern STAT_refreshComMode(void);
 extern STAT_ShowInventory(int16);
@@ -236,15 +236,15 @@ extern MUS_PlaySfx(int16);
 extern MUS_CombatSong(void);/*the combat music*/
 extern MUS_AttackedSong(void);/*the music of a combat begun by the enemy*/
 extern MUS_CombatEndSong(int16);/*the music at the end of a combat (CombatOutcome)*/
-extern int16 Missiles(int16, int16, int16, int16 *, int16 *, int16, int16, int16);
+extern Missiles(int16, int16, int16, int16 *, int16 *, int16, int16, int16);
 extern int16 far *MissileSpray(int16, int16, int16, int16, int16);/*a spray of 12 missiles: the objects hit, -1 terminated*/
 extern DreamerPassesOut(void);
 extern DreamLastFoeKilled(int16);
 extern char *GetTileString(int16);
-extern int16 MkDirection(int16, int16);
+extern MkDirection(int16, int16);
 extern UpdateTurnFrame(int16, int16);/*turns an NPC towards dir*/
 extern far CON_UpdateMousePointer();
-extern int16 CON_getch();
+extern CON_getch();
 extern SubMov(int16, int16);/*SubMov(npc, points)*/
 extern RefreshStatus();
 
@@ -319,7 +319,7 @@ extern COMBAT_beginAttacked(void);
 extern COMBAT_CanalWormGulp(int16);
 extern COMBAT_Explode(int16, int16);
 extern COMBAT_RasputinThrow(void);
-extern int16 COMBAT_FireM60(int16, int16, int16, int16);
+extern COMBAT_FireM60(int16, int16, int16, int16);
 
 /*when 0, the next COMBAT_showHit() call skips the hit flash*/
 /*06BA*/int16 ShowHitFlash = 1;

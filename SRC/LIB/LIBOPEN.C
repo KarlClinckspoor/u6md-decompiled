@@ -44,9 +44,9 @@ extern int32 pascal DOS_seek(int handle, int32 pos, int whence);
 	handle = DOS_open(name);
 	if (handle == -1)
 		goto fail;
-	if (!DOS_read(handle, 0L, 4L, MK_FP(_DS, &filesize)))
+	if (!DOS_read(handle, 0L, 4L, DS_FAR(&filesize)))
 		goto fail;
-	if (!DOS_read(handle, 4L, 4L, MK_FP(_DS, &first)))
+	if (!DOS_read(handle, 4L, 4L, DS_FAR(&first)))
 		goto fail;
 	/* through a near pointer: the original computes the long difference
 	   (add/adc) and keeps its low word, where an int cast gives dec ax */
@@ -56,21 +56,26 @@ extern int32 pascal DOS_seek(int handle, int32 pos, int whence);
 		goto fail;
 	}
 	pos = (index + 1) * 4U;
-	if (!DOS_read(handle, pos, 4L, MK_FP(_DS, &start)))
+	if (!DOS_read(handle, pos, 4L, DS_FAR(&start)))
 		goto fail;
 	/* the type is the offset's high byte (written with the pseudo-registers:
 	   xor ah,ah, and AH stored back as the 0) */
+#ifdef __TURBOC__
 	_AL = ((unsigned char *)&start)[3];
 	_AH ^= _AH;
 	type = _AX;
 	((unsigned char *)&start)[3] = _AH;
+#else
+	type = ((unsigned char *)&start)[3];
+	((unsigned char *)&start)[3] = 0;
+#endif
 	f->last = 0;
 	if (count - 1 == index) {
 		end = filesize;
 		f->last = 1;
 	} else {
 		pos += 4;
-		if (!DOS_read(handle, pos, 4L, MK_FP(_DS, &end)))
+		if (!DOS_read(handle, pos, 4L, DS_FAR(&end)))
 			goto fail;
 		((unsigned char *)&end)[3] = 0;
 	}

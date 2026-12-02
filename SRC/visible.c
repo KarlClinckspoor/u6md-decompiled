@@ -61,10 +61,10 @@ extern unsigned char far *TerrainType;/*0x0f kind (0x04 wall), 0x10 W, 0x20 S, 0
 /*BB84*/extern unsigned char VisQueueY[256];/*flood fill ring-buffer queue, y*/
 /*C4AA*/extern int16 Tile_11x11[11][11];/*the tiles of the map window*/
 
-extern int16 MapDistance(int16, int16);/*distance of two map coordinates (wrapping)*/
+extern MapDistance(int16, int16);/*distance of two map coordinates (wrapping)*/
 extern MUS_PlaySfx(int16);/*play a sound effect?*/
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2): first object in the rectangle*/
-extern int16 NextArea(void);/*next object of SearchArea*/
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2): first object in the rectangle*/
+extern NextArea(void);/*next object of SearchArea*/
 extern ShowObjects(void);/*draw the map window*/
 extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
 

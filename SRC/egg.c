@@ -71,25 +71,25 @@ extern int16 AreaX, AreaY;
 /*C100*/extern int16 MonClassLast;/*GetMonsterClass: its class*/
 extern int16 HatchingDisabled;
 
-extern int16 IsOpenWater(int16, int16);
-extern int16 COMBAT_TryTeleport(int16, int16);
+extern IsOpenWater(int16, int16);
+extern COMBAT_TryTeleport(int16, int16);
 extern COMBAT_AI_Worm(int16);
-extern int16 IsBreakableType(int16);
-extern int16 CanMoveTo(int16, int16, int16);/*CanMoveTo(npc, x, y)*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 FindInv(int16);
-extern int16 NextInv(void);
-extern int16 NextArea(void);
-extern int16 SearchArea(int16, int16, int16, int16);
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
-extern int16 AddMonster(int16, int16, int16, int16);
+extern IsBreakableType(int16);
+extern CanMoveTo(int16, int16, int16);/*CanMoveTo(npc, x, y)*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern FindInv(int16);
+extern NextInv(void);
+extern NextArea(void);
+extern SearchArea(int16, int16, int16, int16);
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
+extern AddMonster(int16, int16, int16, int16);
 extern DeleteObj(int16);
-extern int16 QuanType(int16);
+extern QuanType(int16);
 extern MUS_EventJingle();
-extern int16 MkDirection(int16, int16);
-extern cdecl CON_printf(char far *, ...);
+extern MkDirection(int16, int16);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 MapDistance(int16, int16);
+extern MapDistance(int16, int16);
 extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
 
 

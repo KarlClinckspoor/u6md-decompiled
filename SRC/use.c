@@ -16,8 +16,6 @@
  */
 #include "se.h"
 
-typedef void (*tUseFunc)(int16, int16, int16);
-
 struct tUseObject/*size:0xc*/ {
 	int16 type;/*< 0 ends the table*/
 	unsigned char actions[10];/*0xff ends*/
@@ -30,10 +28,10 @@ struct tUseAction/*size:0x24*/ {
 };
 
 /*other modules*/
-extern int16 FindNonIgnoredObjAt(int16);
-extern PrintTileArticle(int16);/*show a tile in the text window?*/
-extern int16 COMBAT_getHead(int16);
-extern int16 COMBAT_range(int16, int16, int16, int16);/*distance of (x1, y1) and (x2, y2)*/
+extern FindNonIgnoredObjAt(int16);
+extern void PrintTileArticle(int16);/*show a tile in the text window?*/
+extern COMBAT_getHead(int16);
+extern COMBAT_range(int16, int16, int16, int16);/*distance of (x1, y1) and (x2, y2)*/
 extern DisplayTick();
 extern UpdateTurnFrame(int16, int16);/*turns an NPC towards dir*/
 extern SubMov(int16, int16);/*SubMov(npc, points)*/
@@ -41,13 +39,13 @@ extern char *GetTileString(int16);
 extern char *GetObjectString(int16);
 extern VIS_UpdateView();
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 MapDistance(int16, int16);
+extern MapDistance(int16, int16);
 extern MUS_PlaySfx(int16);/*play a sound effect?*/
 extern DrawSlotCursor(int16);
-extern int16 MkDirection(int16, int16);
-extern int16 CON_getch();
+extern MkDirection(int16, int16);
+extern CON_getch();
 extern CON_putch(int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 
 extern char far OnMsg[];/*"On - "*/
 extern char far NoEffectMsg[];/*"It has no effect.\n"*/
@@ -91,77 +89,77 @@ extern int16 SelectionX, SelectionY;
 
 /*the tables, each a far variable (a paragraph-aligned segment of its own, after the code):
   UseObjects at 2E08, UseActions at 2E67, which points at the overlaid actions' stub entries*/
-extern void UseBed(int16, int16, int16);
-extern void UseRead(int16, int16, int16);
-extern void UseTakeAndReady(int16, int16, int16);
-extern void UseInstrument(int16, int16, int16);
-extern void UseFastenSwitch(int16, int16, int16);
-extern void UseInstallDrill(int16, int16, int16);
-extern void UseFastenPanel(int16, int16, int16);
-extern void UseFixRail(int16, int16, int16);
-extern void UseReplaceCable(int16, int16, int16);
-extern void UseWrongTool(int16, int16, int16);
-extern void UseUprootPlant(int16, int16, int16);
-extern void UseDigHole(int16, int16, int16);
-extern void UseMoveDirt(int16, int16, int16);
-extern void UseLoadDirt(int16, int16, int16);
-extern void UseUnloadCart(int16, int16, int16);
-extern void UseBury(int16, int16, int16);
-extern void UseDirtOnBelt(int16, int16, int16);
-extern void UseOnCrate(int16, int16, int16);
-extern void UseOpenHatch(int16, int16, int16);
-extern void UseBurn(int16, int16, int16);
-extern void UseOpenPod(int16, int16, int16);
-extern void UsePickBerries(int16, int16, int16);
-extern void UseBargeController(int16, int16, int16);
-extern void UseLever(int16, int16, int16);
-extern void UseCannon(int16, int16, int16);
-extern void UseEatBerries(int16, int16, int16);
-extern void UseBattleFrenzy(int16, int16, int16);
-extern void UseLightWithMatch(int16, int16, int16);
-extern void UseLight(int16, int16, int16);
-extern void UseRefuelLantern(int16, int16, int16);
-extern void UseSwitch(int16, int16, int16);
-extern void UseTelescope(int16, int16, int16);
-extern void UseSextant(int16, int16, int16);
-extern void UseChest(int16, int16, int16);
-extern void UseBilliards(int16, int16, int16);
-extern void UseOrgan(int16, int16, int16);
-extern void UseChemicals(int16, int16, int16);
-extern void UseInstallLenses(int16, int16, int16);
-extern void UseDrill(int16, int16, int16);
-extern void UseGunSetting(int16, int16, int16);
-extern void UseLoadCannon(int16, int16, int16);
-extern void UseBucket(int16, int16, int16);
-extern void UseMap(int16, int16, int16);
-extern void UseGate(int16, int16, int16);
-extern void UseCabinetPanel(int16, int16, int16);
-extern void UseFixRollers(int16, int16, int16);
-extern void UseRadium(int16, int16, int16);
-extern void UseChargeSprayGun(int16, int16, int16);
-extern void UseSprayGun(int16, int16, int16);
-extern void UseOxiumBin(int16, int16, int16);
-extern void UseLoadSprayer(int16, int16, int16);
-extern void UseInstallHeadgear(int16, int16, int16);
-extern void UseDreamstuff(int16, int16, int16);
-extern void UseDreamstuffHoard(int16, int16, int16);
-extern void UseHealingElixir(int16, int16, int16);
-extern void UseAutoDoor(int16, int16, int16);
-extern void UseHarvestSeed(int16, int16, int16);
-extern void UsePlantSeed(int16, int16, int16);
-extern void UseOil(int16, int16, int16);
-extern void UseFillHole(int16, int16, int16);
-extern void UsePutOutLight(int16, int16, int16);
-extern void UseInstallHeartstone(int16, int16, int16);
-extern void UseSpittoon(int16, int16, int16);
-extern void UseRubySlippers(int16, int16, int16);
-extern void UseManuscript(int16, int16, int16);
-extern void UseMirror(int16, int16, int16);
-extern void UseGateB5(int16, int16, int16);
-extern void UsePourBucket(int16, int16, int16);
-extern void UseValve(int16, int16, int16);
-extern void UseRadiumOnMechMan(int16, int16, int16);
-extern void UseOxygenatedAir(int16, int16, int16);
+extern UseBed(int16, int16, int16);
+extern UseRead(int16, int16, int16);
+extern UseTakeAndReady(int16, int16, int16);
+extern UseInstrument(int16, int16, int16);
+extern UseFastenSwitch(int16, int16, int16);
+extern UseInstallDrill(int16, int16, int16);
+extern UseFastenPanel(int16, int16, int16);
+extern UseFixRail(int16, int16, int16);
+extern UseReplaceCable(int16, int16, int16);
+extern UseWrongTool(int16, int16, int16);
+extern UseUprootPlant(int16, int16, int16);
+extern UseDigHole(int16, int16, int16);
+extern UseMoveDirt(int16, int16, int16);
+extern UseLoadDirt(int16, int16, int16);
+extern UseUnloadCart(int16, int16, int16);
+extern UseBury(int16, int16, int16);
+extern UseDirtOnBelt(int16, int16, int16);
+extern UseOnCrate(int16, int16, int16);
+extern UseOpenHatch(int16, int16, int16);
+extern UseBurn(int16, int16, int16);
+extern UseOpenPod(int16, int16, int16);
+extern UsePickBerries(int16, int16, int16);
+extern UseBargeController(int16, int16, int16);
+extern UseLever(int16, int16, int16);
+extern UseCannon(int16, int16, int16);
+extern UseEatBerries(int16, int16, int16);
+extern UseBattleFrenzy(int16, int16, int16);
+extern UseLightWithMatch(int16, int16, int16);
+extern UseLight(int16, int16, int16);
+extern UseRefuelLantern(int16, int16, int16);
+extern UseSwitch(int16, int16, int16);
+extern UseTelescope(int16, int16, int16);
+extern UseSextant(int16, int16, int16);
+extern UseChest(int16, int16, int16);
+extern UseBilliards(int16, int16, int16);
+extern UseOrgan(int16, int16, int16);
+extern UseChemicals(int16, int16, int16);
+extern UseInstallLenses(int16, int16, int16);
+extern UseDrill(int16, int16, int16);
+extern UseGunSetting(int16, int16, int16);
+extern UseLoadCannon(int16, int16, int16);
+extern UseBucket(int16, int16, int16);
+extern UseMap(int16, int16, int16);
+extern UseGate(int16, int16, int16);
+extern UseCabinetPanel(int16, int16, int16);
+extern UseFixRollers(int16, int16, int16);
+extern UseRadium(int16, int16, int16);
+extern UseChargeSprayGun(int16, int16, int16);
+extern UseSprayGun(int16, int16, int16);
+extern UseOxiumBin(int16, int16, int16);
+extern UseLoadSprayer(int16, int16, int16);
+extern UseInstallHeadgear(int16, int16, int16);
+extern UseDreamstuff(int16, int16, int16);
+extern UseDreamstuffHoard(int16, int16, int16);
+extern UseHealingElixir(int16, int16, int16);
+extern UseAutoDoor(int16, int16, int16);
+extern UseHarvestSeed(int16, int16, int16);
+extern UsePlantSeed(int16, int16, int16);
+extern UseOil(int16, int16, int16);
+extern UseFillHole(int16, int16, int16);
+extern UsePutOutLight(int16, int16, int16);
+extern UseInstallHeartstone(int16, int16, int16);
+extern UseSpittoon(int16, int16, int16);
+extern UseRubySlippers(int16, int16, int16);
+extern UseManuscript(int16, int16, int16);
+extern UseMirror(int16, int16, int16);
+extern UseGateB5(int16, int16, int16);
+extern UsePourBucket(int16, int16, int16);
+extern UseValve(int16, int16, int16);
+extern UseRadiumOnMechMan(int16, int16, int16);
+extern UseOxygenatedAir(int16, int16, int16);
 
 /*C_2E08_0000*/struct tUseObject far UseObjects[] = {
 	{0x11b, {57, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff}},

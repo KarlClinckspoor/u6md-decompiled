@@ -65,12 +65,27 @@ struct coord {
 #define TIL2SCR(i) ((i) << 4)
 
 /*Turbo C's variable arguments: the address of "..." (each argument a word); written so
-  that Turbo C++ 1.00 steps the pointer first, as Origin's code does*/
+  that Turbo C++ 1.00 steps the pointer first, as Origin's code does. The host's are stdarg's,
+  each argument read as the int (or pointer) the caller passed (Ultima VI's u6port.h)*/
+#ifdef __TURBOC__
 #define VA_LIST void **
 #define VA_START(ap, last) ap = ...
 #define VA_INT(ap) (((int16 *)++(ap))[-1])
 #define VA_CHAR(ap) (((char *)++(ap))[-2])
 #define VA_STR(ap) (((char **)++(ap))[-1])
+#else
+#include <stdarg.h>
+#define VA_LIST va_list
+#define VA_START(ap, last) va_start(ap, last)
+#define VA_INT(ap) ((int16)va_arg(ap, int))
+#define VA_CHAR(ap) ((char)va_arg(ap, int))
+#define VA_STR(ap) va_arg(ap, char *)
+#endif
+
+/*the port only: a prototype of every game function (tools/md/mkprotos.py)*/
+#ifndef __TURBOC__
+#include "portprot.h"
+#endif
 
 /*a text window*/
 struct tClipInfo/*size:9*/ {
@@ -139,32 +154,32 @@ extern RefreshStatus();
 extern MAP_LoadChunkIndexes(int16, int16, int16);
 extern MAP_InitChunkCache();
 extern MAP_LoadAround();
-extern int16 MapDistance(int16, int16);/*distance between two map coordinates (wrapping)*/
+extern MapDistance(int16, int16);/*distance between two map coordinates (wrapping)*/
 extern VIS_UpdateView();
-extern int16 OBJ_MakeDirFrame(int16, int16);/*OBJ_MakeDirFrame(type, direction)*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
+extern OBJ_MakeDirFrame(int16, int16);/*OBJ_MakeDirFrame(type, direction)*/
+extern OBJ_FindTypeAt(int16, int16, int16);
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
 extern DeleteObj(int16);
 extern OBJ_DeleteTmpBlocks();
 extern LoadNewRegions(int16, int16, int16);
 extern OBJ_CommitBlocks();
 extern OBJ_InitLists();
 extern OBJ_RelinkNPCs();
-extern int16 IsContainerType(int16);
-extern int16 QuanType(int16);/*4 quantity on 16 bits, 2 on 8 bits, else 0*/
+extern IsContainerType(int16);
+extern QuanType(int16);/*4 quantity on 16 bits, 2 on 8 bits, else 0*/
 extern STAT_refreshComMode();
 extern STAT_RefreshInventory(int16);
-extern int16 STAT_PickInvenSlot();
-extern int16 STAT_PickEquipSlot();
+extern STAT_PickInvenSlot();
+extern STAT_PickEquipSlot();
 extern STAT_Ready();
 extern STAT_Unready();
 extern InitNPCTracker();
-extern int16 COMBAT_TileDistance(int16, int16, int16);/*COMBAT_TileDistance(objNum, x, y)*/
+extern COMBAT_TileDistance(int16, int16, int16);/*COMBAT_TileDistance(objNum, x, y)*/
 extern COMBAT_breakOff();
-extern int16 COMBAT_GetTargetAt(int16, int16, int16);/*COMBAT_GetTargetAt(objNum, x, y)*/
+extern COMBAT_GetTargetAt(int16, int16, int16);/*COMBAT_GetTargetAt(objNum, x, y)*/
 extern MUS_PlayAreaSong();
 extern MUS_PlaySfx(int16);
-extern int16 IsWaterTile(int16);
+extern IsWaterTile(int16);
 
 
 extern int16 ScreenFade;
@@ -281,9 +296,14 @@ extern struct tClipInfo TextWindows[4];
 /*background tile of an empty inventory slot (by the panel's paper color)*/
 #define EMPTY_SLOT_TILE (ColorPaper == 7 ? 0x126 : 0x110)
 
-/*isalpha with the ctype table read unsigned (Turbo C++ 1.00's ctype.h has it signed)*/
+/*isalpha with the ctype table read unsigned (Turbo C++ 1.00's ctype.h has it signed); the host's:
+  ASCII letters only, as Turbo C's table has them (Savage Empire's console.c)*/
 #undef isalpha
+#ifdef __TURBOC__
 #define isalpha(c) (((unsigned char *)_ctype)[(c) + 1] & (_IS_UPP | _IS_LOW))
+#else
+#define isalpha(c) ((unsigned)(c) < 0x80 && ((c) | 0x20) >= 'a' && ((c) | 0x20) <= 'z')
+#endif
 
 #define LEFT_CLICK (MouseButtons & 1)
 #define RIGHT_CLICK (MouseButtons & 2)
@@ -405,11 +425,11 @@ void CON_ScrollUpCb(int16 x, int16 y, int16 w, int16 h);
 /*1C7F*/unsigned char LineAcceptSpace = 1;/*0: skip spaces (at the start of a wrapped line)*/
 /*1C80*/unsigned char PendingEscape = 0;/*pending CON_putch() escape char or 0*/
 
-int16 CON_putch0(int16 ch);
-int16 CON_getch(void);
-int16 GAME_Load(void);
-int16 cdecl CON_printf(unsigned char far *format, ...);
-static int16 setDefaultCommand(int16 cmd);
+CON_putch0(int16 ch);
+CON_getch(void);
+GAME_Load(void);
+cdecl CON_printf(unsigned char far *format, ...);
+static setDefaultCommand(int16 cmd);
 
 /*hide the mouse pointer if it is inside the screen rectangle
   (x0,y0)-(x1,y1), before drawing there.

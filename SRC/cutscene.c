@@ -37,13 +37,13 @@ struct tGr {
 /*OSI routines (asm)*/
 extern cdecl MOUSE_SHOW();
 extern cdecl MOUSE_HIDE();
-extern cdecl ShutdownSound(void);
+extern void cdecl ShutdownSound(void);
 extern cdecl MEM_shutdown(int16);
 extern cdecl UnhookAll(void);
 extern void far *LZC_loadType(char far *name, int16 index, void far *out, int16 memflags, char far *work);
 
 /*other game modules*/
-extern ShowPortrait(int16);
+extern void ShowPortrait(int16);
 extern COMBAT_Kill(int16);
 extern ClearMapWindow(int16);
 extern VIS_UpdateView();
@@ -51,8 +51,8 @@ extern DrawMapWindow(int16);
 extern RefreshStatus();
 extern MAP_LoadAround();
 extern NextArea();/*next object of SearchArea*/
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(shape, status, amount, x, y, z)*/
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(shape, status, amount, x, y, z)*/
 extern DeleteObj(int16);
 extern MoveObj(int16, int16, int16, int16);/*MoveObj(obj, x, y, z)*/
 extern OBJ_DeleteTmpBlocks();
@@ -60,9 +60,9 @@ extern MUS_PlaySong(int16);
 extern MUS_PlayAreaSong();
 extern CON_setClip(struct tClipInfo *);
 extern CON_gotoxy(int16, int16);
-extern int16 CON_getch();
+extern CON_getch();
 extern CON_WaitKeyOrClick();
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern char far AarghMsg[];/*failure message*/
 
 extern unsigned char MouseOn;

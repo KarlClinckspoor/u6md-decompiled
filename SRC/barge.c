@@ -57,18 +57,18 @@ extern AnimateTiles();
 extern DisplayTick();
 extern MAP_LoadAround();
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 IsOutOfArea(int16);
-extern int16 IsSquareOutOfArea(int16, int16, int16);
-extern int16 NextLoc();/*next object of FindLoc's search*/
-extern int16 FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 NextArea(void);
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern IsOutOfArea(int16);
+extern IsSquareOutOfArea(int16, int16, int16);
+extern NextLoc();/*next object of FindLoc's search*/
+extern FindLoc(int16, int16, int16);/*first object at (x, y, z)?*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern NextArea(void);
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
 extern MoveObj(int16, int16, int16, int16);
 extern ShowObjects();
 extern MUS_PlaySfx(int16);/*play a sound effect?*/
-extern int16 IsWaterTile(int16);
-extern cdecl CON_printf(char far *, ...);
+extern IsWaterTile(int16);
+extern cdecl CON_printf(unsigned char far *format, ...);
 
 #define IN_DREAM (GameFlags & 0x10)
 

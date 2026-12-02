@@ -31,7 +31,7 @@ extern cdecl MOUSE_SERVE();
 /*other game modules*/
 extern PaletteAnimation();
 extern COMBAT_breakOff();
-extern int16 MaxHP(int16);
+extern MaxHP(int16);
 extern CloneObject(int16, int16);
 extern DrawSkyBar();
 extern DisplayTick();
@@ -40,7 +40,7 @@ extern SetPartyMode();
 extern VIS_UpdateView();
 extern MAP_LoadAround();
 extern PartyTeleport(int16, int16, int16, int16);
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
 extern DeleteObj(int16);
 extern OBJ_PurgeFarLocals(int16, int16, int16);
 extern MoveObj(int16, int16, int16, int16);/*MoveObj(obj, x, y, z)*/
@@ -50,10 +50,10 @@ extern OBJ_DeleteContents(int16);
 extern MUS_MorningSong(int16);/*the morning song*/
 extern MUS_PlayAreaSong();
 extern STAT_ShowParty(int16);
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
 extern CON_setClip(struct tClipInfo *);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern DreamStage20(int16, int16);
 extern DreamEndStageA0();
 extern DreamStage25(int16, int16);

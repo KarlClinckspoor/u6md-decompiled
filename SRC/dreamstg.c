@@ -26,26 +26,26 @@ extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
 
 /*other game modules*/
 extern COMBAT_begin();/*called when not InCombat*/
-extern int16 MaxHP(int16);
+extern MaxHP(int16);
 extern AnimateTiles();
-extern int16 EGG_generate(int16, int16, int16, int16);/*EGG_generate(type, x, y, z)*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 FindInv(int16);/*first object of an inventory*/
-extern int16 NextInv(void);
-extern int16 NextArea(void);/*next object of SearchArea*/
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 AddInvObj(int16, int16, int16, int16);/*AddInvObj(shape, position, quantity, owner)*/
+extern EGG_generate(int16, int16, int16, int16);/*EGG_generate(type, x, y, z)*/
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern FindInv(int16);/*first object of an inventory*/
+extern NextInv(void);
+extern NextArea(void);/*next object of SearchArea*/
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern AddInvObj(int16, int16, int16, int16);/*AddInvObj(shape, position, quantity, owner)*/
 extern DeleteObj(int16);
 extern MoveObj(int16, int16, int16, int16);/*MoveObj(obj, x, y, z)*/
 extern ShowObjects();
 extern OBJ_DeleteContents(int16);
 extern MUS_PlayAreaSong();
 extern STAT_ShowInventory(int16);
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
 extern CON_setClip(struct tClipInfo *);
-extern cdecl CON_printf(char far *, ...);
-extern int16 DreamAddMapObj(int16, int16, int16, int16, int16, int16);/*(shape, status, amount, x, y, z)*/
+extern cdecl CON_printf(unsigned char far *format, ...);
+extern DreamAddMapObj(int16, int16, int16, int16, int16, int16);/*(shape, status, amount, x, y, z)*/
 extern DreamAnimFaster();
 extern char far AarghMsg[];/*failure message*/
 

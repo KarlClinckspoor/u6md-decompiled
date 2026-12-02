@@ -10,13 +10,13 @@
 #include "se.h"
 
 /*other modules*/
-extern int16 MaxHP(int16);
-extern int16 CanMoveTo(int16, int16, int16);/*CanMoveTo(npc, x, y)*/
-extern int16 MoveFollowers(int16, int16);
-extern int16 DeleteObj(int16);/*DeleteObj?*/
-extern int16 OBJ_ReviveFromBody(int16);/*the NPC*/
+extern MaxHP(int16);
+extern CanMoveTo(int16, int16, int16);/*CanMoveTo(npc, x, y)*/
+extern MoveFollowers(int16, int16);
+extern DeleteObj(int16);/*DeleteObj?*/
+extern OBJ_ReviveFromBody(int16);/*the NPC*/
 extern MoveObj(int16, int16, int16, int16);/*MoveObj(obj, x, y, z)*/
-extern int16 JoinParty(int16);
+extern JoinParty(int16);
 
 extern int16 MapZ;
 extern int16 Amount[];/*quantity (low byte), quality (high byte)*/

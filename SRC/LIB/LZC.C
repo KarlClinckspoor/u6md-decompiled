@@ -124,7 +124,7 @@ extern char far * pascal NormalizePtr(char far *p);
 		return 0;
 	}
 	if (out == 0) {
-		if (LIB_read(f, MK_FP(_DS, &len), 4L)) {
+		if (LIB_read(f, DS_FAR(&len), 4L)) {
 			lzcData = MEM_alloc(len, memflags);
 			if (lzcData == 0)
 				osiError = 4;

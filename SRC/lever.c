@@ -38,7 +38,7 @@ extern Cutscene6();
 extern Cutscene7();
 extern Cutscene8();
 extern TALK_talkTo(int16, int16, int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern char far LeverStuckMsg[];
 extern char far ChsheketTreatedMsg[];
 extern char far NoWaterPressureMsg[];

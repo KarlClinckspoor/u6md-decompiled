@@ -45,9 +45,9 @@ extern int16 cdecl soundCard;
 
 /*other game modules*/
 extern PaletteAnimation();
-extern ShowPortrait(int16);
-extern int16 MaxHP(int16);
-extern int16 COMBAT_canSee(int16, int16);
+extern void ShowPortrait(int16);
+extern MaxHP(int16);
+extern COMBAT_canSee(int16, int16);
 extern ClearMapWindow(int16);
 extern DrawMapWindow(int16);
 extern DisplayTick();
@@ -56,23 +56,23 @@ extern VIS_UpdateView();
 extern MAP_LoadAround();
 extern PartyEnter(int16);
 extern PartyExit(int16, int16, int16, int16);
-extern int16 MapDistance(int16, int16);/*wrapping*/
-extern int16 IsMale(int16);/*true for a man (the dream's pronoun)*/
-extern int16 NextArea(void);
-extern int16 SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(type, status, quantity, x, y, z)*/
+extern MapDistance(int16, int16);/*wrapping*/
+extern IsMale(int16);/*true for a man (the dream's pronoun)*/
+extern NextArea(void);
+extern SearchArea(int16, int16, int16, int16);/*SearchArea(x1, y1, x2, y2)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);/*AddMapObj(type, status, quantity, x, y, z)*/
 extern DeleteObj(int16);
 extern ShowObjects();
 extern char *GetObjectString(int16);
 extern MUS_MorningSong(int16);/*the morning song*/
 extern MUS_PlaySfx(int16);
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
-extern int16 CON_getch();
-extern int16 CON_prompt();
+extern CON_getch();
+extern CON_prompt();
 extern CON_setClip(struct tClipInfo *);
 extern CON_gotoxy(int16, int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern char *TALK_GetCharName(int16);
 extern char far NotInCombatMsg[];
 extern char far NotInSoloMsg[];

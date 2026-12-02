@@ -25,16 +25,18 @@ struct tClipInfo/*size:9*/ {
 };
 
 extern void cdecl TimerDelay(int32);/*wait (2383 per millisecond)*/
+#ifdef __TURBOC__	/*the host's is <ctype.h>'s*/
 extern int16 cdecl toupper(int16);
+#endif
 extern int cdecl abs(int);
 
 /*other modules*/
-extern int16 GetDex(int16);
+extern GetDex(int16);
 extern __TryHit(int16, int16, int16, int16);/*(attacker, x, y, weapon) (combat.c)*/
-extern int16 IsPlantType(int16);
+extern IsPlantType(int16);
 extern BargePumps(int16);
 extern CON_gets(char *, int16);
-extern int16 ParseNumberInput(unsigned char *, int16);
+extern ParseNumberInput(unsigned char *, int16);
 extern COMBAT_Kill(int16);
 extern DreamSleep(int16, int16);
 extern DreamEnter();
@@ -49,49 +51,49 @@ extern Cutscene8();
 extern Cutscene12();
 extern Cutscene13();
 extern GameEnd();
-extern int16 COMBAT_Missile(int16, int16 *, int16 *, int16, int16);
+extern COMBAT_Missile(int16, int16 *, int16 *, int16, int16);
 extern int16 far *Explosion(int16, int16, int16);/*Explosion(x, y, missileTile): the objects hit, -1 terminated*/
-extern int16 IsBreakableType(int16);
-extern int16 OBJ_FindNPCAt(int16, int16, int16);/*OBJ_FindNPCAt(startNum, x, y)*/
+extern IsBreakableType(int16);
+extern OBJ_FindNPCAt(int16, int16, int16);/*OBJ_FindNPCAt(startNum, x, y)*/
 extern int16 KBD_GetKey(int16);
 extern MUS_PlaySong(int16);
 extern MUS_PlayAreaSong();
 extern MUS_PlayMelody();
-extern int16 MaxHP(int16);
+extern MaxHP(int16);
 extern COMBAT_showHit(int16);
-extern int16 LoseHP(int16, int16, int16);
+extern LoseHP(int16, int16, int16);
 extern DisplayTick();
 extern PassTime(int16);
 extern unsigned char GetTileAtXYZ(int16, int16, int16);
-extern int16 NextLoc();
-extern int16 FindLoc(int16, int16, int16);
-extern int16 OBJ_FindTypeAt(int16, int16, int16);
-extern int16 FindInv(int16);
-extern int16 NextInv();
-extern int16 NextArea();
-extern int16 SearchArea(int16, int16, int16, int16);
-extern int16 NextInvType();
-extern int16 FindInvType(int16, int16, int16);
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
-extern int16 AddInvObj(int16, int16, int16, int16);
+extern NextLoc();
+extern FindLoc(int16, int16, int16);
+extern OBJ_FindTypeAt(int16, int16, int16);
+extern FindInv(int16);
+extern NextInv();
+extern NextArea();
+extern SearchArea(int16, int16, int16, int16);
+extern NextInvType();
+extern FindInvType(int16, int16, int16);
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
+extern AddInvObj(int16, int16, int16, int16);
 extern DeleteObj(int16);
 extern MoveObj(int16, int16, int16, int16);
-extern int16 InsertObj(int16, int16, int16);
+extern InsertObj(int16, int16, int16);
 extern ShowObjects();
 extern char *GetObjectString(int16);
 extern MUS_PlaySfx(int16);
-extern int16 GetDigClass(int16);
-extern int16 CON_prompt();
-extern int16 CON_getch();
+extern GetDigClass(int16);
+extern CON_prompt();
+extern CON_getch();
 extern CON_putch(int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern int16 OSI_rand(int16, int16);
-extern int16 WrapDelta(int16);
-extern int16 COMBAT_range(int16, int16, int16, int16);
-extern int16 COMBAT_TryTeleport(int16, int16);
-extern int16 CanMoveTo(int16, int16, int16);
-extern int16 EGG_generate(int16, int16, int16, int16);/*EGG_generate(type, x, y, z)*/
-extern int16 SPELL_ReviveNPC(int16);
+extern WrapDelta(int16);
+extern COMBAT_range(int16, int16, int16, int16);
+extern COMBAT_TryTeleport(int16, int16);
+extern CanMoveTo(int16, int16, int16);
+extern EGG_generate(int16, int16, int16, int16);/*EGG_generate(type, x, y, z)*/
+extern SPELL_ReviveNPC(int16);
 extern UseTakeAndReady(int16, int16, int16);/*take and ready (useact1.c)*/
 extern void PrintTileArticle(int16);
 extern PrintObjCountOrArticle(int16);

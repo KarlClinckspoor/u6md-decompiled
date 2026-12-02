@@ -76,20 +76,20 @@ extern unsigned char HitPoints[];
 extern unsigned char TalkFlags[];/*per NPC*/
 extern uint16 ObjShapeType[];
 extern COMBAT_breakOff();
-extern int16 MaxHP(int16);
+extern MaxHP(int16);
 extern ResetMapView();
 extern RefreshStatus();
 extern MAP_LoadAround();
 extern ResurrectParty();/*the party wakes up after its death*/
-extern int16 OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
-extern int16 OBJ_FindNPCAt(int16, int16, int16);/*next object from (start, ?, ?)*/
-extern int16 AddMapObj(int16, int16, int16, int16, int16, int16);
+extern OBJ_FindTypeAt(int16, int16, int16);/*OBJ_FindTypeAt(type, x, y)*/
+extern OBJ_FindNPCAt(int16, int16, int16);/*next object from (start, ?, ?)*/
+extern AddMapObj(int16, int16, int16, int16, int16, int16);
 extern MoveObj(int16, int16, int16, int16);/*MoveObj(obj, x, y, z)*/
 extern OBJ_DeleteTmpBlocks();
-extern int16 CON_mouseOffAt(int16, int16, int16, int16);
+extern CON_mouseOffAt(int16, int16, int16, int16);
 extern CON_mouseOn(int16);
 extern CON_putch0(int16);
-extern cdecl CON_printf(char far *, ...);
+extern cdecl CON_printf(unsigned char far *format, ...);
 extern DreamWakeUp();
 extern TALK_talkTo(int16, int16, int16);
 extern char far UnconsciousMsg[];
@@ -101,16 +101,16 @@ extern int16 cdecl soundCard;
 extern int16 cdecl emsInUse;
 extern int16 cdecl osiError;
 extern int16 cdecl musicStopped;
-extern void far * cdecl PlaySound(struct tSfxStep far *steps, int16 flags, int16 volume, int16 pan, int16 id, int16 prio);
-extern void cdecl SfxStop(void far *v, int16 id);
+extern struct tVoice far * cdecl PlaySound(struct tSfxStep far *steps, int flags, int volume, int pan, int id, int prio);
+extern void cdecl SfxStop(struct tVoice far *v, int id);
 extern void cdecl StopAllSounds(void);
-extern void cdecl FadeOutMusic(int16 time);
+extern void cdecl FadeOutMusic(int time);
 extern void cdecl InitSound(char far *name);
 extern void cdecl ShutdownSound(void);
-extern int16 cdecl PlaySong(void far *song);
-extern void cdecl FadeToSong(void far *song, int16 time, int16 flags);
-extern void cdecl SetNextSong(void far *song, int16 flags);
-extern void cdecl SetMusicVolume(int16 vol);
+extern cdecl PlaySong(void far *song);
+extern void cdecl FadeToSong(void far *song, int time, int flags);
+extern void cdecl SetNextSong(void far *song, int flags);
+extern void cdecl SetMusicVolume(register int vol);
 extern void cdecl TimerDelay(int32 t);/*wait (2383 per millisecond)*/
 extern void far * cdecl MEM_alloc(int32 size, int16 flags);
 extern cdecl MEM_shutdown(int16);
