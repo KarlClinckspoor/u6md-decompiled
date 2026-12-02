@@ -118,7 +118,11 @@ def code(keys, date=(1990, 1, 1, 1), clock=(12, 0, 0), mode='dos', dump=False, t
     the program's handles are as they were (rp.py savage-screens compares these with the port's).
     tick: 0, the time never changes; else it goes on a second every `tick` calls of function 2Ch
     (the seconds carry into the minutes and the hours), so a program that waits for time() to
-    change (MARTIAN.EXE's Calibrate) goes on, and counts the same number in every run"""
+    change (MARTIAN.EXE's Calibrate) goes on, and counts the same number in every run. With tick
+    (mode dos), int 1Ah function 00h (the BIOS tick count: Turbo C's clock() and its start-up's
+    start value) gives the count of the starting time of day, and it never moves: clock() is 0 for
+    the whole run, so what MARTIAN.EXE times with it (CreateCharacter's text cursor and the
+    dialogue's animation) is the same in every run (the port's --clock-tick does the same)"""
     assert not dump or mode == 'dos'
     year, month, day, dow = date
     hh, mm, ss = clock
@@ -167,6 +171,18 @@ def code(keys, date=(1990, 1, 1, 1), clock=(12, 0, 0), mode='dos', dump=False, t
     at('cnt'); op(w(0), 'dw 0                    ; polls since the last key was read')
     if mode == 'bios':
         at('old21'); op(b'\0\0\0\0', 'dd 0                    ; the previous int 21h')
+    ticks = tick and mode == 'dos'       # the fixed BIOS tick count (int 1Ah)
+    if ticks:
+        bios = (hh * 3600 + mm * 60 + ss) * 1193180 // 65536
+        at('old1a'); op(b'\0\0\0\0', 'dd 0                    ; the previous int 1Ah')
+        at('h1a')
+        op(lambda L, o: bytes([0x80, 0xfc, 0x00, 0x75]) + rel8(o + 5, L['c1a']), 'cmp ah,0 / jne c1a')
+        op(b'\xb9' + w(bios >> 16), 'mov cx,%04Xh            ; ticks since midnight, high' % (bios >> 16))
+        op(b'\xba' + w(bios), 'mov dx,%04Xh            ; low (%02d:%02d:%02d)' % (bios & 0xffff, hh, mm, ss))
+        op(b'\xb0\x00', 'mov al,0                ; no midnight passed')
+        op(b'\xcf', 'iret')
+        at('c1a')
+        ref([0x2e, 0xff, 0x2e], 'old1a', [], 'jmp far cs:[old1a]')
 
     at('handler')
     if mode == 'dos':
@@ -360,6 +376,14 @@ def code(keys, date=(1990, 1, 1, 1), clock=(12, 0, 0), mode='dos', dump=False, t
         ref([0x8c, 0x06], 'old21', [], 'mov [old21+2],es', add=2)
         ref([0xba], 'clock', [], 'mov dx,offset clock')
         op(b'\xb8\x21\x25', 'mov ax,2521h')
+        op(b'\xcd\x21', 'int 21h')
+    if ticks:
+        op(b'\xb8\x1a\x35', 'mov ax,351Ah')
+        op(b'\xcd\x21', 'int 21h')
+        ref([0x89, 0x1e], 'old1a', [], 'mov [old1a],bx')
+        ref([0x8c, 0x06], 'old1a', [], 'mov [old1a+2],es', add=2)
+        ref([0xba], 'h1a', [], 'mov dx,offset h1a')
+        op(b'\xb8\x1a\x25', 'mov ax,251Ah')
         op(b'\xcd\x21', 'int 21h')
     op(lambda L, o: b'\xba' + w((L['end'] + 15) // 16), 'mov dx,(end+15)/16      ; paragraphs kept, from the PSP')
     op(b'\xb8\x00\x31', 'mov ax,3100h            ; terminate and stay resident')

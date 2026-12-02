@@ -285,7 +285,10 @@ int32_t m_time(int32_t *t)
 	return v;
 }
 
-/* clock(): BIOS ticks since the start (1193180 / 65536 a second) */
+/* clock(): BIOS ticks since the start (1193180 / 65536 a second). With --clock-tick, 0: KEYFEED's
+ * int 1Ah gives the count of the starting time of day and never moves it (tools/md/keyfeed.py), so
+ * what MARTIAN.EXE times with clock() (CreateCharacter's text cursor, the dialogue's animation) is
+ * the DOS run's */
 static uint32_t clock_start_ms;
 static int clock_started;
 
@@ -293,6 +296,8 @@ int32_t m_clock(void)
 {
 	uint32_t ms;
 
+	if (clock_tick)
+		return 0;
 	if (!clock_started) {
 		clock_started = 1;
 		clock_start_ms = plat_ms();

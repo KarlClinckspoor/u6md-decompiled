@@ -516,6 +516,213 @@ def port_check(rec, out, timeout=1800):
     return 1 if bad else 0
 
 
+def run_port(exe, a, timeout):
+    """the port headless (SDL's dummy drivers) with arguments a; the CompletedProcess"""
+    try:
+        return subprocess.run([exe] + a, capture_output=True, text=True, errors='replace', timeout=timeout,
+                              env=port_env())
+    except subprocess.TimeoutExpired:
+        sys.exit('rp: the port did not finish within %d s' % timeout)
+
+
+def fresh_home(out, stage=None):
+    """OUT/home, empty, with the game folder's SAVEGAME (and STAGE's over it), as a DOS run's C:"""
+    home = os.path.join(out, 'home')
+    shutil.rmtree(home, ignore_errors=True)
+    os.makedirs(home)
+    sg = [n for n in os.listdir(gamedata()) if n.upper() == 'SAVEGAME']
+    if sg:
+        shutil.copytree(os.path.join(gamedata(), sg[0]), os.path.join(home, 'SAVEGAME'))
+    if stage:
+        shutil.copytree(stage, home, dirs_exist_ok=True)
+    return home
+
+
+def martian_args(s, keys=None):
+    """the port's options for a MARTIAN.EXE session as KEYFEED.COM runs it in DOS: the date and time
+    (--date), the clock's tick (--clock-tick), the keys at its own kbhit polls (--feed-dos)"""
+    keys = keyfeed.parse_keys(keys if keys is not None else s['keys'], s.get('gap', 30))
+    a = ['--date', '%s %s' % (s['date'], s['time']), '--feed-dos', ' '.join('%d:%x' % (g, v) for g, v in keys)]
+    if s.get('tick'):
+        a += ['--clock-tick', str(s['tick'])]
+    return a
+
+
+def port_log(out, r, home):
+    """the port's output and its mdport.log, kept in OUT/port.log; the text"""
+    log = r.stdout + r.stderr
+    plog = os.path.join(home, 'mdport.log')
+    if os.path.exists(plog):
+        log += open(plog, errors='replace').read()
+    open(os.path.join(out, 'port.log'), 'w').write(log)
+    return log
+
+
+def objlist_diff(made, dos):
+    """'' if the two OBJLISTs are the same, else what differs"""
+    a_, b_ = open(made, 'rb').read(), open(dos, 'rb').read()
+    if a_ == b_:
+        return ''
+    diff = [i for i in range(min(len(a_), len(b_))) if a_[i] != b_[i]]
+    return '%d bytes differ, sizes %d/%d; first at %s' % (len(diff), len(a_), len(b_),
+                                                         ', '.join('%04Xh' % i for i in diff[:8]))
+
+
+def port_chargen(out, timeout=300):
+    """MARTIAN.EXE's character creation in the port, as chargen() runs it in DOS: MARTIAN.EXE with
+    [_chargen]'s args from the game folder's saved game, its date, time, clock tick and keys, to its
+    exit (the keys end with the menu's quit). Its OBJLIST must be the DOS run's (build/dos/stage),
+    byte for byte."""
+    s = session('_chargen', private=True)
+    exe = port_build()
+    dos = os.path.join(chargen(), 'SAVEGAME', 'OBJLIST')
+    out = os.path.abspath(out)
+    home = fresh_home(out)
+    a = ['--data', gamedata(), '--home', home, '--hidden', '--game-args', s.get('args', '')] + martian_args(s)
+    print('rp: character creation in the port: MARTIAN.EXE %s, %d keys from [_chargen] (%s)'
+          % (s.get('args', ''), len(s['keys'].split()), exe))
+    t0 = time.time()
+    r = run_port(exe, a, timeout)
+    log = port_log(out, r, home)
+    made = os.path.join(home, 'SAVEGAME', 'OBJLIST')
+    if r.returncode or 'crash:' in log:
+        print(log[-2000:])
+        print('rp: FAIL: the port exited with %d after %.0f s' % (r.returncode, time.time() - t0))
+        return 1
+    print('rp: the port made OBJLIST sha1 %s in %.0f s' % (sha1(made), time.time() - t0))
+    d = objlist_diff(made, dos)
+    if d:
+        print('rp: FAIL: OBJLIST differs from DOS\'s: %s' % d)
+        return 1
+    print('rp: port chargen matches DOS: identical')
+    return 0
+
+
+SWITCH_INTRO = 'esc esc'    # port-switch: the keys that end MARTIAN.EXE's title and its introduction
+
+
+def port_switch(out, timeout=300):
+    """two program switches in one run of the port, as DOS makes them: GAME.EXE from the game
+    folder's saved game (no character) says so and, at a key (--feed, its BIOS reads), runs
+    MARTIAN.EXE, without arguments: CONFIG.MD's cards, the title, the introduction (SWITCH_INTRO's
+    keys end them). There [_chargen]'s keys make a character (--feed-dos), and then, in place of its
+    quit, the menu's third entry runs GAME.EXE again; the run ends at that second exec (--exec-limit
+    2), which must reach the port's handler. The character must be in OBJLIST (its portrait); it is
+    not DOS's, as MARTIAN.EXE's random numbers here follow the title's frames, timed by its music"""
+    s = session('_chargen', private=True)
+    exe = port_build()
+    out = os.path.abspath(out)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    home = fresh_home(out)
+    keys = s['keys'].split()
+    assert keys[-1] == 'ctrl+q'
+    keys = ' '.join([SWITCH_INTRO] + keys[:-1] + ['down', 'enter'])
+    a = ['--data', gamedata(), '--home', home, '--hidden', '--game', '--feed', '30:3920',
+         '--exec-limit', '2', '--dump-screens', os.path.join(out, 'port.bin')] + martian_args(s, keys)
+    print('rp: GAME.EXE without a character, then MARTIAN.EXE\'s character creation (%s)' % exe)
+    t0 = time.time()
+    r = run_port(exe, a, timeout)
+    log = port_log(out, r, home)
+    ok = 'running MARTIAN.EXE' in log and 'exec 2: GAME.EXE' in log and 'crash:' not in log
+    ol = open(os.path.join(home, 'SAVEGAME', 'OBJLIST'), 'rb').read()
+    char = len(ol) > OBJLIST_PORTRAIT and ol[OBJLIST_PORTRAIT] != 0
+    name = ol[OBJLIST_NAME:OBJLIST_NAME + 13].split(b'\0')[0].decode('latin-1') if char else ''
+    print('rp: %.0f s; GAME.EXE ran MARTIAN.EXE: %s; MARTIAN.EXE ran GAME.EXE: %s; the character: %s' % (
+        time.time() - t0, 'yes' if 'running MARTIAN.EXE' in log else 'NO',
+        'yes' if 'exec 2: GAME.EXE' in log else 'NO', name or 'NONE'))
+    if not (ok and char):
+        print(log[-1500:])
+    print('rp: port switch %s' % ('ok' if ok and char else 'FAILED'))
+    return 0 if ok and char else 1
+
+
+FRAME = 64000 + 768     # a SCREENS.BIN frame: A000:0000, then the DAC (6 bits each)
+
+
+def frame_png(frame, path):
+    """a SCREENS.BIN frame as a 320x200 PNG"""
+    import zlib
+    pal = frame[64000:]
+    rows = b''.join(b'\0' + bytes(c for i in frame[y * 320:(y + 1) * 320]
+                                  for c in (pal[i * 3] * 255 // 63, pal[i * 3 + 1] * 255 // 63,
+                                            pal[i * 3 + 2] * 255 // 63)) for y in range(200))
+
+    def chunk(t, d):
+        return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    open(path, 'wb').write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 320, 200, 8, 2, 0, 0, 0))
+                           + chunk(b'IDAT', zlib.compress(rows, 6)) + chunk(b'IEND', b''))
+
+
+def martian_dos(s, out, timeout=600):
+    """the MARTIAN.EXE session s in DOSBox-X from a fresh copy of the game: its frames (KEYFEED.COM's
+    dump) to OUT/dos.bin"""
+    d = [int(x) for x in s['date'].split('-')]
+    dow = (datetime.date(*d).weekday() + 1) % 7
+    clock = tuple(int(x) for x in s['time'].split(':'))
+    keys = keyfeed.parse_keys(s['keys'], s.get('gap', 30))
+    com = keyfeed.code(keys, (d[0], d[1], d[2], dow), clock, dump=True, tick=s.get('tick', 0))[1]
+    tmp = tempfile.mkdtemp(prefix='mdscr-', dir=tmp_base())
+    try:
+        g = os.path.join(tmp, 'c')
+        shutil.copytree(gamedata(), g)
+        open(os.path.join(g, 'KEYFEED.COM'), 'wb').write(com)
+        print('rp: in DOS: MARTIAN.EXE %s, %d keys, the screen at each' % (s.get('args', ''), len(keys)))
+        secs = run_dosbox(g, ['KEYFEED.COM', ('MARTIAN.EXE ' + s.get('args', '')).strip(), 'echo done > DONE.TXT'],
+                          timeout)
+        n = names_in(g)
+        if secs is None or 'SCREENS.BIN' not in n:
+            sys.exit('rp: the DOS run did not finish (%s)' % ('timeout' if secs is None else 'no SCREENS.BIN'))
+        shutil.copy(os.path.join(g, n['SCREENS.BIN']), os.path.join(out, 'dos.bin'))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def martian_port(s, out, timeout=600):
+    """the MARTIAN.EXE session s in the port: its frames (--dump-screens) to OUT/port.bin"""
+    exe = port_build()
+    home = fresh_home(out)
+    pbin = os.path.join(out, 'port.bin')
+    a = ['--data', gamedata(), '--home', home, '--hidden', '--game-args', s.get('args', ''),
+         '--dump-screens', pbin] + martian_args(s)
+    print('rp: in the port (%s)' % exe)
+    r = run_port(exe, a, timeout)
+    port_log(out, r, home)
+    if r.returncode:
+        print('rp: the port exited with %d (%s)' % (r.returncode, os.path.join(out, 'port.log')))
+
+
+def martian_screens(out, name='_chargen', timeout=600):
+    """a MARTIAN.EXE session (tests/replay/sessions.toml: its keys, gap, date, time, tick and args;
+    [_chargen] by default) in DOS and in the port, the screen and DAC at each key it reads
+    (KEYFEED.COM's dump, the port's --dump-screens), compared frame by frame. Frames that differ go
+    to OUT as PNGs (the first four)."""
+    s = session(name, private=True)
+    out = os.path.abspath(out)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    martian_dos(s, out, timeout)
+    martian_port(s, out, timeout)
+    A, B = open(os.path.join(out, 'dos.bin'), 'rb').read(), open(os.path.join(out, 'port.bin'), 'rb').read()
+    na, nb = len(A) // FRAME, len(B) // FRAME
+    bad = []
+    for i in range(min(na, nb)):
+        fa, fb = A[i * FRAME:(i + 1) * FRAME], B[i * FRAME:(i + 1) * FRAME]
+        if fa != fb:
+            px = sum(1 for k in range(64000) if fa[k] != fb[k])
+            pal = sum(1 for k in range(64000, FRAME) if fa[k] != fb[k])
+            bad.append(i)
+            print('rp: frame %d differs: %d pixels, %d DAC bytes' % (i, px, pal))
+            if len(bad) <= 4:
+                frame_png(fa, os.path.join(out, 'frame%03d_dos.png' % i))
+                frame_png(fb, os.path.join(out, 'frame%03d_port.png' % i))
+    if na != nb:
+        print('rp: DOS has %d frames, the port %d' % (na, nb))
+    ok = not bad and na == nb and na > 0
+    print('rp: %s: %d frames, %s' % (name, na, 'identical to DOS' if ok else 'DIFFERENT from DOS'))
+    return 0 if ok else 1
+
+
 def suite(out, only=None, dos=False, timeout=1800):
     """every session of sessions.toml (not the _private ones) checked in the port against its DOS
     recording (build/rp/NAME/rec; made with check when missing, or always with dos): identical
@@ -567,6 +774,12 @@ def main():
     p.add_argument('--only', nargs='+'); p.add_argument('--dos', action='store_true'); p.add_argument('--timeout', type=int, default=1800)
     p = sub.add_parser('port-dgroup'); p.add_argument('--nm')
     sub.add_parser('port-build')
+    p = sub.add_parser('port-chargen'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'port-chargen'))
+    p.add_argument('--timeout', type=int, default=300)
+    p = sub.add_parser('port-switch'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'port-switch'))
+    p.add_argument('--timeout', type=int, default=300)
+    p = sub.add_parser('martian-screens'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'martian-screens'))
+    p.add_argument('--session', default='_chargen'); p.add_argument('--timeout', type=int, default=600)
     p = sub.add_parser('compare'); p.add_argument('a'); p.add_argument('b')
     p = sub.add_parser('show'); p.add_argument('state'); p.add_argument('pngdir', nargs='?')
     p = sub.add_parser('log'); p.add_argument('rec')
@@ -608,6 +821,12 @@ def main():
     if a.cmd == 'port-build':
         print(port_build())
         return 0
+    if a.cmd == 'port-chargen':
+        return port_chargen(a.out, a.timeout)
+    if a.cmd == 'port-switch':
+        return port_switch(a.out, a.timeout)
+    if a.cmd == 'martian-screens':
+        return martian_screens(a.out, a.session, a.timeout)
     if a.cmd == 'compare':
         return exhume('compare', a.a, a.b, '--same-build')
     if a.cmd == 'show':

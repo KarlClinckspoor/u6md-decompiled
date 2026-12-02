@@ -299,7 +299,11 @@ lines[] gets a pointer to each, then 0; returns the block*/
 			;
 		lines[i][-1] = 0;
 		lines[i]++;
+#ifdef __TURBOC__
 	} while((int32)FP_OFF(lines[i]) - FP_OFF(buf) < size);
+#else
+	} while((int32)(lines[i] - buf) < size);/*the host: FP_OFF of an arena pointer is normalised, not the offset in the block (which starts at a paragraph in DOS)*/
+#endif
 	lines[i] = 0;
 	return buf;
 }
