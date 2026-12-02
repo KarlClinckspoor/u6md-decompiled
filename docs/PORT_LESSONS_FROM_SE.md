@@ -104,6 +104,15 @@ Each of these let the port build, run and look right. Only a byte compare with D
   - SAVAGE.EXE's variables are kept through generated wrappers (`port/tools/gen_savage.py`).
 
   MD has the same two programs, so reuse the generator.
+- **Declarations that disagree between files.** GAME.EXE's C declares the library it shares with
+  the launcher with `int16` parameters, and the library defined them with `int`. Under Turbo C
+  both are 16 bits; on the host they are not. The Windows x64 convention leaves a 16-bit
+  argument's upper bits undefined. gcc and Linux clang widen it anyway, but Windows clang does
+  not. So `LZC_load` read a garbage index, and every conversation portrait lost its face, in that
+  one build of five. gcc's `-flto -Wlto-type-mismatch` lists every such pair. MD links the same
+  library: run it before the first session, and give the library's definitions the callers'
+  `int16`, which Turbo C compiles to the same bytes. It also argues for building with Windows
+  clang from the start.
 - **`printf` with a missing argument.** SAVAGE.EXE's in-progress message has a `%s` and no
   argument; DOS prints nothing there. The port passes `""`.
 
@@ -127,7 +136,9 @@ Each of these let the port build, run and look right. Only a byte compare with D
 - **Keep each session's expectation in `sessions.toml`** (`fix`, `ending`, `ending_fixed`).
   `rp.py suite` then replays every session in the port against its DOS recording. Fixes off, the
   port must match DOS. The session's own fix, and `--fixes all`, must make it differ. A session
-  that shows no fix must stay identical with every fix on. SE ends at 46 checks over 20 sessions.
+  that shows no fix must stay identical with every fix on. SE ends at 46 checks over 19 sessions.
+  The DOS results are then committed as digests (`tests/replay/golden/`, `rp.py golden`), so
+  `rp.py verify` and CI run every check without DOS.
 - **Fed keys and `getch`.** KEYFEED's gap counts `kbhit` polls. A key that the program reads with
   `getch` alone, as SAVAGE.EXE's main menu does, comes at once whatever its gap. That is right
   for the tests, but a live video needs the wait (`port/savage/srun.c` waits only under
