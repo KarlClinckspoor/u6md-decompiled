@@ -157,3 +157,42 @@ fix = "full-object-table"
 feed = 40
 setup = "fill 0x41 384 512 423 550 0; fill 0x41 256 512 285 541 0"
 keys = "space space space space ctrl+s y"
+
+# The ending (Phase G): the ruby slippers (0xc) readied, clicked twice already (quality 2). U, Tab,
+# the slot cursor left twice to the head and down to the feet (equipment column 1, row 2; row 3 is
+# the pack's), Enter: "You may use the ruby slippers to go home...", the Grand Finale's question,
+# Y: GameEnd's cut scene, then the exec to martian.exe ! where the session ends (HOOK_EXEC).
+[ending]
+feed = 40
+setup = "give avatar 0xc 1 2 equip"
+keys = "space space space space u tab left left down enter/100 space space space y space space space space space space space space space space space space space space space space space space space space space space space space space space space space"
+
+# Ranged attacks (Phase G): a rifle (0x2c, two-handed, readied) and 20 of its cartridges (0x3b).
+# A, the target cursor up, up, right (418,626: the couch), Enter: "Attack with rifle- couch.":
+# __TryHit, COMBAT_FireRangedWeapon, COMBAT_Missile with its returned target (missile tile 103h).
+[ranged]
+feed = 40
+setup = "give avatar 0x2c 1 0 0 equip; give avatar 0x3b 20"
+keys = "space space space space a up up right enter/100 space space space space space space space space space space space space"
+
+# The east-west seam (Phase G): the party at 1019,320 (open ground across x 1019..3) walks east
+# ten squares, across x 1023 to 0 (MapX 5), and back west eight: the 1,024-square wrap, the area
+# window and the chunk cache across the seam.
+[seam-east]
+feed = 40
+setup = "teleport 1019 320 0"
+keys = "space space space space right right right right right right right right right right left left left left left left left left space space ctrl+s y"
+
+# The north-west corner (Phase G): no square is passable across y 0, so the party stands at 3,2
+# (the room in the corner) and moves about: the window wraps north and west at once
+[seam-corner]
+feed = 40
+setup = "teleport 3 2 0"
+keys = "space space space space up left left left left right right right right right right down down space space ctrl+s y"
+
+# The M60 (0x139, readied) at the same couch: "Attack with M60 machine gun- couch.", through
+# COMBAT_FireM60 (no ammunition: MissileAmmo -3)
+[m60]
+feed = 40
+setup = "give avatar 0x139 1 0 0 equip"
+keys = "space space space space a up up right enter/100 space space space space space space space space space space space space"
