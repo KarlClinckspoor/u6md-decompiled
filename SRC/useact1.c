@@ -554,6 +554,11 @@ extern int16 TargetDist;/*distance of the last target (use.c)*/
 		if(IsNpcOnScreen(2)) {
 			TalkFlags[2] |= 4;
 			TALK_talkTo(npc, 2, 0);
+#ifndef __TURBOC__
+			if(MD_FIX(FIX_CABLE_SHOCK))
+				TalkFlags[2] &= ~4;/*clear the "shocked" flag only (the original keeps it alone)*/
+			else
+#endif
 			TalkFlags[2] &= 4;
 		}
 	} else {

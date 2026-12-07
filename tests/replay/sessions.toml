@@ -107,3 +107,16 @@ fix = "dismiss-active"
 feed = 40
 setup = "npc 2 commode 2; npc 3 commode 2"
 keys = "space space space space b space space t 2 space space space space t:wait enter space space space t:bye enter space space space space"
+
+# The cable shock (fix MD-005, cable-shock; FINDINGS useact1.c): the Avatar, without gloves, uses
+# pliers on a cable spool to a power cable (action 8, UseReplaceCable; all three in the inventory,
+# picked with the slot cursor; Enter with a gap, or the next prompt takes it too). Spector speaks
+# with his flag 4 set ("If you use rubber gloves...", and gives a pair); after it the game does
+# TalkFlags[2] &= 4 where &= ~4 was meant, wiping every other flag of his, flag 8 ("shocked
+# before") among them. The second shock: DOS gives the first speech and a second pair again; with
+# the fix "You really are a glutton for punishment."
+[cable-shock]
+fix = "cable-shock"
+feed = 40
+setup = "npc 0x73 talkflags |4; give avatar 0x35; give avatar 0xd7; give avatar 0xc7"
+keys = "space space space space u tab right enter/100 tab/100 right right enter/100 tab/100 left enter/100 space space space space space space u tab enter/100 tab/100 down left left enter/100 tab/100 up right right right enter/100 space space space space space space space space space space"

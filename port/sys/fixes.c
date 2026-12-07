@@ -7,5 +7,6 @@ const RtFlag rt_flags[FLAG_COUNT] = {
 	{"hazard-1hp", "MD-002", "the fire, frost, acid and bomb traps never kill (at 1 HP they killed half the time)"},
 	{"container-spill", "MD-003", "a body or bag that goes away leaves all it held (after a filled bag, the rest vanished)"},
 	{"dismiss-active", "MD-004", "dismissing a companion in combat keeps the turn with the right member"},
+	{"cable-shock", "MD-005", "after a cable shock Spector remembers it (and what else he knew)"},
 };
 const int rt_fix_count = FIX_COUNT, rt_flag_count = FLAG_COUNT;
