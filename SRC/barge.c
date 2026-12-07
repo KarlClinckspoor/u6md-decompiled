@@ -20,7 +20,7 @@
 
 /*OSI file routines (asm)*/
 extern int16 DOS_create(char far *);
-extern int32 DOS_write(int16, int32, int32, void far *);
+extern int32 DOS_write(int, int32, int32, void far *);/*int as the runtime's (runtime/wou/dosfile.c): clang for Windows leaves an int16 argument's upper bits undefined*/
 
 /*other modules*/
 extern char DirIncrX[8], DirIncrY[8];

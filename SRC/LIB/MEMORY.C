@@ -51,7 +51,7 @@ extern int32 HEAP_largestFree(void);
 }
 
 /* set up the heap(s) */
-/*C_2A04_003F*/int MEM_init(int flags)
+/*C_2A04_003F*/int MEM_init(int16 flags)
 {
 	if (flags & 4)
 		EMS_init();
@@ -67,7 +67,7 @@ extern int32 HEAP_largestFree(void);
 }
 
 /* give the heap(s) back */
-/*C_2A04_0076*/void MEM_shutdown(int flags)
+/*C_2A04_0076*/void MEM_shutdown(int16 flags)
 {
 	if (flags & 4)
 		EMS_shutdown();
@@ -82,7 +82,7 @@ extern int32 HEAP_largestFree(void);
 }
 
 /* allocate size bytes; NULL if there is not enough memory */
-/*C_2A04_00AA*/void far *MEM_alloc(int32 size, int flags)
+/*C_2A04_00AA*/void far *MEM_alloc(int32 size, int16 flags)
 {
 	void far *p;
 
@@ -165,7 +165,7 @@ extern int32 HEAP_largestFree(void);
 }
 
 /* the largest block that can be allocated */
-/*C_2A04_022F*/int32 MEM_largestFree(int flags)
+/*C_2A04_022F*/int32 MEM_largestFree(int16 flags)
 {
 	int32 ems;
 	int32 conv;

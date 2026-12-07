@@ -41,7 +41,7 @@ typedef void far *(*tLoader)(struct libfile *f, void far *out, int memflags, cha
    40h lzcLoader40, 80h lzcLoader80; C0h, or no other bit set, stored.
    Returns the data, NULL on an error (osiError: 8 the entry is empty, 4 no
    memory, or as LIB_open, LZC_decompress) */
-/*C_2AAA_000D*/void far * pascal LZC_loadType(char far *name, int index, void far *out, register int memflags, char far *work)
+/*C_2AAA_000D*/void far * pascal LZC_loadType(char far *name, int16 index, void far *out, register int16 memflags, char far *work)
 {
 	void far *p;
 	struct libfile f;
