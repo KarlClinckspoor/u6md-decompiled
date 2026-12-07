@@ -146,3 +146,14 @@ fix = "dream-date"
 feed = 40
 setup = "place 0xc4 417 627 0 3 21; place 0x1cd 0x34 0x26 3 0 0 0 status=0x24"
 keys = "space space space space u up enter/100 space space space space left space space space space space space ctrl+s y"
+
+# A full object table (fix MD-008, full-object-table; CODE_REVIEW CR-019, Savage Empire's SE-008):
+# 1,560 objects 41h filled into OBJBLKDE (then 2,031) and 900 into OBJBLKCE (then 1,149). The start
+# window loads CE, DE, CF and DF, more than the table's 2,815: DE is cut and CF and DF load
+# nothing. The game's own save (Ctrl+S, Y) writes them back: in DOS DE holds 1,666, CF and DF 0
+# (102 and 121 before). With the fix they keep 2,031, 102 and 121.
+[full-object-table]
+fix = "full-object-table"
+feed = 40
+setup = "fill 0x41 384 512 423 550 0; fill 0x41 256 512 285 541 0"
+keys = "space space space space ctrl+s y"

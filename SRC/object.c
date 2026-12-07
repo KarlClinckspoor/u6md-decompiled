@@ -1692,6 +1692,11 @@ extern unsigned char TalkFlags[];
 /*delete every "objblkXY.tmp" file flagged in ObjBlkTmpPending*/
 /*C_1B09_2CD2*/OBJ_DeleteTmpBlocks() {
 	int16 areaId;
+#ifndef __TURBOC__
+	void FixDropRest(void);
+
+	FixDropRest();/*fix (MD-008): a new or restored game reads every block again*/
+#endif
 
 	for(areaId = 0; areaId < (8*8 + 5); areaId ++) {
 		if(ObjBlkTmpPending[areaId]) {
@@ -1701,6 +1706,87 @@ extern unsigned char TalkFlags[];
 		}
 	}
 }
+
+#ifndef __TURBOC__
+/*fix (MD-008, CODE_REVIEW CR-019), Savage Empire's SE-008 and Ultima VI's CR-007: when the object
+  table fills up while a block loads, the original drops the rest of the block
+  (__ObjectsDeserialize), and the next unload or save writes the block without it: objects lost for
+  good. With the fix the records that do not fit stay aside, cut before a whole object (never
+  between a container and what it holds, whose CONTAINED index is that of its container in the
+  block), and the block's next write puts them back after its loaded objects*/
+#include <stdlib.h>
+#include <string.h>
+extern void plat_log(const char *fmt, ...);
+static unsigned char *FixRest[8*8 + 5];
+static int16 FixRestN[8*8 + 5];
+
+/*the number of the block's numObj records to load; the rest kept for block blockId*/
+static int16 FixKeepRest(int16 numObj, int16 blockId) {
+	int16 k, i, idx;
+	unsigned char *rec;
+
+	if(!MD_FIX(FIX_FULL_OBJECT_TABLE) || numObj <= FreeObjCount)
+		return numObj;
+	k = FreeObjCount;
+	while(k > 0 && (BLK_STATUS(k) & 0x18) == CONTAINED)
+		k --;
+	free(FixRest[blockId]);
+	FixRestN[blockId] = numObj - k;
+	FixRest[blockId] = malloc((size_t)(numObj - k) * 8);
+	memcpy(FixRest[blockId], (void *)&BLK_STATUS(k), (size_t)(numObj - k) * 8);
+	for(i = 0; i < numObj - k; i ++) {/*the containers' indexes, from the kept records' start*/
+		rec = FixRest[blockId] + i * 8;
+		if((rec[0] & 0x18) == CONTAINED) {
+			idx = (int16)(rec[1] | rec[2] << 8) - k;
+			rec[1] = (unsigned char)idx;
+			rec[2] = (unsigned char)(idx >> 8);
+		}
+	}
+	plat_log("fix full-object-table: %d objects of block %d kept in its file (the table is full)",
+		numObj - k, blockId);
+	return k;
+}
+
+/*the kept records of block blockId after the numObj entries of the objblk buffer; the new count*/
+static int16 FixPutRest(int16 numObj, int16 blockId) {
+	int16 i, idx, n;
+	unsigned char *rec;
+
+	if(!FixRest[blockId])
+		return numObj;
+	n = FixRestN[blockId];
+	if(numObj + n > 0x800) {
+		plat_log("fix full-object-table: block %d holds more than %d objects; %d lost",
+			blockId, 0x800, numObj + n - 0x800);
+		n = 0x800 - numObj;
+	}
+	for(i = 0; i < n; i ++) {
+		rec = FixRest[blockId] + i * 8;
+		if((rec[0] & 0x18) == CONTAINED) {
+			idx = (int16)(rec[1] | rec[2] << 8) + numObj;
+			rec[1] = (unsigned char)idx;
+			rec[2] = (unsigned char)(idx >> 8);
+		}
+		memcpy((void *)&BLK_STATUS(numObj + i), rec, 8);
+	}
+	plat_log("fix full-object-table: %d kept objects of block %d written back", n, blockId);
+	free(FixRest[blockId]);
+	FixRest[blockId] = 0;
+	FixRestN[blockId] = 0;
+	return numObj + n;
+}
+
+/*every block's kept records dropped (a new game, a restore)*/
+void FixDropRest(void) {
+	int16 i;
+
+	for(i = 0; i < 8*8 + 5; i ++) {
+		free(FixRest[i]);
+		FixRest[i] = 0;
+		FixRestN[i] = 0;
+	}
+}
+#endif
 
 /*write the numObj entries of the objblk buffer to __Tmp_file (whose
   letters were set by the caller): a word count then 8 bytes per object.
@@ -1713,6 +1799,9 @@ extern unsigned char TalkFlags[];
 	int16 i;
 	char savLetters[2], tmpLetters[2];
 
+#ifndef __TURBOC__
+	numObj = FixPutRest(numObj, areaId);/*fix (MD-008)*/
+#endif
 	ObjBlkTmpPending[areaId] = 1;
 	fd = OSI_create(__Tmp_file);
 	OSI_write(fd, 0, 2, &numObj);
@@ -1968,6 +2057,9 @@ extern unsigned char TalkFlags[];
 	if(numObj)
 		OSI_read(fd, -1, (int32)numObj << 3, ScratchBuf);
 	OSI_close(fd);
+#ifndef __TURBOC__
+	numObj = FixKeepRest(numObj, areaId);/*fix (MD-008)*/
+#endif
 	if(numObj)
 		__ObjectsDeserialize(numObj);
 }
@@ -2060,6 +2152,9 @@ extern unsigned char TalkFlags[];
 	if(numObj)
 		OSI_read(fd, -1, (int32)numObj << 3, ScratchBuf);
 	OSI_close(fd);
+#ifndef __TURBOC__
+	numObj = FixKeepRest(numObj, 8*8 + z - 1);/*fix (MD-008)*/
+#endif
 	if(numObj)
 		__ObjectsDeserialize(numObj);
 }

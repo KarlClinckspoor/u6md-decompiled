@@ -10,5 +10,6 @@ const RtFlag rt_flags[FLAG_COUNT] = {
 	{"cable-shock", "MD-005", "after a cable shock Spector remembers it (and what else he knew)"},
 	{"shop-wrap", "MD-006", "trade counts and prices do not wrap around (no cheap or vanishing purchases)"},
 	{"dream-date", "MD-007", "waking from the cliff dream keeps the calendar (the next morning, not 0/0/0)"},
+	{"full-object-table", "MD-008", "objects that do not fit the object table stay in their area's file, not lost"},
 };
 const int rt_fix_count = FIX_COUNT, rt_flag_count = FLAG_COUNT;

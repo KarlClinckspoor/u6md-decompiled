@@ -14,6 +14,7 @@ enum {
 	FIX_CABLE_SHOCK,        /* MD-005: Spector keeps his flags after the cable shock (&= ~4) */
 	FIX_SHOP_WRAP,          /* MD-006 (CR-007): talk numbers saturate, objects in amounts <= 255 */
 	FIX_DREAM_DATE,         /* MD-007 (CR-017): the cliff dream sets the wake date */
+	FIX_FULL_OBJECT_TABLE,  /* MD-008 (CR-019, SE-008): what does not fit the table stays in its file */
 	FIX_COUNT,
 	FLAG_COUNT = FIX_COUNT  /* no enhancements */
 };
