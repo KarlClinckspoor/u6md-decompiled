@@ -1042,8 +1042,19 @@ extern char far AarghMsg[];/*"Aargh!\n"*/
 		CON_printf("%s\n", GetObjectString(inner));
 		if((ObjStatus[obj] & 0x18) == 0)
 			MoveObj(inner, GetX(obj), GetY(obj), GetZ(obj));
+#ifndef __TURBOC__
+		/*fix (MD-001, CODE_REVIEW CR-004): a full pack (16 slots, the dreamstuff among them)
+		  refuses what it held, which then stays in the dreamstuff and goes with it: the M60 the
+		  dream needs is lost. With the fix it falls at the feet of whoever carries it*/
+		else if(InsertObj(inner, GetAssoc(obj), ObjStatus[obj] & 0x18) < 0 && MD_FIX(FIX_DREAMSTUFF)) {
+			for(npc = obj; ObjStatus[npc] & 0x18; npc = GetAssoc(npc))/*up to what is on the map*/
+				;
+			MoveObj(inner, GetX(npc), GetY(npc), GetZ(npc));
+		}
+#else
 		else
 			InsertObj(inner, GetAssoc(obj), ObjStatus[obj] & 0x18);
+#endif
 		DeleteObj(obj);
 		return;
 	} else {

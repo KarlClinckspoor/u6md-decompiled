@@ -62,3 +62,14 @@ keys = "space left left left left up up up up right right right right right righ
 [save]
 feed = 40
 keys = "space right right right down ctrl+s y left left"
+
+# Dreamstuff in a full pack (fix MD-001, dreamstuff; CODE_REVIEW CR-004): the Avatar carries the
+# pocketwatch, dreamstuff (14Bh) holding an M60 (139h) and 14 weapons, 16 items. Use, Tab (the slot
+# cursor on the first item), right (the dreamstuff), Enter: "You imagine an M60 machine gun", but
+# the full pack refuses it, it stays in the dreamstuff and goes with it. With the fix it falls at
+# the Avatar's feet (under the Avatar, so the game's save, Ctrl+S Y, shows where it is)
+[dreamstuff]
+fix = "dreamstuff"
+feed = 40
+setup = "give avatar 0x14b; put 0x139; give avatar 0x41; give avatar 0x42; give avatar 0x43; give avatar 0x44; give avatar 0x45; give avatar 0x46; give avatar 0x47; give avatar 0x48; give avatar 0x31; give avatar 0x32; give avatar 0x33; give avatar 0x34; give avatar 0x36; give avatar 0x37"
+keys = "space space space space u tab right enter space ctrl+s y"
