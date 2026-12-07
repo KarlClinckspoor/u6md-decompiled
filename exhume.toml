@@ -42,13 +42,14 @@ saves = ["SAVEGAME"]
 
 [replay.segments]
 # SEGS (rpgame.h): DGROUP, then the heap. DGROUP's paragraph in RGAME.MAP (its _DATA segment's
-# start, 341Dh since the port's STACK_JUNK lines of 2026-12 (CODE_REVIEW 6.1), 3419h since
-# rpgame.h's md_rp_open_in, 3416h before); it must follow the replay build.
+# start, 341Eh since the HOOK_EXEC calls before the game's own exits (sound.c, talk.c), 341Dh
+# since the port's STACK_JUNK lines of 2026-12 (CODE_REVIEW 6.1), 3419h since rpgame.h's
+# md_rp_open_in, 3416h before); it must follow the replay build.
 # The EXE's paragraphs, code and DGROUP (to the end of its stack, F400h bytes on), move with the
 # load segment. To be checked against the port (Phase D): VROOMM's overlay buffer sits between
 # the program and the heap.
-first_block_para = 0x341D
-exe_range = [0x0000, 0x435D]
+first_block_para = 0x341E
+exe_range = [0x0000, 0x435E]
 heap_block = 1
 
 # rpgame.h's sections: bytes that are the program's machinery or an interrupt's, not game state.

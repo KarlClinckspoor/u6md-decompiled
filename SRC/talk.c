@@ -891,6 +891,7 @@ returns 0:ok, 1:party is in a vehicle, 2:not in party*/
 			DrunkCounter ++;
 		break;
 		case 0xff:/*end of the game: back to DOS*/
+			HOOK_EXEC();/*the replay build and the port: a session ends here, before exit skips replay.c's last chunks (hookgame.h)*/
 			OBJ_DeleteTmpBlocks();
 			OSI_resetVideo();
 			MEM_shutdown(8);

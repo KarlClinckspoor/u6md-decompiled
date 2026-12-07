@@ -210,6 +210,24 @@ feed = 40
 setup = "place 0xc4 417 627 0 1 20; place 0xc4 416 628 0 2 20; place 0x1d0 420 628 0 0x44 0x30"
 keys = "space space space space u up enter/100 space space space space space space space space space space u left enter/100 space space space space space space space space space space space space space space space space space space ctrl+s y"
 
+# Death and resurrection (Phase G): the Avatar alone at 1 HP, out in the open (1016,315, as rest)
+# at 23:00, with the capsule door open (TalkFlags[0x10] & 0x10). The cold kills (not a trap:
+# hazard-1hp would save the Avatar there): PartyUnconscious ("Overcome by your wounds..."),
+# ResurrectParty ("You awaken back at the space capsule"), Dr. Blood's talk (bye), then turns by
+# the capsule.
+[revive]
+feed = 40
+setup = "party 1; teleport 1016 315 0; npc 1 hp 1; set Time_H 23; npc 0x10 talkflags |0x10"
+keys = "space space space space space space space space space space space space space space space space t:bye enter space space space space space space space space ctrl+s y"
+
+# The game over (Phase G): as revive with the capsule door shut. PartyUnconscious's end: the game
+# exits (exit(4)) after its HOOK_EXEC, where the session ends (without it, DOS's exit skipped
+# replay.c's last chunks and the port read a cut recording).
+[game-over]
+feed = 40
+setup = "party 1; teleport 1016 315 0; npc 1 hp 1; set Time_H 23"
+keys = "space space space space space space space space space space space space"
+
 # The M60 (0x139, readied) at the same couch: "Attack with M60 machine gun- couch.", through
 # COMBAT_FireM60 (no ammunition: MissileAmmo -3)
 [m60]

@@ -534,6 +534,7 @@ extern int16 MUS_LoadSongs();
 	}
 	if(!(TalkFlags[0x10] & 0x10)) {
 		/*the capsule door is not open: the end*/
+		HOOK_EXEC();/*the replay build and the port: a session ends here, before exit skips replay.c's last chunks (hookgame.h)*/
 		ShutdownSound();
 		OBJ_DeleteTmpBlocks();
 		MEM_shutdown(8);
