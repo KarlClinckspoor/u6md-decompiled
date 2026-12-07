@@ -228,6 +228,15 @@ reach, so there is one per code path that matters. A first list (SE ended at 19;
 Port against DOS on every one, in the five builds (Linux gcc and clang, Windows gcc and clang,
 macOS clang). Build Windows clang from the start: SE's declaration fault showed only there.
 
+Status (2026-12-07): 21 sessions, all identical to DOS in linux-gcc (`rp.py suite`: 71 checks).
+Besides smoke, talk, walk, save and the eight fix sessions: `ending`, `ranged` (a rifle), `m60`,
+`seam-east`, `seam-corner` (the wrap at 0,0, north and west), `rest` (the tent, the obelisk
+dream's level-up, the night's cold), `power` (both levers, two cut scenes, a jetter), `revive`
+and `game-over`. Not yet: the dream stages, belt, bridge, barge, survival (air, lamp fuel),
+use3, melee `combat`, a VARSTR conversation, ems-compact, longrun. The other builds wait for CI
+(Phase I). Found on the way: the modules' own driver macros crashed the port at the first combat
+(a92ff2a), and the game's own exits cut the recording (HOOK_EXEC, d66d400).
+
 ### Phase H. Fixes of the original's faults, 2-3 days
 
 Off by default, a few lines under `#ifndef __TURBOC__`, `MD_FIX(FIX_...)`, one session per fix
@@ -243,6 +252,10 @@ fixes on). **Test that a fault can happen before fixing it.** Candidates:
 
 Videos with `fixvideos.py` for each (fix off left, fix on right).
 
+Status (2026-12-07): eight fixes, MD-001 to MD-008 (`docs/port/FIXES.md`), each with its session;
+the CODE_REVIEW's critical and high findings are covered. Not yet: the medium ones (CR-009 to
+CR-012, CR-018) and `fixvideos.py`.
+
 ### Phase I. Goldens, CI, release, docs, 1-2 days
 
 `sessions.toml` expectations (`fix`, `ending`, `ending_fixed`); `rp.py suite`; DOS digests to
@@ -250,6 +263,13 @@ Videos with `fixvideos.py` for each (fix off left, fix on right).
 (`makebundle.sh`, `ci-fetch.sh`) and the five builds; the release workflow (`mdport-windows-x64.zip`,
 `-linux-x64.tar.gz`, `-macos-arm64.tar.gz`). Docs as SE's: `docs/port/PORT.md`, `BUILD.md`,
 `FIXES.md`, `MARTIAN.md`, `docs/REPLAY.md`, `port/RELEASE_NOTES.md`.
+
+Status (2026-12-07): goldens for the 21 sessions and `_chargen`'s screens (`tools/md/mdgolden.py`),
+`rp.py golden`, `rp.py verify` (53 checks, all passing, no DOS) and `--variant`; the workflows
+(`accuracy.yml`, `port-release.yml`), the bundle scripts and the docs are written. Not yet run:
+CI needs the secrets MD_ASSETS_DEPLOY_KEY and MD_ASSETS_AGE_KEY and the bundle, and the runtime
+submodule's commit (558b030) pushed to u6-runtime; the clang, ASan, Windows and macOS builds have
+not been tried.
 
 ## 3. Estimate
 

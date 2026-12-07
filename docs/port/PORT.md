@@ -1,0 +1,170 @@
+# Martian Dreams, native port (branch `portable`)
+
+*Worlds of Ultima: Martian Dreams* (Origin Systems, 1991) for Windows, Linux and macOS, on SDL2.
+The port compiles the game's own decompiled C: `GAME.EXE`'s (`SRC/`) and `MARTIAN.EXE`'s
+(`SRC_M/`: the title, the introduction, the main menu, character creation and the ending). These
+are the same files that still build byte-identical programs for DOS. The DOS pieces they need are
+rewritten in C under `port/` and in the shared runtime (`runtime/`, from Ultima VI's and Savage
+Empire's ports): the OSI assembly, the VGA and title graphics drivers, the AdLib music driver
+STRAX.DRV, DOS's files, memory and expanded memory. On top of the game there is a settings screen
+(F11).
+
+You need your own copy of Martian Dreams (the GOG version works). The port reads the game's files
+from its folder and never writes there.
+
+## Downloads
+
+Ready-made builds are on the repository's Releases page:
+- `mdport-windows-x64.zip`: `md.exe` with `SDL2.dll`. Unzip it and run `md.exe`. If the port
+  cannot find the game, it asks for the folder.
+- `mdport-linux-x64.tar.gz`: `md`, built on Ubuntu 22.04. It needs glibc 2.35 or newer and SDL2
+  (`sudo apt install libsdl2-2.0-0`).
+- `mdport-macos-arm64.tar.gz`: `md` with `libSDL2-2.0.0.dylib`, for Apple Silicon, macOS 11 and
+  later. The download is not signed by a registered developer, so macOS refuses to start it at
+  first. In Terminal, in the folder you unpacked it in:
+
+      xattr -dr com.apple.quarantine mdport-macos-arm64
+      ./mdport-macos-arm64/md --data "/path/to/Martian Dreams/MARTIAN"
+
+  (or allow it under System Settings, Privacy & Security, "Open Anyway", once for `md` and once
+  for `libSDL2-2.0.0.dylib`).
+
+## Playing
+
+`md --data FOLDER` the first time: the folder with `GAME.EXE`, `MARTIAN.EXE`, `MAPTILES.VGA`, ...
+(in the GOG release, the `MARTIAN` folder inside the game's folder). The port remembers it.
+Without `--data` it also looks in `MD_DATA`, the current folder, the folder of the executable, and
+the usual GOG folders on Windows.
+
+- **Home folder**: the settings (`mdport.cfg`), your saved game (`SAVEGAME/`) and the port's log
+  (`mdport.log`). It is `%APPDATA%\mdport` on Windows, `~/.local/share/mdport` on Linux and
+  `~/Library/Application Support/mdport` on macOS; `--home DIR` chooses another. The game's
+  writes go there, and files it has not written are read from the game folder, so the first
+  start uses the game's own saved game, as installed.
+- **The start**: as in DOS, the port starts with `MARTIAN.EXE`: the title and the introduction
+  (a key skips them), then the main menu. A new character goes on to the game. With the setting
+  "Main menu at start" off, or `--game`, the port goes straight to the game when the saved game
+  has a character. A saved game without one always goes back to the menu, as `GAME.EXE` does in
+  DOS.
+- **The ending** plays as in DOS, when the game runs `MARTIAN.EXE` for it, then the port exits.
+- **Music**: the AdLib music, through STRAX.DRV's AdLib driver in C (`runtime/wou/strax.c`) on an
+  emulated OPL chip (Nuked OPL3). The game needs expanded memory for its music, and the port
+  provides it, as a DOS machine with EMS does.
+- **Saving and loading** are the game's own: Ctrl+S saves (it asks first). Quitting or closing
+  the window does not save.
+- **F11**: the settings screen. The game is paused while it is open.
+  - Display: fullscreen (also Alt+Enter), window scale, 4:3 aspect, whole-number scaling.
+  - Sound: the sound effects and their volume; the music and its volume.
+  - Game: the game folder, the main menu at start.
+  - Fixes: each fix on or off (below).
+
+  To start over, use the main menu's character creation, as in DOS.
+
+## Fixes of the original's faults
+
+The port can fix eight faults of the original game. They are **off by default**, and off the port
+plays exactly as DOS does. Turn them on in the settings screen's Fixes tab (F11), with
+`--fixes all` or `--fixes NAME,NAME`, or with `fixes=` in `mdport.cfg`; `md --fixes list` lists
+them. The choice applies from the next start.
+
+| Name | What it fixes |
+|---|---|
+| `dreamstuff` | Dreamstuff used in a full pack destroys what it imagines (the M60 the dream needs, among others). |
+| `hazard-1hp` | A trap meant to leave its victim 1 HP kills about half the victims it finds at 1 HP. |
+| `container-spill` | A deleted container (a body left behind, a carried bag) loses most of what it holds, which turns up later inside an unrelated object. |
+| `dismiss-active` | Dismissing a companion in combat gives the turn to the wrong member, or to nobody. |
+| `cable-shock` | Replacing the power cable without gloves wipes Spector's other talk flags. |
+| `shop-wrap` | Numbers in conversations wrap at 16 bits: huge prices become small ones, and counts above 255 go wrong. |
+| `dream-date` | Waking from the cliff dream sets the calendar back to an old date, or to 0/0/0. |
+| `full-object-table` | Objects are lost for good when an area loads with the object table full. |
+
+What each one does, how it is built and how it is tested: [FIXES.md](FIXES.md).
+
+## Options
+
+    --data DIR          the game folder (remembered)
+    --home DIR          where settings and saved games go
+    --game              start with GAME.EXE (a saved game with a character), not MARTIAN.EXE
+    --fixes LIST        fix the original's faults: all, none, or names (--fixes list); off by default
+    --scale N, --fullscreen, --no-aspect, --no-integer, --no-audio
+    --screenshot FILE   write the screen as a BMP when the game ends
+    --video FILE        the session as a video with its music (needs ffmpeg, or MD_FFMPEG)
+    --help              every option, the test ones too
+
+## Building it yourself
+
+The port lives on the `portable` branch, with two submodules:
+
+    git clone --recursive -b portable https://github.com/KarlClinckspoor/u6md-decompiled
+    cd u6md-decompiled
+
+Linux (Debian/Ubuntu: `sudo apt install cmake ninja-build gcc libsdl2-dev`):
+
+    cmake -S port -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+    cmake --build build
+    ./build/md --data "/path/to/MARTIAN"
+
+macOS (Xcode's command line tools, and Homebrew: `brew install cmake ninja sdl2`): the same
+commands.
+
+Windows, with MSYS2 (MINGW64 shell: `pacman -S mingw-w64-x86_64-{gcc,cmake,ninja,SDL2}`): the
+same commands, then copy `SDL2.dll` from MSYS2's `mingw64/bin` next to `build/md.exe`.
+MSVC's own compiler does not take the game's C89; MinGW and clang do. Cross-compiling from Linux:
+[BUILD.md](BUILD.md).
+
+## How it is checked
+
+The port is proved equal to the original DOS program, not just tested by playing:
+- **21 recorded sessions** of `GAME.EXE` were recorded in DOS: walking, talking, saving, combat
+  with a rifle and the M60, traps, the power and the machinery, a jetter, resting with a level-up
+  and the cold of the night, death and resurrection, the game over, the edges of the map, the
+  ending, and one session for each fault a fix corrects. Each replays in the port with the same
+  game state, memory, screen and saved games as in DOS, at every step. A few masked ranges the
+  port has no counterpart for, such as Turbo C's run-time data, are left out of the comparison.
+- **MARTIAN.EXE**: character creation writes DOS's character byte for byte and shows DOS's
+  screens, frame by frame; the switch from `GAME.EXE` to `MARTIAN.EXE` and back works in one run.
+- **Builds**: both DOS programs still rebuild byte for byte from the same sources. CI
+  (`.github/workflows/accuracy.yml`) runs the checks on Linux (gcc, clang, and gcc with
+  AddressSanitizer), Windows (gcc, clang) and macOS.
+
+`python3 tools/md/rp.py verify` runs the checks against the stored DOS results
+(`tests/replay/golden/`), with no DOS needed; [docs/REPLAY.md](../REPLAY.md) describes the method
+and the tools.
+
+## CI
+
+`.github/workflows/accuracy.yml` has three jobs:
+- **build**: the port on Ubuntu (gcc, clang) and macOS. It needs no data, so forks' pull
+  requests run it too.
+- **gate**: `tools/md/mdbuild.py` for both programs on Ubuntu, with snap DOSBox-X.
+- **verify**: `rp.py verify` on Linux gcc, Linux clang, Linux with AddressSanitizer, macOS, and
+  Windows gcc and clang.
+
+The game is never in this repository. `gate` and `verify` take it from an encrypted bundle, as
+Ultima VI's and Savage Empire's CI do (exhume/docs/ci-bundle.md):
+- **The CI key:** `age-keygen -o md-ci-key.txt` makes one; `age-keygen -y md-ci-key.txt` prints
+  its public half.
+- **The bundle:** `MD_AGE_RECIPIENT=age1... sh tools/md/makebundle.sh` writes
+  `~/md-ci-assets.tar.gz.age`: your copy of the game, the original toolchain and the character
+  every session starts from, with SHA256SUMS, encrypted with age to that public key. Commit that
+  one file to the private storage repository (`tools/md/ci-fetch.sh`'s `MD_ASSETS_REPO`,
+  `KarlClinckspoor/u6port_testing` by default).
+- **The two secrets of this repository:** `MD_ASSETS_DEPLOY_KEY`, a read-only deploy key of the
+  storage repository, and `MD_ASSETS_AGE_KEY`, the whole age key file. Without them only `build`
+  runs.
+- **On the runner:** `tools/md/ci-fetch.sh` clones the storage repository with the deploy key,
+  trusting only the SSH host keys GitHub publishes, and deletes the key. Then
+  `tools/md/ci-assets.sh` decrypts the bundle, checks every file against SHA256SUMS, and puts
+  each where the tools expect it.
+
+`.github/workflows/port-release.yml` ("port builds") makes the downloads: Linux (Ubuntu 22.04,
+clang), Windows (MinGW, cross-compiled) and macOS (Apple Silicon, SDL2 built from source and
+shipped beside `md`). A `port-v*` tag publishes them as a release, with
+[port/RELEASE_NOTES.md](../../port/RELEASE_NOTES.md) as its text.
+
+## Not in this version
+
+- Sound cards other than the AdLib, and video modes other than VGA.
+- Recording every session (Ultima VI's port keeps a "black box" of each one); the port records
+  only test sessions (`--record`).
+- The medium- and low-severity findings of `docs/CODE_REVIEW.md` that no fix covers yet.
