@@ -253,7 +253,11 @@ extern int16 MapAnimEnabled;
 extern struct tSurface Screen;
 extern void far *ScreenParts;/*mdscreen.lzc entry 2: default command mark*/
 
+#ifdef __TURBOC__
 #define GR_DRAW_BITMAP(s,x,y,p,m)    (GrDriver.iii.ofs = 0x30, (*GrDriver.f)(s,x,y,p,m))
+#else
+#include "gr.h"/*the port: the driver is C*/
+#endif
 
 
 #define IN_VEHICLE (Active == PartySize)

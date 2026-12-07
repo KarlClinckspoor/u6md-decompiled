@@ -49,8 +49,12 @@ struct tSfxStep {
 };
 
 /*the graphic driver: GrDriver's offset selects the entry*/
+#ifdef __TURBOC__
 #define GR_SHUTDOWN()             (GrDriver.iii.ofs = 0x03, (*GrDriver.f)())
 #define GR_DRAW_BITMAP(s,a,b,p,c) (GrDriver.iii.ofs = 0x30, (*GrDriver.f)(s,a,b,p,c))
+#else
+#include "gr.h"/*the port: the driver is C*/
+#endif
 
 /*other game modules*/
 extern int16 MusicAdapter;/*1: AdLib or Roland, 0: none*/

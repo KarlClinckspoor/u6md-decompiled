@@ -102,9 +102,13 @@ extern int16 LinesBeforeMore;
 
 
 
+#ifdef __TURBOC__
 #define GR_SET_COLOR(c)              (GrDriver.iii.ofs = 0x06, (*GrDriver.f)(c))
 #define GR_FILL_RECT(x0,y0,x1,y1)    (GrDriver.iii.ofs = 0x12, (*GrDriver.f)(x0,y0,x1,y1))
 #define GR_DRAW_BITMAP(s,x,y,p,m)    (GrDriver.iii.ofs = 0x30, (*GrDriver.f)(s,x,y,p,m))
+#else
+#include "gr.h"/*the port: the driver is C*/
+#endif
 
 #define GetType(i) (ObjShapeType[i] & 0x3ff)
 #define GetFrame(i) (ObjShapeType[i] >> 10)
@@ -635,8 +639,12 @@ extern int16 LinesBeforeMore;
 	ShutdownSound();
 	MEM_shutdown(8);
 	UnhookAll();
+#ifdef __TURBOC__
 	GrDriver.iii.ofs = 3;
 	(*GrDriver.f)();
+#else
+	GR_SHUTDOWN();/*the port: the driver's entry 3 (gr.h)*/
+#endif
 	for(;;)
 		execl("martian.exe", "martian.exe", "!", 0L);
 }

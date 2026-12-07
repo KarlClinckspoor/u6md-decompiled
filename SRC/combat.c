@@ -262,7 +262,11 @@ extern unsigned char far *TileFlag;
 
 
 
+#ifdef __TURBOC__
 #define GR_DRAW_BITMAP(s,x,y,p,m)    (GrDriver.iii.ofs = 0x30, (*GrDriver.f)(s,x,y,p,m))
+#else
+#include "gr.h"/*the port: the driver is C (GrDriver is no function: beginning combat crashed)*/
+#endif
 
 #define TILE_AT(x, y) GetTileAtXYZ(x, y, MapZ)
 #define GetType(i) (ObjShapeType[i] & 0x3ff)

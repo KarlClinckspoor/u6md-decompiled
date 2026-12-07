@@ -505,13 +505,14 @@ def dgroup_para():
 
 
 def port_check(rec, out, timeout=1800):
-    """replays REC in the port and compares its dumps and saved game with the DOS recording's"""
+    """replays REC in the port and compares its dumps and saved game with the DOS recording's:
+    0 identical, 1 different, 2 the port failed (crashed, or wrote no STATE.OUT)"""
     seg = cfg().get('segments', {}).get('first_block_para')
     if dgroup_para() != seg:
         sys.exit('rp: RGAME.MAP\'s DGROUP is at %04Xh, exhume.toml\'s [replay.segments] first_block_para %s: '
                  'update it (and rp.py port-dgroup)' % (dgroup_para() or 0, '%04Xh' % seg if seg else 'unset'))
     if port_replay(rec, out, timeout):
-        return 1
+        return 2
     d = os.path.dirname(os.path.abspath(rec))
     print('== compare DOS %s, port %s' % (d, out))
     bad = exhume('compare', d, out) != 0
@@ -760,8 +761,7 @@ def suite(out, only=None, dos=False, timeout=1800):
             PORT_FIXES = fixes
             o = os.path.join(out, name, fixes or 'off')
             bad = port_check(rec, o, timeout)
-            ran = os.path.exists(os.path.join(o, 'STATE.OUT'))
-            ok = ran and (bad != 0 if expect_differ else bad == 0)
+            ok = bad != 2 and (bad == 1 if expect_differ else bad == 0)   # a crash is never "differs"
             results.append((name, '%s: %s' % (label, 'differs from DOS' if expect_differ else 'identical to DOS'), ok))
     PORT_FIXES = None
     print('\n== suite')

@@ -124,8 +124,12 @@ extern struct tClipInfo TextWindows[4];
 
 
 
+#ifdef __TURBOC__
 #define GR_SET_COLOR(c)              (GrDriver.iii.ofs = 0x06, (*GrDriver.f)(c))
 #define GR_FILL_RECT(x0,y0,x1,y1)    (GrDriver.iii.ofs = 0x12, (*GrDriver.f)(x0,y0,x1,y1))
+#else
+#include "gr.h"/*the port: the driver is C*/
+#endif
 
 #define GetType(i) (ObjShapeType[i] & 0x3ff)
 #define GetFrame(i) (ObjShapeType[i] >> 10)
