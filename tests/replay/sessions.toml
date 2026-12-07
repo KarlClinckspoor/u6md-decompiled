@@ -190,6 +190,26 @@ feed = 40
 setup = "teleport 3 2 0"
 keys = "space space space space up left left left left right right right right right right down down space space ctrl+s y"
 
+# Rest, level-up and the cold (Phase G): the Avatar alone (Spector would stand in the tent's way) at
+# 1016,315, clear ground, with 1,500 experience and a folded tent (0x6a, use action 0: UseBed). U,
+# the tent, "Rest until sunset? Y": REST_Command, the dream of the obelisks (REST_LevelUp), B, the
+# hours passing (HP 144 to 168), then night: "Avatar is freezing!" (with the NPCs mdsave's party
+# left in follow mode: "scientist", "young woman")
+[rest]
+feed = 40
+setup = "party 1; teleport 1016 315 0; npc 1 exp 1500; give avatar 0x6a"
+keys = "space space space space u tab right enter/100 space space y space space space b space space space space space space space space space space space space ctrl+s y"
+
+# The power and a jetter (Phase G): two levers (0xc4, quality 20: LeverMachinery) and a jetter
+# (0x1d0, quality 30h, quantity 44h as the game's own at OBJBLK*: delay 0, a jet of 3 east). U, up:
+# quantity 1, the underground power (MachineryOn, Cutscene2: "Stoker feeds the huge chunk of
+# coal..."); U, left: quantity 2, the surface power (LampsAtNight, Cutscene3: "You install it with
+# your pliers."). The turns after: PassTime's UpdateJet, TriggerJet (checked in the debug port).
+[power]
+feed = 40
+setup = "place 0xc4 417 627 0 1 20; place 0xc4 416 628 0 2 20; place 0x1d0 420 628 0 0x44 0x30"
+keys = "space space space space u up enter/100 space space space space space space space space space space u left enter/100 space space space space space space space space space space space space space space space space space space ctrl+s y"
+
 # The M60 (0x139, readied) at the same couch: "Attack with M60 machine gun- couch.", through
 # COMBAT_FireM60 (no ammunition: MissileAmmo -3)
 [m60]
