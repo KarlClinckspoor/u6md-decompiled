@@ -537,6 +537,17 @@ returns 0:ok, 1:party is in a vehicle, 2:not in party*/
 		strcpy(Names[i], Names[i + 1]);
 	}
 	PartySize --;
+#ifndef __TURBOC__
+	/*fix (MD-004, CODE_REVIEW CR-015), as Savage Empire's SE-006 and Ultima VI's CR-017: the
+	  member whose turn it is (Active, in combat) keeps it when an earlier member leaves; Active
+	  stayed, and pointed at the next member or past the party (IN_VEHICLE then true)*/
+	if(MD_FIX(FIX_DISMISS_ACTIVE)) {
+		if(Active > slot)
+			Active --;
+		if(Active >= PartySize)
+			Active = 0;
+	}
+#endif
 	NPCStatus[objNum] &= ~0x80;
 	if(GetAlignment(objNum) == GOOD)
 		SetAlignment(objNum, NEUTRAL);

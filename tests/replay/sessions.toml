@@ -95,3 +95,15 @@ fix = "container-spill"
 feed = 40
 setup = "npc 1 talkflags |0x40; place 0x155 419 628 0 1 0 local; put 0x50 open; put 0x41; close; put 0x42; put 0x43"
 keys = "space space space space altnum+214 t:1e0 enter t:274 enter t:0 enter space ctrl+s y"
+
+# Dismissing a member on a later member's turn (fix MD-004, dismiss-active; CODE_REVIEW CR-015,
+# Savage Empire's SE-006): Spector and Nellie in CMND mode (setup), so their turns wait for keys.
+# Combat (B); the Avatar and Spector pass; on Nellie's turn (Active 2) she talks to Spector (T, 2)
+# and says "wait": his script's LEAVEPARTY ("I'd rather not separate"), and he is out of the party
+# after. Active stays 2 = PartySize: the next prompts have no name (IN_VEHICLE). With the fix
+# Active is 1, Nellie's
+[dismiss-active]
+fix = "dismiss-active"
+feed = 40
+setup = "npc 2 commode 2; npc 3 commode 2"
+keys = "space space space space b space space t 2 space space space space t:wait enter space space space t:bye enter space space space space"

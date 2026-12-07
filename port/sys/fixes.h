@@ -10,6 +10,7 @@ enum {
 	FIX_DREAMSTUFF,         /* MD-001 (CR-004): dreamstuff used in a full pack drops what it held */
 	FIX_HAZARD_1HP,         /* MD-002 (CR-008): hazard 1CFh leaves a victim at 1 HP alive */
 	FIX_CONTAINER_SPILL,    /* MD-003 (CR-002, CR-003): a deleted container spills all it holds */
+	FIX_DISMISS_ACTIVE,     /* MD-004 (CR-015, SE-006): the member whose turn it is keeps it */
 	FIX_COUNT,
 	FLAG_COUNT = FIX_COUNT  /* no enhancements */
 };
