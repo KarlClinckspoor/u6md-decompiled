@@ -266,10 +266,10 @@ CR-012, CR-018) and `fixvideos.py`.
 
 Status (2026-12-07): goldens for the 21 sessions and `_chargen`'s screens (`tools/md/mdgolden.py`),
 `rp.py golden`, `rp.py verify` (53 checks, all passing, no DOS) and `--variant`; the workflows
-(`accuracy.yml`, `port-release.yml`), the bundle scripts and the docs are written. Not yet run:
-CI needs the secrets MD_ASSETS_DEPLOY_KEY and MD_ASSETS_AGE_KEY and the bundle, and the runtime
-submodule's commit (558b030) pushed to u6-runtime; the clang, ASan, Windows and macOS builds have
-not been tried.
+(`accuracy.yml`, `port-release.yml`), the bundle scripts and the docs are written. CI is green
+since 8783c56: the gate (snap DOSBox-X), and verify 53/53 in linux-gcc, linux-clang, linux-asan,
+mac-clang, win-gcc and win-clang. win-clang first failed 11 sessions with portraits: the library's
+int parameters where GAME.EXE passes int16, as SE's (2b133cc).
 
 ## 3. Estimate
 
