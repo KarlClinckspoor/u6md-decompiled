@@ -8,5 +8,5 @@ const struct md_dgs md_dgs_gfx[] = {
 };
 
 const struct dg_fn md_dgf_gfx[] = {
-	{(const void *)DiskConfirm, 0xDA0A, 0x000A},
+	{(const void *)DiskConfirm, 0xDA07, 0x0008},
 };

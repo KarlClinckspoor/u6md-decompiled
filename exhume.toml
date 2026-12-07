@@ -42,12 +42,13 @@ saves = ["SAVEGAME"]
 
 [replay.segments]
 # SEGS (rpgame.h): DGROUP, then the heap. DGROUP's paragraph in RGAME.MAP (its _DATA segment's
-# start, 3419h since rpgame.h's md_rp_open_in, 3416h before); it must follow the replay build.
+# start, 341Dh since the port's STACK_JUNK lines of 2026-12 (CODE_REVIEW 6.1), 3419h since
+# rpgame.h's md_rp_open_in, 3416h before); it must follow the replay build.
 # The EXE's paragraphs, code and DGROUP (to the end of its stack, F400h bytes on), move with the
 # load segment. To be checked against the port (Phase D): VROOMM's overlay buffer sits between
 # the program and the heap.
-first_block_para = 0x3419
-exe_range = [0x0000, 0x4359]
+first_block_para = 0x341D
+exe_range = [0x0000, 0x435D]
 heap_block = 1
 
 # rpgame.h's sections: bytes that are the program's machinery or an interrupt's, not game state.
@@ -318,7 +319,7 @@ why = "the module's string literals (Turbo C puts them in _DATA after its variab
 
 [[replay.mask]]
 section = "DATA"
-lo = 0x247C
+lo = 0x249E
 hi = 0x2802
 scope = "cross"
 why = "the module's string literals (Turbo C puts them in _DATA after its variables) and unnamed data; constant, and the port's literals are host memory"

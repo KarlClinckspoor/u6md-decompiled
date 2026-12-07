@@ -251,7 +251,10 @@ def main():
                 if ext == '.ASM' or tcc.has_inline_asm(path):
                     tasmorder.fix(path, obj)
                 elif ext == '.C':
-                    stuborder.fix(path, obj)
+                    # the replay object by the normal one's names: code under REPLAY (STACK_JUNK
+                    # and the hooks) moves its functions off the comment's offsets
+                    ref = os.path.join(s, mb + '.OBJ') if b == rb and rb != mb else None
+                    stuborder.fix(path, obj, ref if ref and os.path.exists(ref) else None)
         nfirst = len(first)
         normal = with_overlays([mb for f, mb, rb, ext in names], [f for f, mb, rb, ext in names], ovl_files)
         replay = with_overlays([rb for f, mb, rb, ext in names], [f for f, mb, rb, ext in names], ovl_files) + \

@@ -450,6 +450,9 @@ def port_dgroup(nmf=None):
     return 0
 
 
+PORT_FIXES = None      # rp.py port --fixes LIST, and suite: the port's fixes on in the replay
+
+
 def port_replay(rec, out, timeout=1800, stage=None, args=None):
     """replays REC (a RECORD.OUT of the replay DOS build) in the port (--dos-replay), from the
     saved game DOS ran it from: a fresh home folder with the game folder's SAVEGAME and the stage
@@ -472,7 +475,9 @@ def port_replay(rec, out, timeout=1800, stage=None, args=None):
     a = ['--data', gamedata(), '--home', home, '--hidden', '--dos-replay', os.path.abspath(rec)]
     if args:
         a += ['--game-args', args]
-    print('rp: replaying %s in the port (%s)' % (rec, exe))
+    if PORT_FIXES:
+        a += ['--fixes', PORT_FIXES]              # where no fix is reached the run stays DOS's
+    print('rp: replaying %s in the port (%s%s)' % (rec, exe, ', --fixes ' + PORT_FIXES if PORT_FIXES else ''))
     t0 = time.time()
     try:
         r = subprocess.run([exe] + a, capture_output=True, text=True, errors='replace', timeout=timeout, env=port_env())
@@ -725,8 +730,13 @@ def martian_screens(out, name='_chargen', timeout=600):
 
 def suite(out, only=None, dos=False, timeout=1800):
     """every session of sessions.toml (not the _private ones) checked in the port against its DOS
-    recording (build/rp/NAME/rec; made with check when missing, or always with dos): identical
-    dumps and saved games. Prints a table; returns 1 if anything differs"""
+    recording (build/rp/NAME/rec; made with check when missing, or always with dos), dumps and
+    saved games (docs/port/FIXES.md):
+      - fixes off: identical to DOS;
+      - the session's own fix (its `fix`), then --fixes all: the run differs from DOS, which is
+        how the session shows the fault; a session with no `fix`: identical with --fixes all too.
+    Prints a table; returns 1 if anything is not as expected"""
+    global PORT_FIXES
     out = os.path.abspath(out)
     sessions = {n: s for n, s in tomllib.load(open(SESSIONS, 'rb')).items() if not n.startswith('_')}
     results = []
@@ -741,8 +751,19 @@ def suite(out, only=None, dos=False, timeout=1800):
             results.append((name, 'DOS: recording and two replays identical', ok))
             if not ok:
                 continue
-        ok = port_check(rec, os.path.join(out, name), timeout) == 0
-        results.append((name, 'port: identical to DOS', ok))
+        fix = s.get('fix')
+        runs = [('fixes off', None, False)]
+        if fix:
+            runs.append(('--fixes ' + fix, fix, True))
+        runs.append(('--fixes all', 'all', bool(fix)))
+        for label, fixes, expect_differ in runs:
+            PORT_FIXES = fixes
+            o = os.path.join(out, name, fixes or 'off')
+            bad = port_check(rec, o, timeout)
+            ran = os.path.exists(os.path.join(o, 'STATE.OUT'))
+            ok = ran and (bad != 0 if expect_differ else bad == 0)
+            results.append((name, '%s: %s' % (label, 'differs from DOS' if expect_differ else 'identical to DOS'), ok))
+    PORT_FIXES = None
     print('\n== suite')
     for name, what, ok in results:
         print('%-24s %-46s %s' % (name, what, 'ok' if ok else 'FAILED'))
@@ -770,6 +791,7 @@ def main():
     p = sub.add_parser('stage'); p.add_argument('--session'); p.add_argument('--setup')
     p = sub.add_parser('replay'); p.add_argument('rec'); p.add_argument('out'); p.add_argument('--timeout', type=int, default=600)
     p = sub.add_parser('port'); p.add_argument('rec'); p.add_argument('out'); p.add_argument('--timeout', type=int, default=1800)
+    p.add_argument('--fixes', help='the port\'s fixes on (all, or names: docs/port/FIXES.md)')
     p = sub.add_parser('suite'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'suite'))
     p.add_argument('--only', nargs='+'); p.add_argument('--dos', action='store_true'); p.add_argument('--timeout', type=int, default=1800)
     p = sub.add_parser('port-dgroup'); p.add_argument('--nm')
@@ -813,6 +835,8 @@ def main():
     if a.cmd == 'replay':
         return replay(a.rec, a.out, a.timeout)
     if a.cmd == 'port':
+        global PORT_FIXES
+        PORT_FIXES = a.fixes
         return port_check(a.rec, a.out, a.timeout)
     if a.cmd == 'suite':
         return suite(a.out, a.only, a.dos, a.timeout)

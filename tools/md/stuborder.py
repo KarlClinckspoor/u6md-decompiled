@@ -44,10 +44,36 @@ def _record(t, body):
     return bytes([t]) + struct.pack('<H', L) + body + bytes([(-(t + (L & 0xFF) + (L >> 8) + sum(body))) & 0xFF])
 
 
-def fix(src, obj):
+def _pubs(obj):
+    """an object's publics: [(group, segment, name, offset, type)], the code segments' indices"""
+    code = {i for i, s in enumerate(omf.parse_obj(obj).segs) if s is not None and s.cls == 'CODE'}
+    d, pubs, p = open(obj, 'rb').read(), [], 0
+    while p < len(d):
+        t, ln = d[p], struct.unpack_from('<H', d, p + 1)[0]
+        if t == 0x90:
+            rec = d[p + 3:p + 2 + ln]
+            grp, i = _index(rec, 0)
+            seg, i = _index(rec, i)
+            while i < len(rec):
+                n = rec[i]
+                pubs.append((grp, seg, rec[i + 1:i + 1 + n], struct.unpack_from('<H', rec, i + 1 + n)[0]))
+                _, i = _index(rec, i + 3 + n)
+        p += 3 + ln
+    return pubs, code
+
+
+def fix(src, obj, ref=None):
+    """REF: the normal build's object of the same file, whose offsets the comment gives: the
+    replay build's object (rpbuild.py), where code under REPLAY moves the functions, takes the
+    order of its publics by name from it"""
     order = wanted_order(src)
     if not order:
         return
+    names = None
+    if ref:
+        rpubs, rcode = _pubs(ref)
+        rrank = {o: k for k, o in enumerate(order)}
+        names = {x[2]: rrank[x[3]] for x in rpubs if x[1] in rcode and x[3] in rrank}
     code = {i for i, s in enumerate(omf.parse_obj(obj).segs) if s is not None and s.cls == 'CODE'}
     d = open(obj, 'rb').read()
     recs, pubs, p = [], [], 0
@@ -73,12 +99,18 @@ def fix(src, obj):
         p += 3 + ln
     if recs.count('PUB') != 1:
         raise SystemExit('%s: PUBDEF records not together' % obj)
-    rank = {o: k for k, o in enumerate(order)}
     mine = [x for x in pubs if x[1] in code]
-    left = [x for x in mine if x[3] not in rank]
-    if left:
-        raise SystemExit('%s: stub order lacks %s' % (src, ' '.join('%04X' % x[3] for x in left)))
-    new = [x for x in pubs if x[1] not in code] + sorted(mine, key=lambda x: -rank[x[3]])
+    if names is not None:
+        left = [x for x in mine if x[2] not in names]
+        if left:
+            raise SystemExit('%s: publics not in the normal build\'s %s' % (obj, ' '.join(x[2].decode() for x in left)))
+        new = [x for x in pubs if x[1] not in code] + sorted(mine, key=lambda x: -names[x[2]])
+    else:
+        rank = {o: k for k, o in enumerate(order)}
+        left = [x for x in mine if x[3] not in rank]
+        if left:
+            raise SystemExit('%s: stub order lacks %s' % (src, ' '.join('%04X' % x[3] for x in left)))
+        new = [x for x in pubs if x[1] not in code] + sorted(mine, key=lambda x: -rank[x[3]])
     body = b''.join(_record(0x90, _enc_index(g) + _enc_index(s) + bytes([len(n)]) + n + struct.pack('<H', o) +
                             _enc_index(ty)) for g, s, n, o, ty in new)
     open(obj, 'wb').write(b''.join(body if r == 'PUB' else r for r in recs))
