@@ -775,6 +775,30 @@ resume afterwards*/
 /*execute one opcode (already read) of a statement;
 objNum is the npc being talked to.
 returns 0:ok, 1:syntax error, -1:unknown opcode*/
+#ifndef __TURBOC__
+/*the port's fix shop-wrap (MD-006, CODE_REVIEW CR-007): a script value stored saturated at 16 bits,
+  not wrapped (a price of 65550 is not 14)*/
+static int16 md_sat16(long v) {
+	return v > 0x7fff ? 0x7fff : v < -0x8000 ? -0x8000 : (int16)v;
+}
+
+/*and TAKEOBJ/GIVEOBJ of more than 255 objects in amounts of at most 255, the quantity never running
+  into the quality byte; none for a negative count. Sets #T as OP_GIVEOBJ does (1: one failed)*/
+static void md_talk_objs(int take, int16 npc, int16 type, int16 quality, int16 n) {
+	int16 k, failed = 0;
+
+	for(; n > 0; n -= k) {
+		k = n > 0xff ? 0xff : n;
+		if(take)
+			TakeObj(npc, type, QualQuan(quality, k));
+		else if(GiveObj(npc, type, QualQuan(quality, k)) == -1)
+			failed = 1;
+	}
+	if(!take)
+		VarInt['T' - 0x37] = failed;
+}
+#endif
+
 /*C_2F88_110A*/execute_op(unsigned char opcode, int16 objNum) {
 	register int16 tmp;
 	uint32 gotoAddr;
@@ -829,6 +853,11 @@ returns 0:ok, 1:syntax error, -1:unknown opcode*/
 				*pArrayElem = parse_factor();
 			} else if(varType == OP_VARINT) {
 				pVarInt = VarInt + varIdx;
+#ifndef __TURBOC__
+				if(MD_FIX(FIX_SHOP_WRAP))
+					*pVarInt = md_sat16(parse_factor());/*the host's parse_factor returns an int: the whole value*/
+				else
+#endif
 				*pVarInt = parse_factor();
 			} else {/*String affectation*/
 				pStr = VarStr[varIdx];
@@ -891,6 +920,12 @@ returns 0:ok, 1:syntax error, -1:unknown opcode*/
 			arg1 = parse_factor();
 			arg2 = parse_factor();
 			arg3 = parse_factor();
+#ifndef __TURBOC__
+			if(MD_FIX(FIX_SHOP_WRAP) && (arg3 > 0xff || arg3 < 0)) {
+				md_talk_objs(opcode == OP_TAKEOBJ, arg0, arg1, arg2, arg3);
+				break;
+			}
+#endif
 			if(opcode == OP_TAKEOBJ) {
 				TakeObj(arg0, arg1, QualQuan(arg2, arg3));
 			} else {

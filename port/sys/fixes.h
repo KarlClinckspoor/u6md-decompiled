@@ -12,6 +12,7 @@ enum {
 	FIX_CONTAINER_SPILL,    /* MD-003 (CR-002, CR-003): a deleted container spills all it holds */
 	FIX_DISMISS_ACTIVE,     /* MD-004 (CR-015, SE-006): the member whose turn it is keeps it */
 	FIX_CABLE_SHOCK,        /* MD-005: Spector keeps his flags after the cable shock (&= ~4) */
+	FIX_SHOP_WRAP,          /* MD-006 (CR-007): talk numbers saturate, objects in amounts <= 255 */
 	FIX_COUNT,
 	FLAG_COUNT = FIX_COUNT  /* no enhancements */
 };

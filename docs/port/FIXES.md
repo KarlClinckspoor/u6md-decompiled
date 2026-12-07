@@ -25,6 +25,7 @@ fix, so the gate and the replay build are unchanged.
 | `container-spill` | MD-003 (CR-002, CR-003) | A container that is deleted spills what it holds: onto its square when it lies on the map, into its owner otherwise (`SRC/object.c`, DeleteObj). The loop walks the contents with `FindInv`/`NextInv`, whose one cursor the things it calls move: `MoveObj` of a filled bag leaves it on a map object, which ends the loop, and `InsertObj` walks the owner's inventory, leaving it at the end. What comes after is not spilled: it stays linked as the contents of the freed slot, out of the world, and becomes the contents of whatever takes the slot next. A body holding a filled bag, deleted when the party walks away from it (local objects), loses everything after the bag; a carried container that is deleted keeps only its first item. What the owner refuses (16 items, too heavy) is lost the same way. | Everything is spilled. What the owner refuses falls on the map where the owner is. (The canal worm's own loop, which swallows a body's contents, is left as it is.) |
 | `dismiss-active` | MD-004 (CR-015; SE-006, U6 CR-017) | Dismissing a companion during combat leaves the index of the member whose turn it is (`Active`) where it was (`SRC/talk.c`, LeaveParty): it then points at the next member, or past the party, where the game takes the party for one in a vehicle (`IN_VEHICLE`): prompts with no name, and a `join` refused. LEAVEPARTY is in the scripts of Spector, Dibbs and Sherman. | The member whose turn it is keeps it. |
 | `cable-shock` | MD-005 (FINDINGS, useact1.c) | When the Avatar replaces the power cable without rubber gloves, Spector is told with his talk flag 4 set and afterwards the game does `TalkFlags[2] &= 4` (`SRC/useact1.c`, UseReplaceCable) where `&= ~4` was meant: every other flag of his is wiped (flag 8, shocked before; the flags of the stolen phlogistonite and of meeting him) and flag 4 stays. | Only flag 4 is cleared. |
+| `shop-wrap` | MD-006 (CR-007) | A number typed in a conversation wraps at 16 bits (`SRC/objcmd.c`, ParseNumberInput), a value a script computes is cut to 16 bits when stored (`SRC/talkdr.c`, LET), and TAKEOBJ/GIVEOBJ pack the count into the quantity byte of quality << 8 \| quantity: a price of 65550 oxium is 14, a price of 256 or more looks for oxium of another quality and takes nothing, and more than 255 objects come as a few of another quality. Every sale block of the scripts works this way. | Typed numbers and stored values saturate at 32767 (a huge price is not affordable); counts above 255 are taken and given in amounts of at most 255 (a negative count does nothing). |
 
 ## How each is tested
 
@@ -45,6 +46,7 @@ then checks, for each session:
 | `container-spill` | A local body at 419,628 holds a bag (holding 41h), then 42h and 43h. The party teleports 63 squares east (a debug key) and saves. DOS's saved game: the bag at 419,628, and 42h and 43h saved as the contents of an unrelated object (type 198h at 489,609). With the fix all of them lie at 419,628. |
 | `dismiss-active` | Spector and Nellie in CMND mode. Combat; on Nellie's turn she talks to Spector and says "wait" (his script's LEAVEPARTY, then a JOIN). DOS: the following prompts have no name, and Spector is out of the party (his JOIN refused: the party "is in a vehicle"). With the fix: "Nellie Bly>" keeps the turn, and Spector is back, last. |
 | `cable-shock` | Pliers, a cable spool and a power cable in the Avatar's inventory, the cable fault set (TalkFlags[0x73] & 4). The Avatar replaces the cable twice. DOS: both times Spector gives his first speech ("If you use rubber gloves...") and a pair of gloves. With the fix the second time: "You really are a glutton for punishment." |
+| `shop-wrap` | At Calamity Jane's post with 750 oxium: brown berries, 1311 sets, then 13 sets. DOS: "She takes 14 oxium rocks from you and gives you 26220 brown berries" (108 of quality 66h), then "650 ... 260" taking nothing and giving 4 of quality 1. With the fix: "You can't afford 26220 berries", then 650 oxium for 255 + 5 berries. |
 
 ## Not fixed
 
@@ -56,3 +58,11 @@ Changes that are not corrections of a fault are left out, even where another eng
   tables (`WeaponTypes`, `WeaponDamages`): they were never weapons. That is Nuvie's only deliberate
   change for Martian Dreams found; its dreamstuff (`usecode.lua`, use_dreamstuff) moves the thing
   into the holder without a check, as the original does.
+
+Faults that normal play cannot reach are left as they are in the port too:
+
+- `Talents` has 16 entries (`SRC/gamestat.c`), and the party list (`SRC/status.c`, STAT_ShowParty),
+  the reach of a use or a get and the other `Talents[Party[Active]]` tests index it with the NPC's
+  number. Only NPCs 2-6 ever join, so it stays in bounds; a party member from NPC 16 up (a saved game
+  edited with `mdsave.py party`) reads past the block: DOS reads `Sfx` there, the port other memory,
+  and the party list's talent marks differ (found while the shop-wrap session was written).

@@ -120,3 +120,18 @@ fix = "cable-shock"
 feed = 40
 setup = "npc 0x73 talkflags |4; give avatar 0x35; give avatar 0xd7; give avatar 0xc7"
 keys = "space space space space u tab right enter/100 tab/100 right right enter/100 tab/100 left enter/100 space space space space space space u tab enter/100 tab/100 down left left enter/100 tab/100 up right right right enter/100 space space space space space space space space space space"
+
+# Shop counts wrap (fix MD-006, shop-wrap; CODE_REVIEW CR-007): the party at Calamity Jane's post,
+# south of her (NPC 27 at 658,564; her flag 1, met, skips the greeting), 750 oxium in three
+# stacks; T, up. BUY, BERRIES, BROWN, 1311 sets (no key between BROWN's Enter and the number: a
+# space would go into the line, and " 1311" reads as 0). DOS: #1 := 50 * 1311 = 65550 is stored as
+# 14 and #0 := 20 * 1311 = 26220 (0x666C) given as 108 berries of quality 0x66: "She takes 14 oxium
+# rocks from you and gives you 26220 brown berries." Then Y, BERRIES, BROWN, 13 sets: 650 oxium
+# (0x28A: quality 2, 138, so none is taken) for 260 berries (0x104: 4 of quality 1). Saved after
+# BYE: oxium 236+250+250, berries 666Ch and 0104h. With the fix the first is "You can't afford"
+# (#1 saturates at 32767) and the second takes 650 and gives 255 + 5 berries.
+[shop-wrap]
+fix = "shop-wrap"
+feed = 40
+setup = "teleport 658 565 0; npc 27 talkflags |1; give avatar 131 250; give avatar 131 250; give avatar 131 250"
+keys = "space space space space t up enter space space space space t:buy enter space space t:berr enter space space t:brow enter t:1311 enter space space space space y space space t:berr enter space space t:brow enter t:13 enter space space space space n t:bye enter space space space space ctrl+s y"

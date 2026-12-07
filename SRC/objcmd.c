@@ -364,6 +364,12 @@ extern int16 SelectionIsDark;
 	value = 0;
 	for(i = 0; i < strlen(str); i ++) {
 		if(str[i] >= '0' && str[i] <= '9') {
+#ifndef __TURBOC__
+			if(MD_FIX(FIX_SHOP_WRAP) && value > (0x7fff - (str[i] - '0')) / 10) {
+				value = 0x7fff;/*the port's fix shop-wrap: saturate, not wrap*/
+				continue;
+			}
+#endif
 			value = value * 10 + (str[i] - '0');
 			continue;
 		}

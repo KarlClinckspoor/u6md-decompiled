@@ -8,5 +8,6 @@ const RtFlag rt_flags[FLAG_COUNT] = {
 	{"container-spill", "MD-003", "a body or bag that goes away leaves all it held (after a filled bag, the rest vanished)"},
 	{"dismiss-active", "MD-004", "dismissing a companion in combat keeps the turn with the right member"},
 	{"cable-shock", "MD-005", "after a cable shock Spector remembers it (and what else he knew)"},
+	{"shop-wrap", "MD-006", "trade counts and prices do not wrap around (no cheap or vanishing purchases)"},
 };
 const int rt_fix_count = FIX_COUNT, rt_flag_count = FLAG_COUNT;
