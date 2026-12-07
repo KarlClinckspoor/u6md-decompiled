@@ -1077,6 +1077,27 @@ extern unsigned char TalkFlags[];
 	if(StatusDisplay == 0x92 && OBJ_IsInside(objNum, Party[StatusMember]))
 		StatusDirty = 1;
 	objTyp = GetType(objNum);
+#ifndef __TURBOC__
+	/*fix (MD-003, CODE_REVIEW CR-002, CR-003): FindInv/NextInv share one cursor with what the
+	  loop calls. MoveObj of a filled bag leaves it on a map object, ending the loop; InsertObj's
+	  OBJ_InvSlotsUsed walks the owner's inventory and leaves it at -1. Either way what follows
+	  is not spilled: it stays linked as the contents of a freed slot, lost (and given to the
+	  slot's next object). A refused InsertObj loses the thing too. With the fix the loop takes
+	  the first content again each time, every turn removing one, and what the owner refuses
+	  falls to the map where the owner is*/
+	if(MD_FIX(FIX_CONTAINER_SPILL) && IsContainerType(objTyp)) {
+		while((content = FindInv(objNum)) >= 0) {
+			LastSpilledObj = content;
+			if(GetCoordUse(objNum) == LOCXYZ) {
+				MoveObj(content, GetX(objNum), GetY(objNum), GetZ(objNum));
+			} else if(InsertObj(content, GetAssoc(objNum), GetCoordUse(objNum)) < 0) {
+				for(prev = objNum; GetCoordUse(prev) != LOCXYZ; prev = GetAssoc(prev))
+					;
+				MoveObj(content, GetX(prev), GetY(prev), GetZ(prev));
+			}
+		}
+	} else
+#endif
 	/*spill the contents*/
 	for(content = FindInv(objNum); content >= 0; content = NextInv()) {
 		LastSpilledObj = content;

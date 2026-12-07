@@ -22,6 +22,7 @@ fix, so the gate and the replay build are unchanged.
 |---|---|---|---|
 | `dreamstuff` | MD-001 (CR-004) | Dreamstuff (type 14Bh) used in a full pack imagines what it holds ("You imagine an M60 machine gun") and puts it in the pack. A pack with 16 items, the dreamstuff among them, refuses it (`SRC/useact2.c`, UseDreamstuff; `InsertObj`'s result is not checked). The thing stays in the dreamstuff, which is deleted with it: the M60 that the hoard gives once, and that the dream needs against Raxachk, is gone. | What the pack refuses falls at the feet of whoever carries the dreamstuff. |
 | `hazard-1hp` | MD-002 (CR-008) | The traps (object 1CFh: fire, frost, fire bomb, fragmentation bomb, steam jet, heat ray, freeze ray, acid) do `OSI_rand(1, HP - 2)` damage, meant to leave the victim 1 HP. The guard before it tests NPC 0's hit points instead of the victim's (`SRC/gameloop.c`, TerrainDamage), so a victim at 1 HP gets `OSI_rand(1, -1)`: the bounds are compared unsigned and swapped, the draw goes up to FFFFh, and about half the draws kill. | A victim with less than 2 HP takes nothing from the trap, as the guard meant. |
+| `container-spill` | MD-003 (CR-002, CR-003) | A container that is deleted spills what it holds: onto its square when it lies on the map, into its owner otherwise (`SRC/object.c`, DeleteObj). The loop walks the contents with `FindInv`/`NextInv`, whose one cursor the things it calls move: `MoveObj` of a filled bag leaves it on a map object, which ends the loop, and `InsertObj` walks the owner's inventory, leaving it at the end. What comes after is not spilled: it stays linked as the contents of the freed slot, out of the world, and becomes the contents of whatever takes the slot next. A body holding a filled bag, deleted when the party walks away from it (local objects), loses everything after the bag; a carried container that is deleted keeps only its first item. What the owner refuses (16 items, too heavy) is lost the same way. | Everything is spilled. What the owner refuses falls on the map where the owner is. (The canal worm's own loop, which swallows a body's contents, is left as it is.) |
 
 ## How each is tested
 
@@ -39,6 +40,7 @@ then checks, for each session:
 |---|---|
 | `dreamstuff` | The Avatar with the pocketwatch, dreamstuff holding an M60 and 14 weapons uses the dreamstuff and saves. DOS's saved game has no M60 anywhere; with the fix it lies at 417,628,0, the Avatar's square. |
 | `hazard-1hp` | An acid trap under Spector, at 1 HP; the party passes. DOS: "Acid! Spector falls!" on the first turn. With the fix he lives on at 1 HP (Nellie, who steps onto the trap later, is left at 2 HP of 52, as the trap means). |
+| `container-spill` | A local body at 419,628 holds a bag (holding 41h), then 42h and 43h. The party teleports 63 squares east (a debug key) and saves. DOS's saved game: the bag at 419,628, and 42h and 43h saved as the contents of an unrelated object (type 198h at 489,609). With the fix all of them lie at 419,628. |
 
 ## Not fixed
 

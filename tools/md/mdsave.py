@@ -27,14 +27,17 @@ to OUTDIR's SAVEGAME/ (default: DIR's), only the files that changed. Each COMMAN
                                 a new item (object type TYPE, 0..3FFh) in WHO's inventory;
                                 equip readies it
     unequip WHO TYPE            WHO's readied item of TYPE back to the inventory
-    place TYPE X Y Z [QUANTITY [QUALITY [FRAME]]] [behind]
+    place TYPE X Y Z [QUANTITY [QUALITY [FRAME]]] [behind] [local]
                                 a new object on the map, in front of the objects on that tile
+                                (local: flagged 20h, deleted when the party is 20 squares away)
     fill TYPE X0 Y0 X1 Y1 Z [QUANTITY [QUALITY [FRAME]]]
                                 place on every tile of a rectangle (a crowded area)
     map X Y Z [R]               the terrain around a place (. passable, ~ water, # not)
     count X Y Z                 the number of objects in the area file of a place
-    put TYPE [QUANTITY [QUALITY [FRAME]]]
-                                a new item inside the item the last give or place made
+    put TYPE [QUANTITY [QUALITY [FRAME]]] [open]
+                                a new item inside the item the last give or place made, after
+                                what it holds; open: the next puts go inside the new item
+    close                       the next puts go into what holds the last put ... open's item
 
 WHO is an NPC number (1 is the Avatar), `avatar`, or a party member's name. Numbers may be
 hex (0x...).
@@ -75,6 +78,7 @@ NAME_SLOTS, PARTY_MAX = 16, 8
 EGG = 0x1D2                                # egg.c's object type
 
 LOCXYZ, CONTAINED, INVEN, EQUIP = 0, 8, 0x10, 0x18
+LOCAL = 0x20                               # object.c's IsLocal: OBJ_PurgeFarLocals deletes it far away
 
 
 def num(s):
@@ -468,6 +472,9 @@ class Save:
         area file of that place, in front of the objects already on that tile as the game's
         AddMapObj puts one; behind: after them instead"""
         rest = list(rest)
+        local = 'local' in rest
+        if local:
+            rest.remove('local')
         behind = bool(rest) and rest[-1] == 'behind'
         if behind:
             rest.pop()
@@ -475,7 +482,7 @@ class Save:
         x, y, z = num(x), num(y), num(z)
         name = area_file(x, y, z)
         a = self.area(name)
-        o = self.item(LOCXYZ, typ, quantity, quality, frame, raw_coord(x, y, z))
+        o = self.item(LOCXYZ | (LOCAL if local else 0), typ, quantity, quality, frame, raw_coord(x, y, z))
         self.insert(a, [[o]], in_front=not behind)
         self.last = (name, o)
         self.changed.add(name)
@@ -492,7 +499,14 @@ class Save:
         name = area_file(num(x), num(y), num(z))
         print('%s: %d objects' % (name, len(self.area(name).objs)))
 
-    def cmd_put(self, typ, quantity='1', quality='0', frame='0'):
+    def cmd_put(self, typ, *rest):
+        """put TYPE [QUANTITY [QUALITY [FRAME]]] [open]: open makes the new item the one the next
+        puts go into, until a close"""
+        rest = list(rest)
+        opening = bool(rest) and rest[-1] == 'open'
+        if opening:
+            rest.pop()
+        quantity, quality, frame = (rest + ['1', '0', '0'][len(rest):])[:3]
         if not getattr(self, 'last', None):
             sys.exit('mdsave: put: no give or place before it to put into')
         name, box = self.last
@@ -504,6 +518,14 @@ class Save:
             i += 1
         a.objs[i:i] = [o]
         self.changed.add(name)
+        if opening:
+            self.last = (name, o)
+
+    def cmd_close(self):
+        """close: the next puts go into what holds the item the last put ... open made"""
+        if not getattr(self, 'last', None) or not self.last[1].parent:
+            sys.exit('mdsave: close: no put ... open before it')
+        self.last = (self.last[0], self.last[1].parent)
 
     @staticmethod
     def _inside(o, box):

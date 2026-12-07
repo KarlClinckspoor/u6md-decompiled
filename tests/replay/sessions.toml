@@ -83,3 +83,15 @@ fix = "hazard-1hp"
 feed = 40
 setup = "place 0x1cf 418 628 0 0 8; npc 2 hp 1"
 keys = "space space space space space space space space space space"
+
+# A body that goes away holding a filled bag (fix MD-003, container-spill; CODE_REVIEW CR-002): a
+# local body (155h) at 419,628 holds a bag (50h) holding 41h, then 42h and 43h. The party goes 63
+# squares east (debug key, alt 214, setup: NPC 1's talk flag 40h), so OBJ_PurgeFarLocals deletes
+# the body, and saves. DOS: the bag lies at 419,628 with 41h, and 42h and 43h are saved as the
+# contents of object 283 of OBJBLKDE (type 198h at 489,609): lost. With the fix all three items lie
+# at 419,628
+[container-spill]
+fix = "container-spill"
+feed = 40
+setup = "npc 1 talkflags |0x40; place 0x155 419 628 0 1 0 local; put 0x50 open; put 0x41; close; put 0x42; put 0x43"
+keys = "space space space space altnum+214 t:1e0 enter t:274 enter t:0 enter space ctrl+s y"
