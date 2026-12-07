@@ -13,6 +13,7 @@ enum {
 	FIX_DISMISS_ACTIVE,     /* MD-004 (CR-015, SE-006): the member whose turn it is keeps it */
 	FIX_CABLE_SHOCK,        /* MD-005: Spector keeps his flags after the cable shock (&= ~4) */
 	FIX_SHOP_WRAP,          /* MD-006 (CR-007): talk numbers saturate, objects in amounts <= 255 */
+	FIX_DREAM_DATE,         /* MD-007 (CR-017): the cliff dream sets the wake date */
 	FIX_COUNT,
 	FLAG_COUNT = FIX_COUNT  /* no enhancements */
 };

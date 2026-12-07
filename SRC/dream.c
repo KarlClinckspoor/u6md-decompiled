@@ -242,6 +242,21 @@ DreamTrigger(int16);
 	int16 mouse;
 	register int16 i;
 
+#ifndef __TURBOC__
+	if(MD_FIX(FIX_DREAM_DATE)) {/*the port's fix (MD-007, CODE_REVIEW CR-017): wake as DreamSleep does,
+		the next morning (the original left the last DreamSleep's date, 0/0/0 if none)*/
+		WakeDay = Date_D;
+		WakeMonth = Date_M;
+		WakeYear = Date_Y;
+		if(Time_H >= 8 && ++WakeDay > 28) {
+			WakeDay = 1;
+			if(++WakeMonth > 12) {
+				WakeMonth = 1;
+				WakeYear ++;
+			}
+		}
+	}
+#endif
 	Cutscene11();
 	if(SoloMember >= 0)
 		SetPartyMode();

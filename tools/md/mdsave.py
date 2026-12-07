@@ -468,13 +468,20 @@ class Save:
         sys.exit('mdsave: unequip: NPC %d has no readied item of type %03Xh' % (n, t))
 
     def cmd_place(self, typ, x, y, z, *rest):
-        """place TYPE X Y Z [QUANTITY [QUALITY [FRAME]]] [behind]: a new object on the map, in the
-        area file of that place, in front of the objects already on that tile as the game's
-        AddMapObj puts one; behind: after them instead"""
+        """place TYPE X Y Z [QUANTITY [QUALITY [FRAME]]] [local] [status=BITS] [behind]: a new object
+        on the map, in the area file of that place, in front of the objects already on that tile as
+        the game's AddMapObj puts one; behind: after them instead. status=BITS: ObjStatus bits to
+        set besides (a dream trigger 0x1cd's kind is its ObjStatus & 0xe5)"""
         rest = list(rest)
         local = 'local' in rest
         if local:
             rest.remove('local')
+        bits = 0
+        for r in [r for r in rest if r.startswith('status=')]:
+            rest.remove(r)
+            bits |= num(r[7:])
+        if bits & 0x18:
+            sys.exit('mdsave: place: status=%s would change where the object is (bits 18h)' % hex(bits))
         behind = bool(rest) and rest[-1] == 'behind'
         if behind:
             rest.pop()
@@ -482,7 +489,7 @@ class Save:
         x, y, z = num(x), num(y), num(z)
         name = area_file(x, y, z)
         a = self.area(name)
-        o = self.item(LOCXYZ | (LOCAL if local else 0), typ, quantity, quality, frame, raw_coord(x, y, z))
+        o = self.item(LOCXYZ | (LOCAL if local else 0) | bits, typ, quantity, quality, frame, raw_coord(x, y, z))
         self.insert(a, [[o]], in_front=not behind)
         self.last = (name, o)
         self.changed.add(name)

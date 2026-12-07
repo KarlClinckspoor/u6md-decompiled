@@ -135,3 +135,14 @@ fix = "shop-wrap"
 feed = 40
 setup = "teleport 658 565 0; npc 27 talkflags |1; give avatar 131 250; give avatar 131 250; give avatar 131 250"
 keys = "space space space space t up enter space space space space t:buy enter space space t:berr enter space space t:brow enter t:1311 enter space space space space y space space t:berr enter space space t:brow enter t:13 enter space space space space n t:bye enter space space space space ctrl+s y"
+
+# The cliff dream's wake date (fix MD-007, dream-date; CODE_REVIEW CR-017): a dream lever (0xc4,
+# quality 21, quantity 3: LeverDream's DreamEnter) north of the Avatar and a dream trigger (0x1cd,
+# ObjStatus 0x24: DreamTrigger's DreamWakeUp) west of the dreamer's place (0x35, 0x26, 3). U, up:
+# the cliff dream; left: "You wake up." Saved: DOS's date is 0/0/0 (DreamEnter sets no wake date,
+# the initial save's is 0), the game's was 6/1/1895; with the fix 7/1/1895, the next morning.
+[dream-date]
+fix = "dream-date"
+feed = 40
+setup = "place 0xc4 417 627 0 3 21; place 0x1cd 0x34 0x26 3 0 0 0 status=0x24"
+keys = "space space space space u up enter/100 space space space space left space space space space space space ctrl+s y"
