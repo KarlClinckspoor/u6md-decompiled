@@ -1416,7 +1416,13 @@ drifting shape (moving); the lines come from lines[]. Returns the last key read
 						movX %= 30;
 						movY = (movY + 2) % 20;
 					}
+#ifdef __TURBOC__
 					movFrame = (movFrame + (unsigned)Random(0, 2) - 1) % 7;
+#else
+					/*the port (CODE_REVIEW CR-025): the sum is a 16-bit unsigned in DOS (0 - 1 is
+					  FFFFh, % 7 is 1), 32 bits on the host (3)*/
+					movFrame = (uint16)(movFrame + (unsigned)Random(0, 2) - 1) % 7;
+#endif
 				}
 				shown = 0;
 			}

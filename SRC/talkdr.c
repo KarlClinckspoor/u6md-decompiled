@@ -327,7 +327,15 @@ Constants are pushed; an operator pops its operands from the top of
 lstack and leaves its result in the lowest operand's slot.*/
 /*C_2F88_00A5*/parse_factor() {
 	register int16 sidx;/*stack index*/
+#ifdef __TURBOC__
 	int32 lstack[10];/*local "stack"*/
+#else
+	/*the port (CODE_REVIEW CR-028, Ultima VI's CR-009): the values are wide enough for a host
+	  pointer (a $ variable's string), and OP_DATA with one operand reads and writes lstack[-1],
+	  in DOS the caller's saved registers below the frame: the host gives it a slot of its own*/
+	NEARLONG lstack_[11] = {0};
+#define lstack (lstack_ + 1)
+#endif
 	int32 arrayAddr;
 	int16 i, j, opcode, cmpLen;
 	unsigned char cparam0, cparam1, varIdx;
@@ -335,7 +343,11 @@ lstack and leaves its result in the lowest operand's slot.*/
 	register int16 iparam0;
 	int16 iparam1, iparam2;
 	unsigned char scratch[80];
+#ifdef __TURBOC__
 	int16 inputStr;
+#else
+	char *inputStr;/*the port: a near pointer, whole (CODE_REVIEW CR-028)*/
+#endif
 
 	sidx = 0;
 	i = 0;
@@ -568,7 +580,7 @@ lstack and leaves its result in the lowest operand's slot.*/
 				break;
 				case OP_VARSTR:/*$ string: pushes a pointer*/
 					varIdx = lstack[sidx - 1];
-					lstack[sidx - 1] = (int16)VarStr[varIdx];
+					lstack[sidx - 1] = PTR2INT16(VarStr[varIdx]);/*mdport.h: the whole pointer on the host (CODE_REVIEW CR-028)*/
 					/*from now on, OP_EQU compares strings*/
 					isString = 1;
 					sidx --;
@@ -662,7 +674,11 @@ lstack and leaves its result in the lowest operand's slot.*/
 					or the number of entries if none*/
 					varIdx = lstack[sidx - 1];/*string variable*/
 					arrayAddr = lstack[sidx - 2];/*array variable*/
+#ifdef __TURBOC__
 					inputStr = (int16)VarStr[varIdx];
+#else
+					inputStr = VarStr[varIdx];
+#endif
 					TalkSavedPC = Talk_PC;
 					Talk_PC = TALK_OFFSET(arrayAddr);
 					for(i = 0; (opcode = PARSE_U8) != OP_ENDSEARCH; ) {
@@ -715,6 +731,9 @@ lstack and leaves its result in the lowest operand's slot.*/
 		CON_printf("Error occured.\n");
 	return lstack[0];
 }
+#ifndef __TURBOC__
+#undef lstack
+#endif
 
 /*resolve an OP_ADDRESS operand (Talk_PC points just after OP_ADDRESS):
 reads the U32 address; if OP_NOINDEX follows it is a plain address,

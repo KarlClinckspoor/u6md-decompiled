@@ -1448,7 +1448,8 @@ extern int16 AreaX, AreaY;
 		PathObject[index] = 0;
 		/*blocked right next to the goal: good enough
 		(note: DirIncrX[info] uses the raw path byte, not (info & 3) << 1)*/
-		if(((GetX(objNum) + DirIncrX[info]) & 0x3ff) == x && GetY(objNum) + DirIncrY[info] == y & 0x3ff/*sic*/)
+		/*DOS_ELEM: info goes past the 8 entries, where DOS reads the next data (CODE_REVIEW CR-021, mdport.h)*/
+		if(((GetX(objNum) + DOS_ELEM(char, DirIncrX, 8, 0x00AE, info)) & 0x3ff) == x && GetY(objNum) + DOS_ELEM(char, DirIncrY, 8, 0x00B6, info) == y & 0x3ff/*sic*/)
 			StartScheduleAction(objNum);
 	}
 }
@@ -1597,7 +1598,7 @@ extern int16 AreaX, AreaY;
 			/*Leader[] holds the furniture kind (index in FurnitureTypes)*/
 			PTH_Index = __NewPathIndex();
 			if(PTH_Index < 8) {
-				PTH_FindPath(objNum, -1, FurnitureTypes[Leader[objNum]]);
+				PTH_FindPath(objNum, -1, DOS_WORD(FurnitureTypes, 1, 0x1420, Leader[objNum]));/*past its one entry (CODE_REVIEW CR-041, mdport.h)*/
 				SubMov(objNum, 5);
 			} else {
 				MovePts[objNum] = 0;

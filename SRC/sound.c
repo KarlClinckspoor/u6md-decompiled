@@ -567,7 +567,14 @@ extern int16 MUS_LoadSongs();
 /*keeps sound effect <sfx> looping (flag 8): -1 stops it, -2 starts the
   current one again*/
 /*C_1FA9_09A5*/MUS_PlayLoopSfx(register int16 sfx) {
+#ifdef __TURBOC__
 	struct tSfxStep step;
+#else
+	/*the port (CODE_REVIEW CR-016): PlaySound keeps &step and the timer reads it after this
+	  returns. DOS then reads whatever later calls leave in the dead frame, which the host's stack
+	  cannot give; the port keeps the step, so the loop plays the effect asked for*/
+	static struct tSfxStep step;
+#endif
 
 	if(SoundFlag && sfx < 56) {
 		if(sfx != LoopSfx) {

@@ -1309,8 +1309,9 @@ extern int16 SelectionIsDark;
 			} else {
 				sideX1 = (x + DirIncrX[dir - 1]) & 0x3ff;
 				sideY1 = (y + DirIncrY[dir - 1]) & 0x3ff;
-				sideX2 = (x + DirIncrX[dir + 1]) & 0x3ff;
-				sideY2 = (y + DirIncrY[dir + 1]) & 0x3ff;
+				/*dir 7 (north-west) reads [8]: DOS's DirIncrY[0] and DirNames[0]'s low byte (CODE_REVIEW CR-022, mdport.h)*/
+				sideX2 = (x + DOS_ELEM(char, DirIncrX, 8, 0x00AE, dir + 1)) & 0x3ff;
+				sideY2 = (y + DOS_ELEM(char, DirIncrY, 8, 0x00B6, dir + 1)) & 0x3ff;
 				if(
 					CanMoveTo(objNum, sideX1, sideY1) || HasSupportAt(sideX1, sideY1) ||
 					CanMoveTo(objNum, sideX2, sideY2) || HasSupportAt(sideX2, sideY2)

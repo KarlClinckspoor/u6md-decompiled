@@ -479,6 +479,25 @@ const uint8_t *md_rp_dgroup(void)
 	return dg_img;
 }
 
+/* DS:off's byte as DOS holds it now (SRC/mdport.h's DOS_BYTE): for the game's reads past the end
+ * of an initialised table, which in DOS land on the next variable and on the host on whatever the
+ * compiler put there (docs/CODE_REVIEW.md, CR-021, CR-022, CR-041, CR-043, CR-049). A byte of an
+ * byte of the table's spans (initialised arrays, and the BSS's, DOS's offsets mapped to md_bss) is
+ * read in place; anything else (a pointer) from the image the dumps build (md_rp_dgroup), a slow
+ * path only these rare reads take. */
+unsigned char md_dos_byte(unsigned off)
+{
+	unsigned i;
+	off &= 0xFFFF;
+	dg_init();
+	for (i = 0; i < dg_nspans; i++)
+		if (off >= dg_spans[i].off && off < dg_spans[i].off + dg_spans[i].n)
+			return dg_spans[i].p[off - dg_spans[i].off];
+	if (off < MD_DG_SIZE)
+		return md_rp_dgroup()[off];
+	return 0;                           /* the stack, above DGROUP's end: not modelled */
+}
+
 /* GAME.EXE's DGROUP as DOS loads it, for a run of GAME.EXE after another program in the same
  * process (port/sys/portmain.c's program_data): every entry of the table above, each object as
  * the host keeps it, kept before the first program runs (0) and given back at an exec (1). The

@@ -101,6 +101,22 @@ unsigned char md_status_m1(void);
 void md_set_status_m1(unsigned char v);
 void md_set_animshift_m1(unsigned char v);
 #endif
+/*DOS_ELEM(t, a, n, dosoff, i): byte element i of the n-byte initialised table a at DS:dosoff, as
+  type t, where the original reads past the table's end (or before it): DOS then reads the next
+  variables in DGROUP, the host other memory. The port reads DOS's byte there (port/game/rpport.c's
+  md_dos_byte). Under Turbo C the plain a[i]*/
+/*DOS_WORD(a, n, dosoff, i): the same for an int16 table of n entries*/
+#ifdef __TURBOC__
+#define DOS_ELEM(t, a, n, dosoff, i) (a)[i]
+#define DOS_WORD(a, n, dosoff, i) (a)[i]
+#else
+unsigned char md_dos_byte(unsigned off);
+#define DOS_ELEM(t, a, n, dosoff, i) ((unsigned)(i) < (unsigned)(n) ? (t)(a)[i] \
+	: (t)md_dos_byte((unsigned)((dosoff) + (i))))
+#define DOS_WORD(a, n, dosoff, i) ((unsigned)(i) < (unsigned)(n) ? (a)[i] \
+	: (int16)(md_dos_byte((unsigned)((dosoff) + 2 * (i))) | md_dos_byte((unsigned)((dosoff) + 2 * (i) + 1)) << 8))
+#endif
+
 /*OBJ_STATUS(o), OBJ_STATUS_AND(o, m): ObjStatus[o] read, and and-ed with m, where o may be -1
   (no object: AddMapObj failed, a map tile targeted). Under Turbo C the plain expressions*/
 #ifdef __TURBOC__

@@ -98,6 +98,14 @@ extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
 	{6,6,6,7,7,8,8,9},
 	{7,7,7,8,8,9,9,10}
 };
+/*DistanceTable[dx][dy] without a clamp: the peer map's distances (up to 22) and level 3's lights
+  read past the 8x8 table, DOS's next data; the port reads DOS's bytes there (CODE_REVIEW CR-043,
+  mdport.h's DOS_ELEM). Under Turbo C the plain DistanceTable[dx][dy]*/
+#ifdef __TURBOC__
+#define DIST_TABLE(dx, dy) DistanceTable[dx][dy]
+#else
+#define DIST_TABLE(dx, dy) DOS_ELEM(char, DistanceTable[0], 64, 0x0EA6, (dx) * 8 + (dy))
+#endif
 
 /*flood fill queue (ring buffer of 256 in VisQueueX/VisQueueY)*/
 /*0EE6*/static unsigned char visited_w = 0;
@@ -203,7 +211,7 @@ static /*C_1157_00A6*/VIS_Enqueue(int16 x, int16 y) {
 		AreaOffset += AreaOffset << 2;
 		AreaOffset += curX;
 
-		light = 4 - DistanceTable[MapDistance(curX, x)][MapDistance(curY, y)] + lightBase;
+		light = 4 - DIST_TABLE(MapDistance(curX, x), MapDistance(curY, y)) + lightBase;
 		if(light < 0)
 			light = 0;
 		else if(light > 4)
@@ -226,7 +234,7 @@ static /*C_1157_00A6*/VIS_Enqueue(int16 x, int16 y) {
 						) VIS_Enqueue(curX, curY);
 					} else if(mode == 2) {/*for peer*/
 						VIS_Enqueue(curX, curY);
-					} else if(DistanceTable[MapDistance(curX, x)][MapDistance(curY, y)] <= lightBase + 4) {
+					} else if(DIST_TABLE(MapDistance(curX, x), MapDistance(curY, y)) <= lightBase + 4) {
 						VIS_Enqueue(curX, curY);
 					}
 				}

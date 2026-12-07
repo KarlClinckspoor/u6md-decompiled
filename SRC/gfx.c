@@ -451,7 +451,14 @@ static DiskConfirm(int16);
 		} else {
 			for(dst = 0; dst < num_dst; dst ++) {
 				spr_rot[dst] =
+#ifdef __TURBOC__
 					MissileAngles[pY_dst[dst] - tile_y[0] + 7][pX_dst[dst] - tile_x[0] + 7] - MissileTileAngle[misType];
+#else
+					/*the port (CODE_REVIEW CR-049): no clamp, so across the seam or past 7 squares
+					  the index leaves the 16x16 table, where DOS reads its neighbours (mdport.h)*/
+					DOS_ELEM(unsigned char, MissileAngles[0], 256, 0x0830,
+						(pY_dst[dst] - tile_y[0] + 7) * 16 + (pX_dst[dst] - tile_x[0] + 7)) - MissileTileAngle[misType];
+#endif
 				if(attr & 2)
 					GR_DEFINE_SPRITE(dst, projTile, spr_rot[dst], MissilePivotX[misType], MissilePivotY[misType]);
 				else
