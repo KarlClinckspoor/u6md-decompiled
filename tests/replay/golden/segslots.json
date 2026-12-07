@@ -1,0 +1,28 @@
+{
+ "about": "the dump words where far segments are kept (tools/md/mdgolden.py slots); canon replaces each with the far block it names",
+ "slots": {
+  "BSS": [
+   4,
+   3146,
+   27264
+  ],
+  "DATA": [
+   2044,
+   7114,
+   7118,
+   10942,
+   11564,
+   11915,
+   11919
+  ],
+  "HEAP": [
+   16800,
+   16820,
+   16824,
+   16828,
+   16832,
+   28816,
+   28832
+  ]
+ }
+}

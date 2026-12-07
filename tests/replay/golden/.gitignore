@@ -1,0 +1,2 @@
+# golden.py writes a PNG of the screen at each checkpoint beside golden.json: game art, not committed
+*.png

@@ -33,7 +33,7 @@ in both. The replay build records when there is no REPLAY.IN and replays when th
 
 compare, show and log are Exhume's tools/replay.py with --config exhume.toml.
 
-The port's commands (docs/PORT_PLAN.md, Phase E; verify, golden and the rest come later):
+The port's commands (docs/PORT_PLAN.md, Phases E and I):
 
     python3 tools/md/rp.py port REC OUT               replay REC in the port (--dos-replay) from the saved
                                                       game DOS ran it from, and compare its dumps and saved
@@ -42,6 +42,13 @@ The port's commands (docs/PORT_PLAN.md, Phase E; verify, golden and the rest com
                                                       port for every session of sessions.toml against its
                                                       DOS recording (build/rp/NAME/rec, recorded with check
                                                       when missing, or always with --dos)
+    python3 tools/md/rp.py golden [--only NAME...]    the goldens from DOSBox-X: each session's recording
+                                                      (tests/replay/NAME.rec) replayed twice in DOS, digests
+                                                      to tests/replay/golden/ (tools/md/mdgolden.py)
+    python3 tools/md/rp.py verify [OUT] [--only NAME...]
+                                                      the port against the goldens, no DOS needed (CI): the
+                                                      suite's checks, the screen sessions, port-chargen
+                                                      and port-switch
     python3 tools/md/rp.py port-build                 build the port (Release; MSYS2 on Windows; MD_PORT names
                                                       a ready executable instead)
     python3 tools/md/rp.py port-dgroup [--nm NM]      port/game/dgroup_port.c and exhume.toml's generated masks
@@ -50,7 +57,7 @@ The port's commands (docs/PORT_PLAN.md, Phase E; verify, golden and the rest com
 Environment: MD_DOSBOX_X or EXHUME_DOSBOX_X (a DOSBox-X; else dosbox-x on PATH, tools/Dosbox-X,
 ../u6-decompiled/tools/Dosbox-X, or the snap's), MD_GAMEDATA. Needs Python 3.11+.
 """
-import argparse, datetime, hashlib, os, shutil, struct, subprocess, sys, tempfile, time, tomllib
+import argparse, datetime, hashlib, json, os, shutil, struct, subprocess, sys, tempfile, time, tomllib
 sys.dont_write_bytecode = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -342,8 +349,9 @@ def record(out, keys, feed=40, timeout=600, stage=None, args='', setup=''):
     return 0
 
 
-def replay(rec, out, timeout=600, stage=None):
-    """replays REC (a RECORD.OUT) into OUT (STATE.OUT, the saved game)"""
+def replay(rec, out, timeout=600, stage=None, args=None):
+    """replays REC (a RECORD.OUT) into OUT (STATE.OUT, the saved game). ARGS: GAME.EXE's command
+    line (default: args.txt beside REC)"""
     if build():
         return 1
     stage = stage or stage_for(rec_setup(rec))
@@ -352,7 +360,8 @@ def replay(rec, out, timeout=600, stage=None):
     tmp, g = stage_run(stage)
     try:
         shutil.copy(rec, os.path.join(g, 'REPLAY.IN'))
-        secs = run_dosbox(g, env_lines() + [game_line(rec_args(rec)), 'echo done > DONE.TXT'], timeout)
+        secs = run_dosbox(g, env_lines() + [game_line(rec_args(rec) if args is None else args), 'echo done > DONE.TXT'],
+                          timeout)
         print('rp: replay of %s: DOSBox-X ran %s; the game %s' % (
             rec, 'until the timeout' if secs is None else '%.0f s' % secs,
             'exited' if 'DONE.TXT' in names_in(g) else 'did NOT exit'))
@@ -387,57 +396,80 @@ def check(out, keys=None, feed=40, rec=None, timeout=600, args='', setup=''):
 
 
 # ---- the port (Savage Empire's tools/se/rp.py) ----
-# Built with CMake in Release: on Windows with MSYS2 (win-gcc, build/port-win-gcc/md.exe), else
-# with the host's gcc (linux-gcc, build/port-linux/md). MD_PORT names a ready executable instead.
+# The port (port/, CMake, Release) in one of PORT_VARIANTS, built in build/port-VARIANT:
+#   linux-gcc, linux-clang  on Linux
+#   linux-asan              gcc with AddressSanitizer (-O1 -g)
+#   win-gcc, win-clang      on Windows with MSYS2 (MD_MSYS2, default C:\msys64): MINGW64's gcc or
+#                           CLANG64's clang, MINGW64's SDL2
+#   mac-clang               on macOS (Apple's clang, Homebrew's SDL2)
+# --variant picks one (default linux-gcc; mac-clang on macOS, win-gcc on Windows). MD_PORT names
+# a ready executable instead.
+PORT_VARIANTS = ('linux-gcc', 'linux-clang', 'linux-asan', 'win-gcc', 'win-clang', 'mac-clang')
+PORT_VARIANT = 'mac-clang' if sys.platform == 'darwin' else 'win-gcc' if os.name == 'nt' else 'linux-gcc'
+ASAN_FLAGS = '-fsanitize=address -fno-omit-frame-pointer -O1 -g'
+
 
 def msys2(*p):
     return os.path.join(os.environ.get('MD_MSYS2', r'C:\msys64'), *p)
 
 
 def port_env():
-    """SDL's dummy drivers; MSYS2's DLLs on PATH on Windows"""
+    """the environment of a port run: SDL's dummy drivers; MSYS2's DLLs on PATH for a Windows
+    build; ASan's options for the sanitizer build (no leak report: the game frees at exit)"""
     e = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
-    if os.name == 'nt':
-        e['PATH'] = os.pathsep.join([msys2('mingw64', 'bin'), e.get('PATH', '')])
+    if PORT_VARIANT.startswith('win'):
+        dirs = [msys2('mingw64', 'bin')] + ([msys2('clang64', 'bin')] if PORT_VARIANT == 'win-clang' else [])
+        e['PATH'] = os.pathsep.join(dirs + [e.get('PATH', '')])
+    if PORT_VARIANT == 'linux-asan':
+        e['ASAN_OPTIONS'] = 'detect_leaks=0:abort_on_error=1'
     return e
 
 
 def port_build():
-    """builds the port; returns its executable"""
+    """builds the port as PORT_VARIANT; returns its executable (MD_PORT's, when set)"""
     if os.environ.get('MD_PORT'):
         return os.environ['MD_PORT']
+    variant = PORT_VARIANT
+    cc = 'gcc' if variant == 'linux-asan' else variant.split('-')[1]
     src = os.path.join(ROOT, 'port')
-    if os.name == 'nt':
-        b = os.path.join(ROOT, 'build', 'port-win-gcc')
-        cmake = msys2('ucrt64', 'bin', 'cmake.exe')
+    b = os.path.join(ROOT, 'build', 'port-' + variant)
+    e = None
+    if variant.startswith('win'):
+        if os.name != 'nt':
+            sys.exit('rp: %s is built on Windows, with MSYS2' % variant)
+        env_dir = 'clang64' if cc == 'clang' else 'ucrt64'      # where cmake and ninja are
+        cmake = msys2(env_dir, 'bin', 'cmake.exe')
         cfg_ = [cmake, '-S', src, '-B', b, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
-                '-DCMAKE_MAKE_PROGRAM=' + msys2('ucrt64', 'bin', 'ninja.exe'),
-                '-DCMAKE_C_COMPILER=' + msys2('mingw64', 'bin', 'gcc.exe'),
+                '-DCMAKE_MAKE_PROGRAM=' + msys2(env_dir, 'bin', 'ninja.exe'),
+                '-DCMAKE_C_COMPILER=' + (msys2('clang64', 'bin', 'clang.exe') if cc == 'clang' else msys2('mingw64', 'bin', 'gcc.exe')),
                 '-DSDL2_DIR=' + msys2('mingw64', 'lib', 'cmake', 'SDL2').replace('\\', '/')]
-        exe = os.path.join(b, 'md.exe')
-        e = dict(os.environ, PATH=os.pathsep.join([msys2('mingw64', 'bin'), msys2('ucrt64', 'bin'),
-                                                   os.environ.get('PATH', '')]))
+        bld = [cmake, '--build', b, '-j8']
+        # the compiler's own DLLs: MINGW64's for gcc, CLANG64's for clang
+        e = dict(os.environ, PATH=os.pathsep.join([msys2('clang64' if cc == 'clang' else 'mingw64', 'bin'),
+                                                   msys2(env_dir, 'bin'), os.environ.get('PATH', '')]))
     else:
-        b = os.path.join(ROOT, 'build', 'port-linux')
-        cfg_ = ['cmake', '-S', src, '-B', b, '-DCMAKE_C_COMPILER=gcc', '-DCMAKE_BUILD_TYPE=Release']
-        exe = os.path.join(b, 'md')
-        e = None
-    for cmd in (cfg_, [cfg_[0], '--build', b, '-j8']):
+        if os.name == 'nt':
+            sys.exit('rp: %s is not built on Windows (MD_PORT names a build made elsewhere)' % variant)
+        cfg_ = ['cmake', '-S', src, '-B', b, '-DCMAKE_C_COMPILER=' + cc, '-DCMAKE_BUILD_TYPE=Release']
+        if variant == 'linux-asan':
+            cfg_ += ['-DCMAKE_C_FLAGS=' + ASAN_FLAGS, '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address']
+        bld = ['cmake', '--build', b, '-j8']
+    for cmd in (cfg_, bld):
         r = subprocess.run(cmd, env=e, capture_output=True, text=True, errors='replace')
         if r.returncode:
             sys.exit('rp: the port did not build (%s):\n%s' % (b, (r.stdout + r.stderr)[-3000:]))
-    return exe
+    return os.path.join(b, 'md.exe' if variant.startswith('win') else 'md')
 
 
 def port_dgroup(nmf=None):
     """regenerates the port's DGROUP table and exhume.toml's generated masks (port/tools/
     gen_dgroup.py --masks) from a Linux port build's symbols (nm -S: an ELF build's give every
     object's size, a PE build's do not), then builds the port again with it. NMF: that nm's
-    output, made elsewhere (on Windows, in WSL: nm -S --defined-only build/port-linux/md)"""
+    output, made elsewhere (on Windows, in WSL: nm -S --defined-only build/port-linux-gcc/md)"""
     if not nmf:
         if os.name == 'nt':
             sys.exit('rp: port-dgroup needs a Linux build\'s symbols (MinGW\'s nm gives no sizes): in WSL, '
-                     'nm -S --defined-only build/port-linux/md > build/port.nm, then rp.py port-dgroup --nm build/port.nm')
+                     'nm -S --defined-only build/port-linux-gcc/md > build/port.nm, then rp.py port-dgroup --nm build/port.nm')
         exe = port_build()
         nmf = os.path.join(ROOT, 'build', 'port.nm')
         r = subprocess.run(['nm', '-S', '--defined-only', exe], capture_output=True, text=True)
@@ -772,7 +804,180 @@ def suite(out, only=None, dos=False, timeout=1800):
     return 1 if failed else 0
 
 
+# ---- the goldens: the checks without DOS (Savage Empire's tools/se/rp.py) ----
+# Each session's DOS recording is committed (tests/replay/NAME.rec: only the game's inputs and
+# the values it reads from outside), and so is what DOS made of it, as digests
+# (tests/replay/golden/NAME/golden.json, tools/md/mdgolden.py; MARTIAN.EXE's screen sessions:
+# golden/screens/NAME.json). `golden` makes them in DOSBox-X; `verify` checks the port against
+# them with no DOS, as CI does.
+GOLDEN = os.path.join(ROOT, 'tests', 'replay', 'golden')
+MARTIAN_SESSIONS = ('_chargen',)
+
+
+def session_rec(name):
+    return os.path.join(ROOT, 'tests', 'replay', name + '.rec')
+
+
+def public_sessions(only=None):
+    s = tomllib.load(open(SESSIONS, 'rb'))
+    return {n: v for n, v in s.items() if not n.startswith('_') and (not only or n in only)}
+
+
+def mdgolden(*args):
+    """tools/md/mdgolden.py ARGS (a process of its own: Exhume's golden.py reads exhume.toml on import)"""
+    return subprocess.run([sys.executable, os.path.join(HERE, 'mdgolden.py')] + [str(a) for a in args],
+                          cwd=ROOT, env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1')).returncode
+
+
+def frame_digests(path):
+    b = open(path, 'rb').read()
+    return [hashlib.blake2b(b[i:i + FRAME], digest_size=8).hexdigest() for i in range(0, len(b) - FRAME + 1, FRAME)]
+
+
+def screens_meta(name):
+    """what a screen session's golden depends on: its settings in sessions.toml and MARTIAN.EXE"""
+    s = session(name, private=True)
+    exe = os.path.join(gamedata(), names_in(gamedata())['MARTIAN.EXE'])
+    return {'session': name,
+            'settings_sha256': hashlib.sha256(json.dumps(s, sort_keys=True).encode()).hexdigest(),
+            'martian_exe_sha256': hashlib.sha256(open(exe, 'rb').read()).hexdigest()}
+
+
+def golden(only=None, timeout=1800):
+    """the goldens, from DOSBox-X. For each session of sessions.toml: its recording
+    (tests/replay/NAME.rec; when missing, build/rp/NAME's, or a new one from check) replayed twice
+    in DOS from its stage, the two runs required identical, and once in the port. Then the far
+    segments' slots from every DOS and port pair (golden/segslots.json, made afresh with every
+    session), and each golden.json from the first DOS run. Then MARTIAN.EXE's screen sessions in
+    DOS, each frame's digest. Only: these sessions (the slots are then added to, not remade)"""
+    global PORT_FIXES
+    PORT_FIXES = None
+    work = os.path.join(ROOT, 'build', 'golden-work')
+    res, runs = {}, {}
+    for name, s in public_sessions(only).items():
+        print('\n== %s' % name)
+        rec, stage = session_rec(name), stage_for(s.get('setup', ''))
+        if not os.path.exists(rec):
+            ckrec = os.path.join(ROOT, 'build', 'rp', name, 'rec', 'RECORD.OUT')
+            if not os.path.exists(ckrec) and check(os.path.dirname(os.path.dirname(ckrec)), s['keys'], s.get('feed') or 40,
+                                                   None, s.get('timeout', 600), args=s.get('args', ''),
+                                                   setup=s.get('setup', '')):
+                res[name] = 'recording failed'
+                continue
+            shutil.copy(ckrec, rec)
+        d1, d2, pt = (os.path.join(work, name, k) for k in ('dos1', 'dos2', 'port'))
+        if replay(rec, d1, timeout, stage, s.get('args', '')) or replay(rec, d2, timeout, stage, s.get('args', '')):
+            res[name] = 'a DOS run failed'
+            continue
+        if exhume('compare', d1, d2, '--same-build') or exhume('saves', d1, d2):
+            res[name] = 'the two DOS runs differ'
+            continue
+        shutil.rmtree(d2, ignore_errors=True)
+        if port_replay(rec, pt, timeout, stage, s.get('args', '')):
+            res[name] = 'the port run failed'
+            continue
+        runs[name] = (d1, pt, stage)
+    if runs:
+        slots = os.path.join(GOLDEN, 'segslots.json')
+        if not only and os.path.exists(slots):
+            os.remove(slots)
+        mdgolden('slots', *['%s+%s' % (d1, pt) for d1, pt, _ in runs.values()])
+        # every golden, since its digests depend on the slots
+        for name, s in public_sessions().items():
+            d1 = os.path.join(work, name, 'dos1')
+            if name in runs or os.path.exists(os.path.join(d1, 'STATE.OUT')):
+                r = mdgolden('write', name, d1, stage_for(s.get('setup', '')))
+                if name in runs:
+                    res[name] = 'ok' if r == 0 else 'not written'
+    os.makedirs(os.path.join(GOLDEN, 'screens'), exist_ok=True)
+    for name in MARTIAN_SESSIONS:
+        if only and name not in only:
+            continue
+        o = os.path.join(work, 'screens', name)
+        shutil.rmtree(o, ignore_errors=True)
+        os.makedirs(o)
+        martian_dos(session(name, private=True), o, timeout)
+        meta = dict(screens_meta(name), frames=frame_digests(os.path.join(o, 'dos.bin')))
+        open(os.path.join(GOLDEN, 'screens', name + '.json'), 'w').write(json.dumps(meta, indent=1) + '\n')
+        res[name] = 'ok (%d frames)' % len(meta['frames'])
+    print('\n== golden')
+    for n, v in res.items():
+        print('  %-24s %s' % (n, v))
+    return 0 if all(v.startswith('ok') for v in res.values()) else 1
+
+
+def verify(out, only=None, timeout=1800):
+    """the port against the goldens, no DOS needed (the checks of `suite`, with each session's
+    golden in place of its DOS recording's dumps):
+      - each session with fixes off: identical to its golden;
+      - with its own fix, then --fixes all: different from it (the fault shown), or identical
+        for a session without a fix;
+      - MARTIAN.EXE's screen sessions: every frame's digest the golden's;
+      - port-chargen and port-switch: the character DOS makes.
+    Prints a table; returns 1 if anything is not as expected"""
+    global PORT_FIXES
+    out = os.path.abspath(out)
+    results = []
+    for name, s in public_sessions(only).items():
+        rec, stage = session_rec(name), stage_for(s.get('setup', ''))
+        if not os.path.exists(rec):
+            results.append((name, 'no recording (rp.py golden)', False))
+            continue
+        fix = s.get('fix')
+        runs = [('fixes off', None, False)]
+        if fix:
+            runs.append(('--fixes ' + fix, fix, True))
+        runs.append(('--fixes all', 'all', bool(fix)))
+        for label, fixes, expect_differ in runs:
+            PORT_FIXES = fixes
+            o = os.path.join(out, name, fixes or 'off')
+            ran = port_replay(rec, o, timeout, stage, s.get('args', '')) == 0
+            r = mdgolden('verify', name, o, stage) if ran else 3
+            ok = ran and (r == 1 if expect_differ else r == 0)     # a crash or a stale golden is never "differs"
+            want = 'differs from the golden' if expect_differ else 'identical to the golden'
+            results.append((name, '%s: %s' % (label, want), ok))
+            if ok:      # the dumps are large; a failed run's stay
+                f = os.path.join(o, 'STATE.OUT')
+                if os.path.exists(f):
+                    os.remove(f)
+    PORT_FIXES = None
+    for name in MARTIAN_SESSIONS:
+        if only and name not in only:
+            continue
+        gp = os.path.join(GOLDEN, 'screens', name + '.json')
+        if not os.path.exists(gp):
+            results.append((name, 'no golden (rp.py golden)', False))
+            continue
+        g = json.load(open(gp))
+        stale = [k for k, v in screens_meta(name).items() if g.get(k) != v]
+        o = os.path.join(out, 'screens', name)
+        shutil.rmtree(o, ignore_errors=True)
+        os.makedirs(o)
+        martian_port(session(name, private=True), o, timeout)
+        got = frame_digests(os.path.join(o, 'port.bin'))
+        bad = [i for i, (a, b) in enumerate(zip(g['frames'], got)) if a != b]
+        b = open(os.path.join(o, 'port.bin'), 'rb').read()
+        for i in bad[:4]:
+            frame_png(b[i * FRAME:(i + 1) * FRAME], os.path.join(o, 'frame%03d_port.png' % i))
+        ok = not stale and not bad and len(got) == len(g['frames'])
+        what = 'stale golden (%s changed)' % ', '.join(stale) if stale else \
+            '%d frames identical to the golden' % len(g['frames']) if ok else \
+            'frames %s differ, %d against %d' % (bad[:8], len(got), len(g['frames']))
+        results.append((name, 'screens: ' + what, ok))
+    if not only:
+        results.append(('port-chargen', 'the character DOS makes', port_chargen(os.path.join(out, 'chargen')) == 0))
+        results.append(('port-switch', 'two program switches, a character made',
+                        port_switch(os.path.join(out, 'switch')) == 0))
+    print('\n== verify (%s)' % ('MD_PORT ' + os.environ['MD_PORT'] if os.environ.get('MD_PORT') else PORT_VARIANT))
+    for name, what, ok in results:
+        print('%-24s %-62s %s' % (name, what, 'ok' if ok else 'FAILED'))
+    failed = sum(1 for r in results if not r[2])
+    print('rp: %d checks, %d failed' % (len(results), failed))
+    return 1 if failed else 0
+
+
 def main():
+    global PORT_VARIANT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('build'); p.add_argument('--force', action='store_true')
@@ -794,6 +999,9 @@ def main():
     p.add_argument('--fixes', help='the port\'s fixes on (all, or names: docs/port/FIXES.md)')
     p = sub.add_parser('suite'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'suite'))
     p.add_argument('--only', nargs='+'); p.add_argument('--dos', action='store_true'); p.add_argument('--timeout', type=int, default=1800)
+    p = sub.add_parser('golden'); p.add_argument('--only', nargs='+'); p.add_argument('--timeout', type=int, default=1800)
+    p = sub.add_parser('verify'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'verify'))
+    p.add_argument('--only', nargs='+'); p.add_argument('--timeout', type=int, default=1800)
     p = sub.add_parser('port-dgroup'); p.add_argument('--nm')
     sub.add_parser('port-build')
     p = sub.add_parser('port-chargen'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'port-chargen'))
@@ -805,7 +1013,12 @@ def main():
     p = sub.add_parser('compare'); p.add_argument('a'); p.add_argument('b')
     p = sub.add_parser('show'); p.add_argument('state'); p.add_argument('pngdir', nargs='?')
     p = sub.add_parser('log'); p.add_argument('rec')
+    for name in ('port', 'suite', 'verify', 'golden', 'port-build', 'port-chargen', 'port-switch', 'martian-screens'):
+        sub.choices[name].add_argument('--variant', choices=PORT_VARIANTS,
+                                       help='the port build (default %s)' % PORT_VARIANT)
     a = ap.parse_args()
+    if getattr(a, 'variant', None):
+        PORT_VARIANT = a.variant
     if a.cmd == 'build':
         return build(a.force)
     if a.cmd == 'chargen':
@@ -840,6 +1053,10 @@ def main():
         return port_check(a.rec, a.out, a.timeout)
     if a.cmd == 'suite':
         return suite(a.out, a.only, a.dos, a.timeout)
+    if a.cmd == 'golden':
+        return golden(a.only, a.timeout)
+    if a.cmd == 'verify':
+        return verify(os.path.join(a.out, PORT_VARIANT), a.only, a.timeout)
     if a.cmd == 'port-dgroup':
         return port_dgroup(a.nm)
     if a.cmd == 'port-build':
