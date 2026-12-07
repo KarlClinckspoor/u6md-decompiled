@@ -7,12 +7,12 @@
 # repository secret MD_ASSETS_AGE_KEY). Commit the one file it writes to the private storage
 # repository (MD_ASSETS_REPO in tools/md/ci-fetch.sh); tools/md/ci-assets.sh unpacks it in CI.
 #
-#     MD_AGE_RECIPIENT=age1... sh tools/md/makebundle.sh [OUT]    # default ~/md-ci-assets.tar.gz.age
+#     sh tools/md/makebundle.sh [OUT]        # default ~/md-ci-assets.tar.gz.age
 #
-# MD_AGE_RECIPIENT is the CI key's public half (age-keygen -o KEYFILE makes a key, age-keygen -y
-# KEYFILE prints its public half; the secret half, the whole KEYFILE, is MD_ASSETS_AGE_KEY).
+# MD_AGE_RECIPIENT overrides the public key below (Martian Dreams' CI key, its secret half in
+# ~/.config/age/md-ci-key.txt and MD_ASSETS_AGE_KEY; age-keygen -y KEYFILE prints a key's).
 set -e
-RECIPIENT=${MD_AGE_RECIPIENT:?makebundle: set MD_AGE_RECIPIENT to the CI key's public half (age1...)}
+RECIPIENT=${MD_AGE_RECIPIENT:-age1l2uv57q6xyd2m5ac860w2jde2lspduycu3qyfq6fpe8utkk6yvhs492s96}
 OUT=${1:-$HOME/md-ci-assets.tar.gz.age}
 AGE=$(command -v age || true)
 [ -n "$AGE" ] || [ ! -x "$LOCALAPPDATA/Microsoft/WinGet/Links/age.exe" ] || AGE="$LOCALAPPDATA/Microsoft/WinGet/Links/age.exe"

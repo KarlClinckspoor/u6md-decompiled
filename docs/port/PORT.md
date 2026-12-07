@@ -142,9 +142,9 @@ and the tools.
 
 The game is never in this repository. `gate` and `verify` take it from an encrypted bundle, as
 Ultima VI's and Savage Empire's CI do (exhume/docs/ci-bundle.md):
-- **The CI key:** `age-keygen -o md-ci-key.txt` makes one; `age-keygen -y md-ci-key.txt` prints
-  its public half.
-- **The bundle:** `MD_AGE_RECIPIENT=age1... sh tools/md/makebundle.sh` writes
+- **The CI key:** its public half is `tools/md/makebundle.sh`'s default recipient; the owner keeps
+  the key file (`~/.config/age/md-ci-key.txt`). `MD_AGE_RECIPIENT` names another key.
+- **The bundle:** `sh tools/md/makebundle.sh` writes
   `~/md-ci-assets.tar.gz.age`: your copy of the game, the original toolchain and the character
   every session starts from, with SHA256SUMS, encrypted with age to that public key. Commit that
   one file to the private storage repository (`tools/md/ci-fetch.sh`'s `MD_ASSETS_REPO`,
