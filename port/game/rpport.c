@@ -498,6 +498,22 @@ unsigned char md_dos_byte(unsigned off)
 	return 0;                           /* the stack, above DGROUP's end: not modelled */
 }
 
+/* where the port keeps DS:off's byte, for the game's writes past the end of a table (SRC/mdport.h's
+ * md_dos_byte_at: SubMov's MovePts[objNum] for an object above FFh, docs/CODE_REVIEW.md CR-076). DOS's
+ * write lands on the next variable; the port's variables lie apart differently (its far pointers
+ * are 8 bytes). Only a byte of the plain spans is writable here; 0 for anything else (a pointer:
+ * the write is dropped) */
+unsigned char *md_dos_byte_at(unsigned off)
+{
+	unsigned i;
+	off &= 0xFFFF;
+	dg_init();
+	for (i = 0; i < dg_nspans; i++)
+		if (off >= dg_spans[i].off && off < dg_spans[i].off + dg_spans[i].n)
+			return (unsigned char *)dg_spans[i].p + (off - dg_spans[i].off);
+	return 0;
+}
+
 /* the string at DS:off as DOS holds it (SRC/mdport.h's DOS_NEARSTR: a near pointer read past a
  * table of strings): up to its 0, or 255 characters; the stack reads as "" */
 const char *md_dos_str(unsigned off)

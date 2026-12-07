@@ -116,6 +116,7 @@ const char *md_dos_str(unsigned off);
 #define DOS_NEARSTR(a, n, dosoff, i) ((unsigned)(i) < (unsigned)(n) ? (char *)(a)[i] \
 	: (char *)md_dos_str((uint16)DOS_WORD((int16 *)0, 0, dosoff, i)))
 unsigned char md_dos_byte(unsigned off);
+unsigned char *md_dos_byte_at(unsigned off);/*where the port keeps it, for a write (0: not a plain byte)*/
 #define DOS_ELEM(t, a, n, dosoff, i) ((unsigned)(i) < (unsigned)(n) ? (t)(a)[i] \
 	: (t)md_dos_byte((unsigned)((dosoff) + (i))))
 #define DOS_WORD(a, n, dosoff, i) ((unsigned)(i) < (unsigned)(n) ? (a)[i] \

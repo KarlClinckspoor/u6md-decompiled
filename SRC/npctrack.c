@@ -499,6 +499,17 @@ extern int16 AreaX, AreaY;
 		pts -= 2;
 	if(pts < 1)
 		pts = 1;
+#ifndef __TURBOC__
+	if(objNum >= 0x100) {/*the host: AddInvObj charges any owner, a container too (the dream's
+		0x14b in DreamStage20), and DOS's MovePts (DS:44C4) [objNum] lands past the table, in
+		AreaTiles for 1523 (CODE_REVIEW CR-076); the port's tables lie apart differently, so it
+		changes DOS's byte where the port keeps it*/
+		unsigned char *b = md_dos_byte_at(0x44C4 + objNum);
+		if(b)
+			*b -= pts;
+		return;
+	}
+#endif
 	MovePts[objNum] -= pts;
 }
 

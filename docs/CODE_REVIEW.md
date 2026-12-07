@@ -197,6 +197,7 @@ is stated with each one.
 | CR-073 | low | B | new | port/martian/supertm.c:7915, 7999 | A driver fault leaves the busy word set |
 | CR-074 | low | B | new | port/martian (LoadTM) | Adapter letter E/T not forced to VGA |
 | CR-075 | low | A | FINDINGS | various | Bugs already listed in FINDINGS, confirmed still present |
+| CR-076 | low | A | new | object.c:959; npctrack.c:501 | AddInvObj's `SubMov(owner)` for a container writes past MovePts |
 
 Totals: 6 critical, 2 high, 21 medium, 46 low (75 in all). By group: 49 in A, 11 in B and 15 in
 both. 63 are new; the other 12 were already recorded, at least in part, in a source comment,
@@ -880,6 +881,16 @@ bucket, lens and telescope; rest.c's double `done = 0`; objtype.c's `MonsterDama
 quality >= 100. MECHANICS describes many more small oddities that this review confirmed and did not
 repeat (combat.c's AI_Range step-away and double TryMoveTo, `loc == 0x16a`, the unreachable thrown
 weapon code; objcmd.c's give and Get quality losses; UseOil, UseBed and others).
+
+**CR-076 (A, found by the `dream-20` session).** object.c:959, npctrack.c:501. AddInvObj charges
+every owner movement points, `SubMov(owner, 3)`, a container too; SubMov then writes
+`MovePts[objNum]` (256 bytes at DS:44C4) for an object above FFh, which in DOS lands on the next
+variables. Stage 20 of the dream gives the dreamer a dreamstuff (0x14b, object 1523 in the session)
+and puts 0x38 in it: DS:44C4 + 1523 is AreaTiles[24][35], a map tile of the window, 3 lower until
+the area is built again. Other containers filled by AddInvObj (an egg's, a script's GIVEOBJ to a
+container) do the same at other offsets. Harmless in what was seen (a tile drawn wrong for a while);
+any object up to BFFh reaches DS:50C3. The port reproduces DOS's byte (`md_dos_byte_at`,
+port/game/rpport.c), since its variables lie apart differently; a fix would charge NPCs only.
 
 ### 5.5 Cross-file declarations
 
