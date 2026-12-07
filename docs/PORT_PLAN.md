@@ -228,14 +228,28 @@ reach, so there is one per code path that matters. A first list (SE ended at 19;
 Port against DOS on every one, in the five builds (Linux gcc and clang, Windows gcc and clang,
 macOS clang). Build Windows clang from the start: SE's declaration fault showed only there.
 
-Status (2026-12-07): 21 sessions, all identical to DOS in linux-gcc (`rp.py suite`: 71 checks).
-Besides smoke, talk, walk, save and the eight fix sessions: `ending`, `ranged` (a rifle), `m60`,
-`seam-east`, `seam-corner` (the wrap at 0,0, north and west), `rest` (the tent, the obelisk
-dream's level-up, the night's cold), `power` (both levers, two cut scenes, a jetter), `revive`
-and `game-over`. Not yet: the dream stages, belt, bridge, barge, survival (air, lamp fuel),
-use3, melee `combat`, a VARSTR conversation, ems-compact, longrun. The other builds wait for CI
-(Phase I). Found on the way: the modules' own driver macros crashed the port at the first combat
-(a92ff2a), and the game's own exits cut the recording (HOOK_EXEC, d66d400).
+Status (2026-12-07): done, 32 sessions, all identical to DOS in linux-gcc (`rp.py suite`), fixes
+off and on. Besides smoke, talk, walk, save and the eight fix sessions: `ending`, `ranged` (a
+rifle), `m60`, `seam-east`, `seam-corner` (the wrap at 0,0, north and west), `rest` (the tent, the
+obelisk dream's level-up, the night's cold), `power` (both levers, two cut scenes, a jetter),
+`revive`, `game-over`, `bridge`, `barge` (the party riding barge 4 and the barge lever), `belt`
+(underground, until it stops at random), `survival` (thin air, an air bottle, a lantern run dry and
+relit), `combat` (an egg hatched by the area window shifting, melee, AI_Assault, AI_Unfriendly,
+AI_Like), `heal` (Dr. Blood: OP_SETNAME_Y_YOU, OP_HEAL, OP_CURE), `dream` (stages A1, 60, A4 and
+the stage-85 maze to a wake trigger), `dream-foes` and `dream-20` (stages 5 and 20, whose
+creatures kill the dreamer: waking by death), `dream-barge` (stage 4) and `longrun` (six places by
+the debug teleport). Not made, with the reason:
+- a VARSTR conversation: none of MD's 99 scripts uses OP_STRSEARCH, OP_GETSTR or $0-$9
+  (`dialogue_export.py`); `heal` covers the $Y path instead;
+- ems-compact: only MEM_free compacts the EMS heap, and GAME.EXE frees no EMS block in play (the
+  songs stay loaded, cut scenes use fixed buffers);
+- use3: covered already, useact1 by `cable-shock` (pliers, spool, cable) and `rest`, useact2 by
+  `barge` and `dreamstuff`, useact3 by `survival`;
+- `crowded` is `full-object-table`, `obelisk` is in `rest`, `cutscene` in `power`;
+- stages 25 and 40 (the cliff, a closed cell) are left to `dream-date`'s cliff dream.
+The other builds run in CI (Phase I). Found on the way: the modules' own driver macros crashed the
+port at the first combat (a92ff2a), and the game's own exits cut the recording (HOOK_EXEC,
+d66d400).
 
 ### Phase H. Fixes of the original's faults, 2-3 days
 

@@ -129,7 +129,7 @@ keys = "space space space space u tab right enter/100 tab/100 right right enter/
 # rocks from you and gives you 26220 brown berries." Then Y, BERRIES, BROWN, 13 sets: 650 oxium
 # (0x28A: quality 2, 138, so none is taken) for 260 berries (0x104: 4 of quality 1). Saved after
 # BYE: oxium 236+250+250, berries 666Ch and 0104h. With the fix the first is "You can't afford"
-# (#1 saturates at 32767) and the second takes 650 and gives 255 + 5 berries.
+# (#1 saturates at 65535) and the second takes 650 and gives 255 + 5 berries.
 [shop-wrap]
 fix = "shop-wrap"
 feed = 40
@@ -273,3 +273,77 @@ keys = "space space space space u left space space space space space space up sp
 feed = 40
 setup = "npc 0x10 talkflags |0x20; set Time_M 50; give avatar 0x83 2; give avatar 0x74 1 3 0 equip; give avatar 0x7c 1; give avatar 0x6c 5"
 keys = "space space space space space space space space space space space space space space u tab left down enter/100 space space space space space space ctrl+s y"
+
+# Melee (Phase G): the party at 1016,315 (as rest), Spector berserk (combat mode 6) and Nellie
+# assault (8), and an egg (0x1d2, quantity 100, quality 2: any time, alignment 20h) ten squares
+# south holding two airsquids (0x181, mode 8: AI_Assault), one 0x17a (mode 0x0b: AI_Unfriendly,
+# which turns it into 0x17c) and one plantelope (0x169, mode 0x0a: AI_Like). A game being loaded
+# hatches nothing (HatchingDisabled): one step west shifts the area window, EGG_hatchArea and
+# EGG_generate. B: combat mode, the creatures and the party fight (__TryHit, LoseHP; Nellie kills),
+# B again and the game's save
+[combat]
+feed = 40
+setup = "teleport 1016 315 0; give avatar 0x41 1 0 0 equip; npc 2 commode 6; npc 3 commode 8; place 0x1d2 1016 325 0 100 2; put 0x181 2 8; put 0x17a 1 0x0b; put 0x169 1 0x0a"
+keys = "space space space space left space space space space space space space space space space space space space space b space space space space space space space space space space space space space space space space space space space space b space space ctrl+s y"
+
+# A doctor's conversation (Phase G): the party at 411,628 in the capsule, two squares east of
+# Dr. Blood (NPC 18 at 409,628), the Avatar at 60 HP and Spector poisoned (NPCStatus 8). T, left
+# twice, Enter: his script loops over the party (OP_PARTYMEMBER, OP_WOUNDED, OP_POISONED), "He
+# turns toward you" (OP_SETNAME_Y_YOU and $Y), OP_HEAL, then Spector's burns and OP_CURE; "All in
+# your party are now well." Bye. (MD's scripts have no OP_STRSEARCH, OP_GETSTR or $0-$9: none
+# of the 99 uses them, dialogue_export.py)
+[heal]
+feed = 40
+setup = "teleport 411 628 0; npc 1 hp 60; npc 2 status |8"
+keys = "space space space space t left left enter space space space space space space space space space space space space t:bye enter space space space space ctrl+s y"
+
+# The dream's stages (Phase G). A dream lever (0xc4 quantity 2, quality 21: LeverDream's
+# DreamSleep) north of the Avatar: U, up, the cut scene, and the dreamer alone in the first hub
+# (100,59, level 2). The game's own triggers (0x1cd; ObjStatus & 0xe5 the kind, quality and
+# quantity where to) lead to the stages; each arrival has a placed trigger of kind 0 back to a hub
+# (A1 and 60 to this one, A4 to the second, 147,52). Right, right, up, right, up: stage A1
+# (DreamStageA1, 114,32), down: back. Down, left, down-left (End), down, left: stage 60 (85,51),
+# right: back. Up-left twice (Home): stage A4 (14,74), right: the second hub. Down, down, left,
+# down, left: stage 85 (51,86), whose 72 triggers make a maze (DreamStage85, not first); the
+# keys after it walk it to a wake trigger (kind 24h at 61,97: DreamWakeUp), and the game's save
+[dream]
+feed = 40
+setup = "place 0xc4 417 627 0 2 21; place 0x1cd 114 33 2 59 100 1; place 0x1cd 86 51 2 59 100 1; place 0x1cd 15 74 2 52 147 1"
+keys = "space space space space u up space space space space space space space space right right up right up space space down space down left end down left space space right space left home home space space right space down down left down left space space right space down down right down space space right space up up left left up space space right space up up right up space space space space space space ctrl+s y"
+
+# Death in the dream (Phase G): the dream lever, a placed trigger west of the first hub to the
+# second (147,52); down three times, right: stage 5 (DreamStage05 at 203,155: creatures 0x193 and
+# 0x17b in combat mode 8), which kill the dreamer even at full health: DreamWakeUp, then
+# DreamTrigger(0) ends the stage (DreamEndStage05); the party at the capsule, and the game's save
+[dream-foes]
+feed = 40
+setup = "place 0xc4 417 627 0 2 21; place 0x1cd 99 59 2 52 147 1"
+keys = "space space space space u up space space space space space space space space left space down down down right space space space space space space space space space space space space space space space space ctrl+s y"
+
+# Stage 20 (Phase G): as dream-foes, then up, up, left, left, up from the second hub: DreamStage20
+# (36,27: the dreamer given 0x14b holding 0x38, creatures 0x16c around), which kill the dreamer;
+# the wake ends the stage (OBJ_DeleteContents of the dreamer)
+[dream-20]
+feed = 40
+setup = "place 0xc4 417 627 0 2 21; place 0x1cd 99 59 2 52 147 1"
+keys = "space space space space u up space space space space space space space space left space up up left left up space space space space space space space space space space space space space space space space ctrl+s y"
+
+# The dream's barge (Phase G): as dream-foes, then up, up, right, up from the second hub: stage 4
+# (DreamStage04 at 139,16: a barge of eight pieces with its controller centred, the objects 0x78
+# made into what DreamStage04Types says). U, up-right (PageUp) on the controller, right: the barge
+# moves (IN_DREAM, no pumps needed) a square east and stops at an object (frame + 4); U, up-right,
+# down: six squares south
+[dream-barge]
+feed = 40
+setup = "place 0xc4 417 627 0 2 21; place 0x1cd 99 59 2 52 147 1"
+keys = "space space space space u up space space space space space space space space left space up up right up space space u pageup right space space space space u pageup down space space space space space space space space"
+
+# Across the map (Phase G): the debug teleport (Alt 214, as container-spill; NPC 1's talk flag
+# 40h) to 480,628, Calamity Jane's post (658,565), 1016,315, the conveyor belt underground (41,100
+# level 5), the drawbridge (184,642) and the north-west corner (3,2), a few steps at each:
+# PartyTeleport, the region and chunk caches, areas loaded and written back, OBJ_PurgeFarLocals;
+# then the game's save writes every area out
+[longrun]
+feed = 40
+setup = "npc 1 talkflags |0x40"
+keys = "space space space space altnum+214 t:1e0 enter t:274 enter t:0 enter space space right right left space altnum+214 t:292 enter t:235 enter t:0 enter space space down down space altnum+214 t:3f8 enter t:13b enter t:0 enter space space left left space altnum+214 t:29 enter t:64 enter t:5 enter space space up space space altnum+214 t:b8 enter t:282 enter t:0 enter space space left left space altnum+214 t:3 enter t:2 enter t:0 enter space space right right down space space ctrl+s y"
