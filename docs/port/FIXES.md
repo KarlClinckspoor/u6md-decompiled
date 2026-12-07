@@ -21,6 +21,7 @@ fix, so the gate and the replay build are unchanged.
 | Name | Finding | The original | With the fix |
 |---|---|---|---|
 | `dreamstuff` | MD-001 (CR-004) | Dreamstuff (type 14Bh) used in a full pack imagines what it holds ("You imagine an M60 machine gun") and puts it in the pack. A pack with 16 items, the dreamstuff among them, refuses it (`SRC/useact2.c`, UseDreamstuff; `InsertObj`'s result is not checked). The thing stays in the dreamstuff, which is deleted with it: the M60 that the hoard gives once, and that the dream needs against Raxachk, is gone. | What the pack refuses falls at the feet of whoever carries the dreamstuff. |
+| `hazard-1hp` | MD-002 (CR-008) | The traps (object 1CFh: fire, frost, fire bomb, fragmentation bomb, steam jet, heat ray, freeze ray, acid) do `OSI_rand(1, HP - 2)` damage, meant to leave the victim 1 HP. The guard before it tests NPC 0's hit points instead of the victim's (`SRC/gameloop.c`, TerrainDamage), so a victim at 1 HP gets `OSI_rand(1, -1)`: the bounds are compared unsigned and swapped, the draw goes up to FFFFh, and about half the draws kill. | A victim with less than 2 HP takes nothing from the trap, as the guard meant. |
 
 ## How each is tested
 
@@ -37,6 +38,7 @@ then checks, for each session:
 | Session | Shows |
 |---|---|
 | `dreamstuff` | The Avatar with the pocketwatch, dreamstuff holding an M60 and 14 weapons uses the dreamstuff and saves. DOS's saved game has no M60 anywhere; with the fix it lies at 417,628,0, the Avatar's square. |
+| `hazard-1hp` | An acid trap under Spector, at 1 HP; the party passes. DOS: "Acid! Spector falls!" on the first turn. With the fix he lives on at 1 HP (Nellie, who steps onto the trap later, is left at 2 HP of 52, as the trap means). |
 
 ## Not fixed
 

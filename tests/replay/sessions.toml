@@ -73,3 +73,13 @@ fix = "dreamstuff"
 feed = 40
 setup = "give avatar 0x14b; put 0x139; give avatar 0x41; give avatar 0x42; give avatar 0x43; give avatar 0x44; give avatar 0x45; give avatar 0x46; give avatar 0x47; give avatar 0x48; give avatar 0x31; give avatar 0x32; give avatar 0x33; give avatar 0x34; give avatar 0x36; give avatar 0x37"
 keys = "space space space space u tab right enter space ctrl+s y"
+
+# A trap at 1 HP (fix MD-002, hazard-1hp; CODE_REVIEW CR-008): an acid trap (object 1CFh, quality
+# 8) under Spector, who has 1 HP; the party passes. DOS: "Acid! Spector falls!" on the first turn
+# (the guard tests NPC 0's 200 HP, and OSI_rand(1, -1) draws up to FFFFh). With the fix the trap
+# does nothing to him while he has 1 HP
+[hazard-1hp]
+fix = "hazard-1hp"
+feed = 40
+setup = "place 0x1cf 418 628 0 0 8; npc 2 hp 1"
+keys = "space space space space space space space space space space"

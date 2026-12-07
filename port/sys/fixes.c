@@ -4,5 +4,6 @@
 
 const RtFlag rt_flags[FLAG_COUNT] = {
 	{"dreamstuff", "MD-001", "imagining from dreamstuff in a full pack drops the thing at your feet (it vanished)"},
+	{"hazard-1hp", "MD-002", "the fire, frost, acid and bomb traps never kill (at 1 HP they killed half the time)"},
 };
 const int rt_fix_count = FIX_COUNT, rt_flag_count = FLAG_COUNT;

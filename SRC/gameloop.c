@@ -453,6 +453,13 @@ window*/
 			}
 			if(HitPoints[0] < 2)
 				break;
+#ifndef __TURBOC__
+			/*fix (MD-002, CODE_REVIEW CR-008): the guard tests NPC 0, not the victim. The
+			  damage, OSI_rand(1, HP - 2), is meant to leave 1 HP; at 1 HP the bounds swap
+			  (OSI_rand compares them unsigned), it draws up to FFFFh, and half the draws kill*/
+			if(HitPoints[npc] < 2 && MD_FIX(FIX_HAZARD_1HP))
+				break;
+#endif
 			switch(a) {
 				case 1:
 					MUS_PlaySfx(9);
