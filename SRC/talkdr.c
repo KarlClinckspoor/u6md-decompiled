@@ -777,9 +777,11 @@ objNum is the npc being talked to.
 returns 0:ok, 1:syntax error, -1:unknown opcode*/
 #ifndef __TURBOC__
 /*the port's fix shop-wrap (MD-006, CODE_REVIEW CR-007): a script value stored saturated at 16 bits,
-  not wrapped (a price of 65550 is not 14)*/
+  not wrapped (a price of 65550 is not 14). A variable is read back unsigned (OP_VARINT), so every
+  value from -8000h to FFFFh is kept bit for bit as DOS keeps it (whosgot's 8001h, "nobody", which
+  Dr. Blood's script compares with 32769): only what DOS would cut is clamped*/
 static int16 md_sat16(long v) {
-	return v > 0x7fff ? 0x7fff : v < -0x8000 ? -0x8000 : (int16)v;
+	return v > 0xffffL ? (int16)0xffff : v < -0x8000L ? -0x8000 : (int16)v;
 }
 
 /*and TAKEOBJ/GIVEOBJ of more than 255 objects in amounts of at most 255, the quantity never running
