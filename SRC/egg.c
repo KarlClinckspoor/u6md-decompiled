@@ -308,7 +308,14 @@ extern int16 OSI_rand(int16, int16);/*OSI_rand(lo, hi)*/
 				y = eggY - MapY;
 				dir = MkDirection((x << 4) + DirOriginX, (y << 4) + DirOriginY);
 				MUS_EventJingle();
+#ifdef __TURBOC__
 				CON_printf(HearSomethingMsg, DirNames[dir]);
+#else
+				/*the port (CODE_REVIEW CR-044): dir is -1 for an egg on the party's square. DOS's
+				  DirNames[-1] is FF00h (DirIncrY's last bytes), a near pointer into the stack,
+				  printed up to a 0; the host's would be another pointer's bytes: it prints nothing*/
+				CON_printf(HearSomethingMsg, dir < 0 ? "" : DirNames[dir]);
+#endif
 				PromptFlag = 1;
 				EnemyWarningGiven = 1;
 			}

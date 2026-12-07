@@ -104,7 +104,20 @@ PROTOS = {
     0x2C: ('cdecl', None, [VP, VP, I16]),
     0x32: ('cdecl', None, [VP, I16, I16, VP, U16, I16]),
 }
-NOT_PORTED = (0x1E, 0x20, 0x22, 0x28, 0x2A)   # tested with the busy flag set only
+NOT_PORTED = (0x1E, 0x20, 0x22, 0x28)   # tested with the busy flag set only
+# +2A (the filled ellipse, which MARTIAN.EXE's introduction calls) is ported; with a radius of 0 it
+# draws +1E's line, not ported, so the tests give it radii from 1
+
+
+def ellipse(S, r, sname, wild):
+    s = S.surf[sname]
+    m = 60 if wild else 10
+    x = r.randrange(s.left - m, s.right + m + 1)
+    y = r.randrange(s.top - m, s.bottom + m + 1)
+    big = r.random() < 0.2
+    rx = r.randrange(1, 200 if big else 12)
+    ry = r.randrange(1, 120 if big else 12)
+    S.call(0x2A, ('surf', sname), x, y, rx, ry, r.randrange(256))
 
 
 def gamefile(name):
@@ -770,6 +783,8 @@ def run_random(S, r, nops, wild):
                 S.call(0x1A, ('surf', sname), x, y, r.randrange(256))
             else:
                 S.call(0x1C, ('surf', sname), x, y)
+        elif op < 58 and r.random() < 0.3:
+            ellipse(S, r, sname, wild)
         elif op < 58:
             x1 = r.randrange(s.left - 20, s.right + 20)
             x2 = r.randrange(x1, s.right + 30)
@@ -818,7 +833,7 @@ def run_random(S, r, nops, wild):
         elif op < 93:
             # the busy flag set: entries return at once (but for 08..0C, 1C, 24, 26, 2C)
             S.set_busy(r.choice([1, 2, 0x100]))
-            e = r.choice([0x02, 0x04, 0x06, 0x0E, 0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x1C, 0x24, 0x26, 0x32]
+            e = r.choice([0x02, 0x04, 0x06, 0x0E, 0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x1C, 0x24, 0x26, 0x2A, 0x32]
                          + list(NOT_PORTED))
             if e == 0x02:
                 set_cursor(S, 20, 160)
@@ -865,7 +880,14 @@ def run_random(S, r, nops, wild):
 
 def run_edges(S, r):
     """the clipping edges of every surface for each kind of shape, odd cases"""
-    for e in NOT_PORTED + (0x02, 0x0E, 0x10, 0x18, 0x32):
+    # ellipses across every surface's edges, the introduction's (radii 1, 1) among them
+    for sname in SURF_NAMES:
+        s = S.surf[sname]
+        for x in (s.left - 2, s.left, s.left + 1, (s.left + s.right) // 2, s.right - 1, s.right, s.right + 2):
+            for y in (s.top - 2, s.top, s.top + 1, (s.top + s.bottom) // 2, s.bottom, s.bottom + 2):
+                for rx, ry in ((1, 1), (2, 1), (1, 3), (5, 4), (30, 2), (3, 40)):
+                    S.call(0x2A, ('surf', sname), x, y, rx, ry, r.randrange(256))
+    for e in NOT_PORTED + (0x02, 0x0E, 0x10, 0x18, 0x2A, 0x32):
         S.set_busy(1)
         if e == 0x02:
             call_put(S, 0x41, 160)
@@ -1015,12 +1037,13 @@ def main():
                    0x0E: (0x0E86, 0x1151), 0x10: (0x14A0, 0x1636), 0x12: (0x1636, 0x17CC),
                    0x14: (0x17CC, 0x192F), 0x16: (0x198F, 0x1A37), 0x18: (0x192F, 0x198F),
                    0x1A: (0x3762, 0x37B4), 0x1C: (0x37B4, 0x37F2), 0x24: (0x37F2, 0x3896),
-                   0x26: (0x3896, 0x3A12), 0x2C: (0x4BF6, DRIVER_SIZE), 0x32: (0x1153, 0x14A0)}
+                   0x26: (0x3896, 0x3A12), 0x2C: (0x4BF6, DRIVER_SIZE), 0x32: (0x1153, 0x14A0),
+                   0x2A: (0x441F, 0x4445), 0x2A + 0x100: (0x447F, 0x4819)}  # (2Ah's radius-0 call of 1Eh, 4445-447F, not tested)
     gaps = []
     for e, (lo, hi) in sorted(code_ranges.items()):
         miss = [j for j in range(lo, hi) if not covered[j] and image[j] != 0x90]
         if miss:
-            gaps.append('%02Xh:%d' % (e, len(miss)))
+            gaps.append('%02Xh:%d' % (e & 0xFF, len(miss)))
     print('code bytes of the ported entries never executed:', ' '.join(gaps) if gaps else 'none')
     print('calls per entry:', ' '.join('%02Xh:%d' % (k, total[k]) for k in sorted(total)))
     print('total calls: %d' % sum(total.values()))

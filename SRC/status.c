@@ -233,9 +233,10 @@ extern int16 MapX, MapY;
 		CON_gotoxy(10, 12);
 		CON_printf(/*1ABD*/"%s", ComModeNames[4]);
 	} else {
-		len = strlen(ComModeNames[NPCComMode[objNum] - 2]);
+		/*DOS_NEARSTR: a mode past the 7 names reads DOS's next words as names (CODE_REVIEW CR-049, mdport.h)*/
+		len = strlen(DOS_NEARSTR(ComModeNames, 7, 0x1A8C, NPCComMode[objNum] - 2));
 		CON_gotoxy(10, 12);
-		CON_printf(/*1ABD*/"%s", ComModeNames[NPCComMode[objNum] - 2]);
+		CON_printf(/*1ABD*/"%s", DOS_NEARSTR(ComModeNames, 7, 0x1A8C, NPCComMode[objNum] - 2));
 	}
 	CON_setClip(savedClip);
 	CON_mouseOn(mouseState);

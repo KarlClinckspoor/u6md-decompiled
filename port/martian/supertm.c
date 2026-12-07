@@ -7913,6 +7913,9 @@ int STM_02(struct StmSurface *surf, int x, int y, void *shape, int frame, int an
 	A_x = (uint16_t)x;
 	A_y = (uint16_t)y;
 	if (setjmp(fault)) {
+		/* a divide overflow (DOS: the end of the program) or a path not written: the busy word
+		 * cleared, or every later call would return at once (docs/CODE_REVIEW.md, CR-073) */
+		cs16w(0x0000, 0);
 		flush();
 		return 0;
 	}
@@ -7997,6 +8000,7 @@ int STM_04(struct StmSurface *surf, int x, int y, void *shape, int frame, int an
 	A_x = (uint16_t)x;
 	A_y = (uint16_t)y;
 	if (setjmp(fault)) {
+		cs16w(0x0000, 0);   /* as STM_02's (CR-073) */
 		flush();
 		return 0;
 	}

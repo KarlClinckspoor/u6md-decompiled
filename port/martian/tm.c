@@ -1009,11 +1009,11 @@ void TM_2C(struct TmSurface *from, struct TmSurface *to, int16_t n)
 
 /* ---- Not ported ----
  * +1E (3A12, a line, Bresenham, clipped), +20 (1A37, a filled triangle given as three
- * points), +22 (237F, a triangle shaded between three colours), +28 (401D, an ellipse's
- * outline, a line when a radius is 0) and +2A (441F, a filled ellipse): about 7 KB of the
- * driver's 12 KB of code. SAVAGE.EXE stores their addresses (tmdrv.c) but nothing calls
- * them: these stubs do what the originals do with the busy flag (return when it is set,
- * else leave it 0) and draw nothing. */
+ * points), +22 (237F, a triangle shaded between three colours) and +28 (401D, an ellipse's
+ * outline, a line when a radius is 0): about 6 KB of the driver's 12 KB of code. SAVAGE.EXE
+ * stores their addresses (tmdrv.c) and nothing in either game calls them: these stubs do what
+ * the originals do with the busy flag (return when it is set, else leave it 0) and draw
+ * nothing. +2A (the filled ellipse), which MARTIAN.EXE's introduction calls, is ported below. */
 
 static void not_ported(void)
 {
@@ -1046,8 +1046,130 @@ void TM_28(struct TmSurface *s, int16_t x, int16_t y, int16_t rx, int16_t ry, in
 	not_ported();
 }
 
+/* +2A (441F): a filled ellipse, centre (x, y), radii rx and ry, by the midpoint method in two
+ * regions, each step filling the rows y - dy and y + dy from x - dx to x + dx, clipped. A radius
+ * of 0 draws the line from (x - rx, y - ry) to (x + rx, y + ry) with +1E instead. MARTIAN.EXE's
+ * introduction draws the cannon shot's path with it (radii 1, 1: docs/CODE_REVIEW.md, CR-024).
+ * The working values live in the driver's segment, as the original keeps them. */
+enum {
+	O_EX      = 0x0E7E,   /* word: centre x */
+	O_EY2     = 0x0E80,   /* word: centre y * 2 */
+	O_EDX     = 0x0E82,   /* word: x offset of the rows being filled */
+	O_EDY2    = 0x0E84,   /* word: y offset * 2 */
+	O_EPX     = 0x0E62,   /* dword: 2 b^2 dx */
+	O_EPY     = 0x0E66,   /* dword: 2 a^2 dy */
+	O_EP      = 0x0E6A,   /* dword: the decision value */
+	O_EA2     = 0x0E6E,   /* dword: a^2 = rx^2 */
+	O_EB2     = 0x0E72,   /* dword: b^2 = ry^2 */
+	O_E2A2    = 0x0E76,   /* dword: 2 a^2 */
+	O_E2B2    = 0x0E7A    /* dword: 2 b^2 */
+};
+
+static uint32_t cs32(uint16_t o) { return cs16(o) | (uint32_t)cs16((uint16_t)(o + 2)) << 16; }
+static void cs32w(uint16_t o, uint32_t v) { cs16w(o, (uint16_t)v); cs16w((uint16_t)(o + 2), (uint16_t)(v >> 16)); }
+static int32_t sar32(uint32_t v) { return (int32_t)v < 0 ? (int32_t)~(~v >> 1) : (int32_t)(v >> 1); }
+
+/* 4594-4640 and 46F1-479D: the two rows of one step, each clipped to the window; above the top,
+ * the lower row is not tried either (the original's jl to the end) */
+static void ellipse_rows(Seg es, const uint16_t *lines)
+{
+	int16_t r, l, si;
+	uint16_t di, n;
+
+	r = (int16_t)(cs16(O_EX) + cs16(O_EDX));
+	if (r > cs16s(O_SRIGHT))
+		r = cs16s(O_SRIGHT);
+	if (r < cs16s(O_SLEFT))
+		return;
+	cs16w(O_RX2, (uint16_t)r);
+	l = (int16_t)(cs16(O_EX) - cs16(O_EDX));
+	if (l < cs16s(O_SLEFT))
+		l = cs16s(O_SLEFT);
+	if (l > cs16s(O_SRIGHT))
+		return;
+	cs16w(O_RX1, (uint16_t)l);
+	si = (int16_t)(cs16(O_EY2) + cs16(O_EDY2));
+	if (si < cs16s(O_STOP))
+		return;
+	if (si <= cs16s(O_SBOTTOM)) {
+		di = (uint16_t)(cs16(O_RX1) + line2(lines, (uint16_t)si));
+		n = (uint16_t)(cs16(O_RX2) - cs16(O_RX1) + 1);
+		stos(es, &di, (uint8_t)cs16(O_RCOLOR), n);
+	}
+	si = (int16_t)(cs16(O_EY2) - cs16(O_EDY2));
+	if (si > cs16s(O_SBOTTOM) || si < cs16s(O_STOP))
+		return;
+	di = (uint16_t)(cs16(O_RX1) + line2(lines, (uint16_t)si));
+	n = (uint16_t)(cs16(O_RX2) - cs16(O_RX1) + 1);
+	stos(es, &di, (uint8_t)cs16(O_RCOLOR), n);
+}
+
 void TM_2A(struct TmSurface *s, int16_t x, int16_t y, int16_t rx, int16_t ry, int16_t color)
 {
-	(void)s; (void)x; (void)y; (void)rx; (void)ry; (void)color;
-	not_ported();
+	Seg es;
+	int16_t bx;
+	uint32_t t;
+
+	if (busy())
+		return;
+	enter();
+	if (rx == 0 || ry == 0) {
+		cs16w(O_BUSY, 0);
+		TM_1E(s, (int16_t)(x - rx), (int16_t)(y - ry), (int16_t)(x + rx), (int16_t)(y + ry), color);
+		leave();
+		return;
+	}
+	es = seg_of(s->seg);
+	cs16w(O_SRIGHT, (uint16_t)s->right);
+	cs16w(O_SLEFT, (uint16_t)s->left);
+	cs16w(O_STOP, (uint16_t)(s->top << 1));
+	cs16w(O_SBOTTOM, (uint16_t)(s->bottom << 1));
+	cs16w(O_RCOLOR, (uint16_t)((color & 0xFF) * 0x101));
+	cs16w(O_EX, (uint16_t)x);
+	cs16w(O_EY2, (uint16_t)(y << 1));
+	cs16w(O_EDX, 0);
+	cs16w(O_EDY2, (uint16_t)(ry << 1));
+	cs32w(O_EA2, (uint32_t)(uint16_t)rx * (uint16_t)rx);
+	cs32w(O_E2A2, cs32(O_EA2) << 1);
+	cs32w(O_EB2, (uint32_t)(uint16_t)ry * (uint16_t)ry);
+	cs32w(O_E2B2, cs32(O_EB2) << 1);
+	cs32w(O_EPX, 0);
+	cs32w(O_EPY, cs32(O_E2A2) * (uint16_t)ry);
+	/* a^2 / 4 + b^2, its words added apart (4542: add, add, no adc: a carry is lost) */
+	t = (uint32_t)sar32((uint32_t)sar32(cs32(O_EA2)));
+	cs32w(O_EP, (uint32_t)(uint16_t)(t + cs16(O_EB2)) |
+	            (uint32_t)(uint16_t)((t >> 16) + cs16(O_EB2 + 2)) << 16);
+	cs32w(O_EP, cs32(O_EP) - cs32(O_EA2) * (uint16_t)ry);
+	bx = ry;
+	/* region 1, while 2 b^2 dx < 2 a^2 dy */
+	while ((int32_t)(cs32(O_EPX) - cs32(O_EPY)) < 0) {
+		ellipse_rows(es, s->lines);
+		if ((int16_t)cs16(O_EP + 2) >= 0) {
+			cs16w(O_EDY2, (uint16_t)(cs16(O_EDY2) - 2));
+			bx--;
+			cs32w(O_EPY, cs32(O_EPY) - cs32(O_E2A2));
+			cs32w(O_EP, cs32(O_EP) - cs32(O_EPY));
+		}
+		cs16w(O_EDX, (uint16_t)(cs16(O_EDX) + 1));
+		cs32w(O_EPX, cs32(O_EPX) + cs32(O_E2B2));
+		cs32w(O_EP, cs32(O_EP) + cs32(O_EPX) + cs32(O_EB2));
+	}
+	/* region 2: p += ((a^2 - b^2) * 3/2 - px - py) / 2, then down to dy 0 */
+	t = cs32(O_EA2) - cs32(O_EB2);
+	t = (uint32_t)sar32(t) + t - cs32(O_EPX) - cs32(O_EPY);
+	cs32w(O_EP, cs32(O_EP) + (uint32_t)sar32(t));
+	for (;;) {
+		ellipse_rows(es, s->lines);
+		if ((int16_t)cs16(O_EP + 2) < 0) {
+			cs16w(O_EDX, (uint16_t)(cs16(O_EDX) + 1));
+			cs32w(O_EPX, cs32(O_EPX) + cs32(O_E2B2));
+			cs32w(O_EP, cs32(O_EP) + cs32(O_EPX));
+		}
+		cs16w(O_EDY2, (uint16_t)(cs16(O_EDY2) - 2));
+		cs32w(O_EPY, cs32(O_EPY) - cs32(O_E2A2));
+		cs32w(O_EP, cs32(O_EP) - (cs32(O_EPY) - cs32(O_EA2)));
+		if (--bx < 0)
+			break;
+	}
+	leave();
 }

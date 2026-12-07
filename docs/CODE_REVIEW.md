@@ -922,6 +922,18 @@ guard and night encounters of rest (CR-024 to CR-026, CR-087, gone); thieves, ve
 
 ### 6.1 Port hazards to cover first
 
+**Status (2026-12-07): all covered**, each as DOS behaves where the host can give it, and both gates
+unchanged:
+- CR-001 `WRITABLE_STR` (3f23088).
+- CR-005, CR-006, CR-026, CR-050's `ObjStatus[-1]`: `port/game/dosbytes.c` reads and writes DOS's
+  segment byte and moves the pointer as DOS does (413c11c).
+- CR-013, CR-014, CR-020, CR-027: `STACK_JUNK` (413c11c).
+- CR-016 a static step; CR-021, CR-022, CR-041, CR-043, CR-049's `MissileAngles`: `DOS_ELEM` and
+  `DOS_WORD` read DOS's next bytes (rpport.c's `md_dos_byte`); CR-023, CR-028 as Ultima VI's port;
+  CR-025 a 16-bit sum (95597b1).
+- CR-024 TM.DRV +2A ported, checked by `tm_diff.py`; CR-073 the busy word cleared after a fault;
+  CR-044 an empty name; CR-049's `ComModeNames` past its end through `DOS_NEARSTR`.
+
 1. **CR-001 (the `$N` literal).** Every conversation. `WRITABLE_STR` it, and record a session with a
    conversation, a purchase and a combat, which would also have caught it.
 2. **CR-005 and CR-006 (writes at index -1 next to host pointers).** On the host they smash the top

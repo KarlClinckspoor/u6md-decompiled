@@ -498,6 +498,18 @@ unsigned char md_dos_byte(unsigned off)
 	return 0;                           /* the stack, above DGROUP's end: not modelled */
 }
 
+/* the string at DS:off as DOS holds it (SRC/mdport.h's DOS_NEARSTR: a near pointer read past a
+ * table of strings): up to its 0, or 255 characters; the stack reads as "" */
+const char *md_dos_str(unsigned off)
+{
+	static char buf[256];
+	unsigned i;
+	for (i = 0; i < sizeof buf - 1 && (buf[i] = (char)md_dos_byte(off + i)) != 0; i++)
+		;
+	buf[i] = 0;
+	return buf;
+}
+
 /* GAME.EXE's DGROUP as DOS loads it, for a run of GAME.EXE after another program in the same
  * process (port/sys/portmain.c's program_data): every entry of the table above, each object as
  * the host keeps it, kept before the first program runs (0) and given back at an exec (1). The

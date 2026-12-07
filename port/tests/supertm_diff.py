@@ -303,6 +303,9 @@ class Test:
             return self.fail(label, words, 'divide overflow: original %s, C %s' % (o.fault is not None, bool(cdiv)))
         if ret is None:
             self.faults += 1
+            # the C clears the busy word after the fault, where DOS would have ended with it set
+            # (docs/CODE_REVIEW.md, CR-073): the rest is compared as the original left it
+            o.mu.mem_write(DRVSEG * 16, b'\0\0')
         om = bytes(o.mu.mem_read(0, MEM))
         cm = ctypes.string_at(self.arena, MEM)
         pos = 0
