@@ -95,7 +95,7 @@
    "SAVEGAME/OBJLIST": "1d5233a6ae670ed0aabbc52593a50e5a9c73909c50f4c694aed640e49a034a82"
   }
  },
- "segslots_sha256": "4f6956a79435bd70a499031a4e82c0cd9c76cdc72a26e5061b90d9fe6c2a0c1e",
+ "segslots_sha256": "20df345ca5812f9d6955a075f38e5b1640e98360db3002f1a24ba9a7c76aae8d",
  "checkpoints": [
   {"i":0,"ck":[3,32768,11,0],"secs":{"DATA":"b327609ec4de0ebc","BSS":"b997e24e2b308aa4","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"cd1b3a140f1ce277","PAL":"fc90cc6dbde3bd7f","SCRN":"9fcd3d6777274b88"}},
   {"i":1,"ck":[3,32,9391,0],"secs":{"GSTA":"ccd7299ea0073772","DATA":"33b4b208a5dfcc74","BSS":"e6a38ddfcb2edd60","HEAP":"79c93a27a03f6375","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"a7a3ded0b933f878","PAL":"b92fb3bae0141c82","SCRN":"479fadb07c75546f"}},

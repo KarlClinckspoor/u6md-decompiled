@@ -234,3 +234,42 @@ keys = "space space space space space space space space space space space space"
 feed = 40
 setup = "give avatar 0x139 1 0 0 equip"
 keys = "space space space space a up up right enter/100 space space space space space space space space space space space space"
+
+# A drawbridge (Phase G): the Avatar alone at 184,642, south of the game's own lever 5 (184,641;
+# quality 10: bridge.c's Drawbridge), with the power on (TalkFlags[0x73] & 0x10). U, up:
+# BridgeExtend, "The drawbridge slides out to cross the canal." (posts at 191,642..645, length 6);
+# six steps east onto it and back, U, up: BridgeRetract
+[bridge]
+feed = 40
+setup = "party 1; teleport 184 642 0; npc 0x73 talkflags |0x10"
+keys = "space space space space u up space space space right right right right right right space space left left left left left left u up space space space space ctrl+s y"
+
+# A barge (Phase G): the party on the game's own barge 4 (12 pieces at 683..685,619..622, the
+# controller 0x1a2 at 684,621 heading north), the canal pumps on (TalkFlags[0x76] 0x20 and 0x40).
+# Each turn PassTime's BargeAddController and BargeMoveAll move it north with everybody on it
+# (MoveFollowers to CurrentBarge); U, down on the controller, down: UseBargeController, south;
+# five turns back
+[barge]
+feed = 40
+setup = "teleport 684 620 0 force; npc 0x76 talkflags |0x60"
+keys = "space space space space space space space space space space u down down space space space space space ctrl+s y"
+
+# The conveyor belt (Phase G): the Avatar alone underground (z 5) south of the belt at 39..51,99
+# (eastwards: frame 0 makes coal, frame 2 takes it), beside a lever (0xc4 quantity 5, quality 20:
+# LeverMachinery's BeltStart). U, left: "The coal begins moving down the belt."; passes (BeltUpdate
+# moves the coal), up onto the belt: carried east, and the belt stops at random
+# (TalkFlags[0x71] & 8: "The conveyor belt stops.")
+[belt]
+feed = 40
+setup = "party 1; teleport 41 100 5; place 0xc4 40 100 5 5 20"
+keys = "space space space space u left space space space space space space up space space space space space space space space space space ctrl+s y"
+
+# Air and light (Phase G): the thin air (TalkFlags[0x10] & 0x20) at 8:50; the Avatar has an air
+# bottle (0x83, two hours), Spector and Nellie none ("gasps for air!"), and a lit lantern (0x74)
+# readied with 3 minutes of fuel: "The lantern is out of fuel." At 9:00 the bottle loses an hour.
+# U, Tab, the slot cursor left and down to the lantern (equipment column 2, row 1): action 28, the
+# tinder box (0x6c) lights it with the can of oil (0x7c), the lantern full again
+[survival]
+feed = 40
+setup = "npc 0x10 talkflags |0x20; set Time_M 50; give avatar 0x83 2; give avatar 0x74 1 3 0 equip; give avatar 0x7c 1; give avatar 0x6c 5"
+keys = "space space space space space space space space space space space space space space u tab left down enter/100 space space space space space space ctrl+s y"
