@@ -11,9 +11,9 @@ Written 2026-12-02. Sources it builds on, not repeated here:
 | | Ultima VI | Savage Empire | Martian Dreams |
 |---|---|---|---|
 | Decompiled, gate identical | yes | yes | yes (909/909 functions named) |
-| Type pass, replay build | yes | yes | **no** |
-| Native port, proved against DOS | 51 sessions, 5 builds | 19 sessions, 46 checks, 5 builds | **no** |
-| On the shared runtime (`u6-runtime`) | yes | yes | — |
+| Type pass, replay build | yes | yes | yes |
+| Native port, proved against DOS | 51 sessions, 5 builds | 19 sessions, 46 checks, 5 builds | 33 sessions, 78 checks, 6 builds |
+| On the shared runtime (`u6-runtime`) | yes | yes | yes |
 
 SE took 30 November to 2 December from the type pass to every session identical plus ten fixes:
 days, not the five to seven weeks the plan said. It was fast because the runtime and Exhume's replay
@@ -291,8 +291,9 @@ that makes MD-008 visible. The medium findings wait for a release after v1:
 `-linux-x64.tar.gz`, `-macos-arm64.tar.gz`). Docs as SE's: `docs/port/PORT.md`, `BUILD.md`,
 `FIXES.md`, `MARTIAN.md`, `docs/REPLAY.md`, `port/RELEASE_NOTES.md`.
 
-Status (2026-12-07): goldens for the 21 sessions and `_chargen`'s screens (`tools/md/mdgolden.py`),
-`rp.py golden`, `rp.py verify` (53 checks, all passing, no DOS) and `--variant`; the workflows
+Status (2026-12-08): done; released as `port-v1.0`. Goldens for the 33 sessions and `_chargen`'s
+screens (`tools/md/mdgolden.py`), `rp.py golden`, `rp.py verify` (78 checks, all passing, no DOS,
+in all six builds) and `--variant`; the workflows
 (`accuracy.yml`, `port-release.yml`), the bundle scripts and the docs are written. CI is green
 since 8783c56: the gate (snap DOSBox-X), and verify 53/53 in linux-gcc, linux-clang, linux-asan,
 mac-clang, win-gcc and win-clang. win-clang first failed 11 sessions with portraits: the library's

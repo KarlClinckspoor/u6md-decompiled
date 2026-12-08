@@ -127,7 +127,7 @@ with `rp.py check` when missing, or for all with `--dos`, which a session whose 
 changed needs). Each is replayed in the port with fixes off, which must be identical to DOS. Then
 it runs with the fix the session shows (its `fix`) and with `--fixes all`, which must differ from
 DOS; a session without a fix must stay identical with `--fixes all`. A run in which the port
-crashes never counts as "differs". 71 checks over 21 sessions, all passing.
+crashes never counts as "differs". Every check over the 33 sessions passing.
 
 ### Goldens: the checks without DOS
 
@@ -144,7 +144,7 @@ digest of each frame, `golden/screens/_chargen.json`.
   segments (`golden/segslots.json`) come from those DOS and port pairs.
 - `python3 tools/md/rp.py verify [OUT] [--variant V] [--only NAME ...]` runs `suite`'s checks
   against the goldens, with no DOS: fixes off identical to the golden; the session's fix and
-  `--fixes all` different from it; the screen session; `port-chargen` and `port-switch`. 53
+  `--fixes all` different from it; the screen session; `port-chargen` and `port-switch`. 78
   checks, all passing. A golden is stale, and fails, when its recording, its stage or the slots,
   or for the screen session its settings or MARTIAN.EXE, have changed since it was made.
 - `--variant` (on `port`, `suite`, `verify`, `golden`, `port-chargen`, `port-switch`,

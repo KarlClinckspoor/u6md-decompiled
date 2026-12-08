@@ -3,7 +3,7 @@ Version 1.0 of the native port of *Worlds of Ultima: Martian Dreams*, for Window
 You need your own copy of Martian Dreams (the GOG version works). The port reads the game's files from that folder and never writes there. Start it with `--data <game folder>` once (in the GOG release, the `MARTIAN` folder) and it remembers the folder. On Windows it asks for the folder if it can't find the game.
 
 **Proved equal to DOS**
-- 21 sessions recorded in the original DOS program replay in the port with the same game state, memory, screen and saved games, at every step. They cover walking, talking, saving, combat with a rifle and the M60, traps, the power plants and a steam jetter, resting with a level-up and the night's cold, death and resurrection, the game over, the edges of the map, the ending, and one session for each fault a fix corrects. A few masked ranges the port has no counterpart for (Turbo C's runtime data, for one) are left out of the comparison.
+- 33 sessions recorded in the original DOS program replay in the port with the same game state, memory, screen and saved games, at every step. They cover walking, talking, saving, combat with a rifle and the M60, traps, the power plants and a steam jetter, resting with a level-up and the night's cold, death and resurrection, the game over, the edges of the map, a bridge, a barge, a conveyor belt, survival with food and the cold, healing, the dream and its stages, a long run across the map, the ending, and one session for each fault a fix corrects. A few masked ranges the port has no counterpart for (Turbo C's runtime data, for one) are left out of the comparison.
 - `MARTIAN.EXE`: character creation writes the same character as DOS, byte for byte, and shows DOS's screens, frame by frame.
 - The DOS programs still rebuild byte for byte from the same sources. CI checks every change on Linux (gcc, clang, and gcc with AddressSanitizer), Windows (gcc, clang) and macOS.
 
@@ -18,6 +18,8 @@ Eight faults of the original game, each shown in a recorded DOS session. Turn th
 - Numbers in conversations wrap at 16 bits: huge prices become small ones, and counts above 255 go wrong.
 - Waking from the cliff dream sets the calendar back to an old date, or to 0/0/0.
 - Objects are lost for good when an area loads with the object table full.
+
+Side-by-side videos of seven of them (fix off and on, with sound) can be made with `tools/md/fixvideos.py` from the sources. Five lesser faults found in the code review (a spray that kills an airsquid, the last row of an area search at the map's seam, path-finding slots held across a level change, followers' movement cost, the agrobot's and janitor's steps) are left for a later release.
 
 **What's in it**
 - The game, the title, the introduction, the main menu, character creation and the ending.
