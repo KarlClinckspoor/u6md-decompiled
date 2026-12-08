@@ -267,8 +267,21 @@ fixes on). **Test that a fault can happen before fixing it.** Candidates:
 Videos with `fixvideos.py` for each (fix off left, fix on right).
 
 Status (2026-12-07): eight fixes, MD-001 to MD-008 (`docs/port/FIXES.md`), each with its session;
-the CODE_REVIEW's critical and high findings are covered. Not yet: the medium ones (CR-009 to
-CR-012, CR-018) and `fixvideos.py`.
+the CODE_REVIEW's critical and high findings are covered. `tools/md/fixvideos.py` (SE's) films
+seven of them (`dream-date` changes nothing on screen); `full-object-table-seen` is the session
+that makes MD-008 visible. The medium findings wait for a release after v1:
+- none loses a saved game, an item the story needs, or crashes; v1's promise is DOS's game exactly,
+  with the eight fixes as options, and these would be more options, not corrections of v1;
+- CR-012 (a spray killing an airsquid continues in the explosion's list) and CR-018 (`SearchArea`
+  skips its last row at the x seam) are plain faults with a clear correction: the first candidates
+  for v1.1, each with a session (an airsquid in a shotgun's spray; an egg on the last row by the
+  seam);
+- CR-011 (path slots leak across a level change) needs eight walkers left behind and heals itself
+  at the next schedule hour: a session to prove it can happen first;
+- CR-009 (followers pay movement twice) is how all three games have always played: fixing it
+  doubles the party's pace per game minute, a change of the game's feel, not a fault a player
+  sees; CR-010 (agrobot and janitor never step straight) may be meant (the intent is the question).
+  Both need a decision, not just code, and could stay as they are.
 
 ### Phase I. Goldens, CI, release, docs, 1-2 days
 

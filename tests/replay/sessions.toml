@@ -158,6 +158,17 @@ feed = 40
 setup = "fill 0x41 384 512 423 550 0; fill 0x41 256 512 285 541 0"
 keys = "space space space space ctrl+s y"
 
+# The same, seen (for the fix's video, as Savage Empire's full-object-table-seen): the party at
+# 390,640, where the window holds CE, DE, CF and DF (DF loads nothing), six steps east, then the
+# debug teleport (Alt 214, NPC 1's talk flag 40h) to Calamity Jane's post (658,565): the four areas
+# are unloaded and written back, DF's 121 objects lost in DOS. Back to 432,675, where only DE and
+# DF load: DOS shows bare ground; with the fix the dead trees and the haystack of DF are there
+[full-object-table-seen]
+fix = "full-object-table"
+feed = 40
+setup = "fill 0x41 384 512 423 550 0; fill 0x41 256 512 285 541 0; teleport 390 640 0; npc 1 talkflags |0x40"
+keys = "space space space space right right right right right right space altnum+214 t:292 enter t:235 enter t:0 enter space space altnum+214 t:1b0 enter t:2a3 enter t:0 enter space space space space"
+
 # The ending (Phase G): the ruby slippers (0xc) readied, clicked twice already (quality 2). U, Tab,
 # the slot cursor left twice to the head and down to the feet (equipment column 1, row 2; row 3 is
 # the pack's), Enter: "You may use the ruby slippers to go home...", the Grand Finale's question,

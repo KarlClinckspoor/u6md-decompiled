@@ -51,6 +51,14 @@ then checks, for each session:
 | `shop-wrap` | At Calamity Jane's post with 750 oxium: brown berries, 1311 sets, then 13 sets. DOS: "She takes 14 oxium rocks from you and gives you 26220 brown berries" (108 of quality 66h), then "650 ... 260" taking nothing and giving 4 of quality 1. With the fix: "You can't afford 26220 berries", then 650 oxium for 255 + 5 berries. |
 | `dream-date` | A dream lever (quantity 3) by the party and a wake trigger in the cliff dream. Enter, step on the trigger, "You wake up.", save. DOS: the date is 0/0/0 (it was 6/1/1895). With the fix: 7/1/1895. |
 | `full-object-table` | 1,560 objects filled into OBJBLKDE (2,031 then) and 900 into OBJBLKCE (1,149); the start window loads CE, DE, CF and DF. The game's save: in DOS DE holds 1,666 and CF and DF nothing (they held 102 and 121). With the fix 2,031, 102 and 121 (366, 101 and 121 objects kept aside, the port's log says). |
+| `full-object-table-seen` | The same fill, the party at 390,640 (the window holds the four areas), a debug teleport away to 658,565 (the areas written back) and back to 432,675, where only DE and DF load. DOS: bare ground. With the fix: DF's dead trees and haystack. |
+
+## Videos
+
+`tools/md/fixvideos.py` films each fix's session in the port, the fix off on the left and on to the
+right, with the music (the left run in the left channel): `build/videos/MD-NNN-name.mp4`. It needs
+ffmpeg and ffprobe. `dream-date` has no video, since no screen shows the date. `full-object-table`'s video uses
+`full-object-table-seen`, as the plain session's difference is only in the saved files.
 
 ## Not fixed
 

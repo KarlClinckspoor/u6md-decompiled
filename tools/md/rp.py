@@ -483,6 +483,7 @@ def port_dgroup(nmf=None):
 
 
 PORT_FIXES = None      # rp.py port --fixes LIST, and suite: the port's fixes on in the replay
+PORT_VIDEO = None      # a file the replay is filmed to (--video; tools/md/fixvideos.py)
 
 
 def port_replay(rec, out, timeout=1800, stage=None, args=None):
@@ -509,6 +510,8 @@ def port_replay(rec, out, timeout=1800, stage=None, args=None):
         a += ['--game-args', args]
     if PORT_FIXES:
         a += ['--fixes', PORT_FIXES]              # where no fix is reached the run stays DOS's
+    if PORT_VIDEO:
+        a += ['--video', PORT_VIDEO]              # tools/md/fixvideos.py: the run filmed, with its music
     print('rp: replaying %s in the port (%s%s)' % (rec, exe, ', --fixes ' + PORT_FIXES if PORT_FIXES else ''))
     t0 = time.time()
     try:
