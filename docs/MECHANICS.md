@@ -71,7 +71,8 @@ Some of what the code does is not what a player would expect:
 
 Sections: *Character creation*; *Conversations and quest state*; *Time, rest, stats and
 levels*; *Combat*; *Objects and commands*; *The use command*; *The map and machinery*;
-*The dream*; *Cut scenes and the endgame*; *Debug keys*; *What could not be determined*;
+*The dream*; *Cut scenes and the endgame*; *Debug keys*; *How the rules differ from
+Ultima VI and Savage Empire*; *What could not be determined*;
 *Sources*.
 
 
@@ -5496,6 +5497,129 @@ gameloop.c; hexadecimal digits are not checked, a wrong character gives a wrong 
 | 250 (0xFA) | "Create Item": type (3 hex digits), frame (1 hex digit, asked only if the type has more than one tile), quality (2), quantity (2, asked only for stackable types and the lever 0xC4 and switches 0x137, 0x138). The object goes into the active member's inventory; if that fails, onto the map centre's square ("(dropped)"); else "Failed!" |
 | 251 (0xFB) | "Healing party": every member's hit points to `MaxHP`. In the dream (where the dreamer is the extra party slot) only NPC 0, to the Avatar's `MaxHP`. Nothing else is cured |
 | 252 (0xFC) | prints the memory left for tiles (`GrMemoryKB`) |
+
+## How the rules differ from Ultima VI and Savage Empire
+
+Martian Dreams (MD) is the third game on the Ultima VI engine, after Ultima VI (U6) and
+The Savage Empire (SE). Two comparisons already exist in this repository, but neither is a
+three-way comparison of the rules:
+
+- [`docs/FINDINGS.md`](FINDINGS.md) compares MD's engine with SE's, point by point, and
+  lists what was removed from SE. This document's own "as in SE" and "unlike SE" remarks
+  follow it.
+- [`docs/ENGINE_EVOLUTION.md`](ENGINE_EVOLUTION.md) follows the code from U6 through SE to
+  MD, mostly as software (modules, toolchain, data model).
+
+This section puts the rules side by side, grouped the way a player meets them. The engine
+side (programs, memory, formats) is in [ENGINE.md](ENGINE.md) section 18.
+
+How to read the tables:
+
+- A citation in the U6 column is a file of `..\u6-decompiled`, in the SE column a file of
+  `..\u6se-decompiled`, in the MD column a file of this repository: `SRC/combat.c:MaxHP`
+  is the function `MaxHP` in that repository's `SRC/combat.c`.
+- (from DOCNAME) marks a value taken from a document and not checked in the code for this
+  section. **(inferred)** marks a conclusion.
+- The rules of U6 and SE are described in full in `..\u6-decompiled\docs\MECHANICS.md` and
+  `..\u6se-decompiled\docs\MECHANICS.md`.
+
+### Stats, levels and talents
+
+| Rule | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| How a level is gained | only through the conversation opcode `OP_ADDLVL`, which the virtue altars' scripts use (`SRC/talkdr.c:parse_factor`); `ComputeLevel` is never called (from U6 MECHANICS.md) | a dream while resting: following the bear, jaguar or monkey raises STR, DEX or INT by 1, up to 30; any other answer raises the highest of the three (`SRC/rest.c:REST_LevelUp`) | a dream while resting: touching the sword, heart or book obelisk raises STR, DEX or INT by 1, up to 30; the prompt waits for one of the three keys; 30 hit points come back (`SRC/rest.c:REST_LevelUp`) |
+| Experience needed | none: the level is whatever the scripts set | 100, 200, 400, ... 6400 for levels 2-8, one level per rest (`expTable` in `SRC/rest.c:REST_LevelUp`) | the same table (`SRC/rest.c:REST_LevelUp`), only for NPCs 1-15 |
+| Maximum hit points | level x 30, at most 255 (`SRC/combat.c:MaxHP`) | 2 x STR + 4 x level (`SRC/combat.c:MaxHP`) | 2 x STR + 24 x level for a player-controlled actor, the class's hit points for any other, 240 for NPC 6 (`SRC/combat.c:MaxHP`) |
+| Magic points | 2 x INT for the Avatar, INT for a mage, INT/2 for a swashbuckler or long-caped musician (`SRC/combat.c:MaxMagic`) | none: no `MaxMagic` and no use of `MAGIC[]` in `SRC/` | none, as in SE |
+| Effective strength | -3 when cursed, at least 1 (`SRC/combat.c:GetStr`) | -3 when cursed, given back when `ObjStatus & 0x80` is also set (`SRC/combat.c:GetStr`) | -3 when cursed, -3 more with the first talent, +3 with `ObjStatus & 0x80`, kept within 1-30 (`SRC/combat.c:GetStr`) |
+| Talents | none | none | three per character, 0-10, saved with the game (`SRC/gamestat.c:Talents`); gained from berries, lost over time and on waking (see *Talents*) |
+| The new character | made in `U.EXE` by the gypsy's questions (`SRC_U/chargen.c:CreateCharacter`) | made in `SAVAGE.EXE` by Intanya's questions (`SRC_S/main.c:CreateCharacter`) | made in `MARTIAN.EXE` by Freud's interview, starting at level 4 with 600 experience (`SRC_M/main.c:CreateCharacter`; see *Character creation*) |
+
+The same in all three: STR, DEX and INT are capped at 30 by the code that raises them,
+experience is capped at 9999 (`SRC/combat.c:AddXP` in each), and what a member can carry
+is 20 x strength in tenths of a stone in total (`SRC/objcmd.c:CmdGet` in each). MD's Move
+command tests the effective strength (`GetStr`) where SE's tested the raw `STREN`
+(`SRC/objcmd.c:CmdMove` in both, FINDINGS.md "Inventories").
+
+### Combat
+
+| Rule | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| Can an attack miss? | yes: hit when 1d30 >= (defender's DEX + 30 - attacker's stat) / 2; a missed ranged shot flies to a random square next to the target and is rolled again there (`SRC/combat.c:__TryHit`, `__AttackTest`) | no: `__AttackTest` is called but `__TryHit` only tests the result against -1, and it is 0 or 1 (`SRC/combat.c:__TryHit`) | yes, with U6's formula; a miss plays sound effect 3 (`SRC/combat.c:__TryHit`, `__AttackTest`) |
+| Damage | 1d(weapon) less 1d(armour), no strength bonus (`SRC/combat.c:__DoHit`) | the same (`SRC/combat.c:__DoHit`) | the same, plus a damage kind: normal, paralysing flash, ignoring armour, burning (`SRC/combat.c:__DoHit`, `LoseHP`) |
+| Undead | take half damage except from the glass sword, triple crossbow and magic bow (`SRC/combat.c:__TryHit`) | no undead rule in `SRC/combat.c` | none, as in SE |
+| Who starts combat mode | only the player's Begin/Break-off command (from U6 MECHANICS.md "Entering and leaving combat mode") | also a hostile blow that does damage to a player-controlled actor, out of combat and in party mode (`SRC/combat.c:__DoHit` calls `COMBAT_beginAttacked`) | the same as SE (`SRC/combat.c:__DoHit`, `COMBAT_beginAttacked`) |
+| Blows that poison | a poisonous monster, 1 in 4 (`SRC/combat.c:__DoHit`) | class flag 0x40, 1 in 4 (`SRC/combat.c:__DoHit`) | none; class flag 4 paralyses 1 in 4 instead (`SRC/combat.c:__DoHit`) |
+| Experience for a kill | (STR + DEX + INT + armour + damage + HP of the class) / 4 (`SRC/combat.c:LoseHP`) | (A x damage + (HP + armour) x DEX) / 16 from the class tables, A = STR or DEX by class flag 0x20 (`SRC/combat.c:COMBAT_Kill`) | the same formula as SE (`SRC/combat.c:COMBAT_Kill`) |
+| Special weapons | glass sword, triple crossbow, wands, flask of oil, zu ylem (`SRC/combat.c:__TryHit`) | boulders that can be pushed, explosives, segmented vines (`SRC/combat.c:PushBoulder`; from SE MECHANICS.md) | spray weapons of 12 missiles, the freeze ray (`SRC/combat.c:__TryHit`, `SRC/gfx.c:MissileSpray`) |
+| Monster classes | 64, with starting inventories (from ENGINE_EVOLUTION.md) | 47, no inventories (from SE FINDINGS.md) | 49 (`SRC/MONSDATA.ASM`, from ENGINE_EVOLUTION.md) |
+| A game that can no longer be won | the Armageddon spell (`SRC/spell.c:SPELL_DoArmageddon` sets `IsArmageddon`) | `IsArmageddon` is kept but only ever cleared (`SRC/gameloop.c`, its comment) | killing certain NPCs sets it to 1 or 2, and saving is refused (`SRC/combat.c:COMBAT_Kill`) |
+
+### Magic
+
+| Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|
+| A spellbook with reagents and circles: casting needs level and magic points of at least the circle (`SRC/spell.c:SPELL_CastFromBook`) | No spellbook. One of three objects is invoked and an offering chosen: Heluzz, Aphazz, or Motazz in combat only, with offering 0x37, 0x36 or 0x38 (`SRC/spell.c:SPELL_Invoke`, `SPELL_Execute`) | No magic. Only `SPELL_ReviveNPC` is left, used by oxygenated air and the scripts (`SRC/revive.c:SPELL_ReviveNPC`). `CommandNames` still lists "CAST" (`SRC/gameloop.c`) |
+
+### Time, light and rest
+
+| Rule | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| What makes a minute pass | one round of all actors' turns (`SRC/npctrack.c:RunNPCTurns`) | the same, and every step of the leader as well (`SRC/npctrack.c:CheckGatesAndEntrances` calls `PassTime(1)`) | one round only, as in U6: the same routine calls `PassTime(0)` (`SRC/npctrack.c:CheckGatesAndEntrances`, `RunNPCTurns`) |
+| The start of a new game | 8:00, day 4 of month 7, year 161 (`SRC/gamestat.c`) | 8:00 on 1/1/0 (`SRC/gamestat.c`; `SRC/console.c:GAME_Restore` sets it on the first run) | 8:00, 6 January 1895 by default (`SRC/gamestat.c`), read from the installed saved game at start-up (FINDINGS.md "The map") |
+| Carried light | a lit torch or the Light spell raises the ambient light to at least 4 (`SRC/gameloop.c:PassTime`) | raised to at least 2 (from SE MECHANICS.md "Ambient light") | when below 4, *set* to the light's own level 1-3, so a torch can lower it at dusk (`SRC/gameloop.c:PassTime`) |
+| Light on the map | the lights reaching a square are added (`SRC/visible.c:VIS_FloodFill`) | added, as in U6 (`SRC/visible.c:VIS_FloodFill`) | the brightest one counts (`SRC/visible.c:VIS_FloodFill`) |
+| How to rest | the Rest command, `CMD_REST` 0x89 (`SRC/cmd.h`, `SRC/rest.c:REST_Command`) | the Rest command, code 0x88 (`SRC/rest.c:REST_Command`; the code from SE FINDINGS.md) | only the folded tent's use action; the R key does nothing (`SRC/useact1.c:UseBed`, `SRC/rest.c:REST_Command`) |
+| Healing by rest | 4 hours or more, uninterrupted: half to all of the missing hit points for the members up to the first one without food, then 12 hours before the next (`SRC/rest.c:REST_Command`, `HealPartyMember`, `TryEat`) | more than 4 hours, with food: +5 hit points, then 12 hours (`SRC/rest.c:REST_Command`, `TryEat`) | more than 4 hours, no food: (3-8 + 3-8) x hours/2, then 6 hours (`SRC/rest.c:REST_Command`) |
+| Night encounters while resting | 1 in 64 per check: wolves, snakes, giant rats or gremlins (`SRC/rest.c:HasNightEncounter`) | none: no such routine in `SRC/rest.c` | none, as in SE |
+| Poison | never wears off by itself; 1 hit point 1 minute in 8 (`SRC/gameloop.c:PassTime`) | never wears off; 1 hit point 1 minute in 8 (`SRC/gameloop.c:PassTime`) | wears off 1 minute in 26; 1 hit point 1 minute in 8, never for NPC 6 (`SRC/gameloop.c:PassTime`) |
+| Survival | no air, cold or fuel rules; harm comes from the terrain (`SRC/gameloop.c:TerrainDamage`) | the same as U6 (`SRC/gameloop.c:TerrainDamage`) | air (oxium), cold at night, hot radium, lamp fuel and melting ice, all in `SRC/gameloop.c:PassTime`; map hazards come from object 0x1cf, while the tile hook `TileDamage` is empty (`SRC/gameloop.c:TerrainDamage`, `TileDamage`) |
+
+The same in all three: a month has 28 days and a year 12 months, schedules switch every
+hour, and there is no hunger: food matters only in the rest heal of U6 and SE.
+
+### Objects and the Use command
+
+| Rule | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| How Use is decided | a chain of tests by object type in one function (`SRC/objcmd.c:CmdUse`) | the same kind of chain, longer, with tar, clay, the loom, gunpowder, the camera and the statue heads (`SRC/objcmd.c:CmdUse`) | two far tables: 125 rows of object type and actions, 75 actions with the second and third objects they accept (`SRC/use.c:UseObjects`, `UseActions`, `UseObject`, `BestAction`) |
+| Vehicles | ships, skiffs, rafts, the balloon, horses (`SRC/npctrack.c:Board`) | a raft and riding the turtle (`SRC/npctrack.c:Board`, `SRC/objcmd.c:UseTurtleBait`) | none: no `Board` in `SRC/`; the dream reuses the vehicle state (FINDINGS.md "The dream") |
+| Readying | refused only for objects that can't be readied, weight or a full slot, never for a character (`SRC/status.c:STAT_Ready`) | some members "can't use modern weapons!" (`SRC/status.c:STAT_Ready`) | no such rule (`SRC/status.c:STAT_Ready`) |
+| X-ray view | the X-ray spell (`SRC/spell.c:SPELL_XRay`) | `XRayView` exists but is never used (`SRC/visible.c`, its comment) | back, for the telescope (`SRC/useact3.c:UseTelescope`) |
+
+### Conversation and the party
+
+| Rule | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| Talk flags per NPC | 8 (`SRC/talkdr.c`, header) | 16: a second byte per NPC (`SRC/talkdr.c`, header; saved by `SRC/console.c:GAME_Save`) | 16, as in SE (`TalkFlagsHi`, `SRC/talkdr.c` header, `SRC/console.c:GAME_Save`) |
+| Opcodes | includes karma (`OP_ADDKARMA`, `OP_SUBKARMA`) and item selection (`OP_SELECT_OBJECT`) (`SRC/talkdr.c`) | those three gone, `OP_EVENT` (0xd1) added (`SRC/talkdr.c`) | SE's set, unchanged (`SRC/talkdr.c`) |
+| Scripted events | none | ten event numbers: creatures around the party, NPC moves, a drum, a door, drinking, the end (`SRC/talkdr.c:TALK_Event`) | 31 events, some run after the talk ends: the end of the game, cut scene 10, waking the dreamer (`SRC/talk.c:TALK_Event`, `TALK_talkTo`) |
+| Party size | 8 in all (`SRC/talkdr.c:JoinParty`) | 5 besides the three core characters, NPCs 2, 5 and 0x0b (`SRC/talkdr.c:JoinParty`) | 5 in all (`SRC/talk.c:JoinParty`) |
+| Karma | 0-99, changed by scripts and deeds; cuts experience on resurrection (`SRC/gamestat.c:KARMA`, `SRC/map.c:PartyResurrect`) | the variable is still saved but no code uses it (`SRC/gamestat.c:KARMA`; `SRC/talkdr.c` header: "no karma") | gone from the game state (`SRC/gamestat.c`, header) |
+| Talking to things | shrines and the statues of Mondain, Minax and Exodus (from U6 MECHANICS.md "Starting a conversation") | NPCs only; anything else prints "nothing!" (`SRC/talk.c:TALK_talkTo`) | objects give a psychic impression to a character with the second talent (`SRC/talk.c:TALK_talkTo`) |
+
+The scripts are kept in `converse.a`/`converse.b` in U6 (`SRC/gfx.c:LoadConversation`) and
+in `talk.lzc` in SE and MD; the interpreter itself barely changed (FINDINGS.md "Talk").
+
+### Defeat and the end
+
+| Rule | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| When the party falls | revived at (0x133, 0x160, 0); experience x KARMA/100 when karma is below 98; time passes to audience hours (`SRC/map.c:PartyResurrect`) | wakes in Intanya's hut at (0x19c, 0x123), seven days later, with a quarter of its experience lost (`SRC/map.c:PartyResurrect`) | wakes seven days later at 7:00 at the space capsule, or at the Olympus mine once `TalkFlags[0x46] & 8` is set, with a quarter of its experience lost (`SRC/map.c:ResurrectParty`); before the capsule door is open it is the end of the game (`SRC/sound.c:PartyUnconscious`) |
+| How the game ends | the vortex cube with the eight moonstones, the lenses and the Codex in place; `END.EXE` gets the time taken (`SRC/objcmd.c:UseVortexCube`, `SRC/main.c:LaunchEndGame`) | the last cut scene runs `SAVAGE.EXE` with the date and the ending (`SRC/objcmd.c:Cutscene5`) | the answer "Y" to the ruby slippers' Grand Finale question, or event 9; `GameEnd` runs `martian.exe !` (`SRC/cutscene.c:GameEnd`) |
+| Cut scenes | none in GAME.EXE: a search of `SRC/` for cut scene or midgame code finds nothing | cut scenes 1-4 and a last one, MIDGAME5, that ends the game, all at the start of `objcmd.c`, with pictures through `ShowMidgame` (`SRC/objcmd.c:Cutscene1`-`Cutscene5`, `SRC/gfx.c:ShowMidgame`) | 13, each a function that also changes the world (`SRC/cutscene.c:PlayCutscene`, `Cutscene1`-`Cutscene13`) |
+
+### What only Martian Dreams has
+
+The dream (*The dream*), the machinery and its power (*The map and machinery*), the
+wrapping surface, view rotation and creatures of two or four squares (FINDINGS.md "The
+map") have no counterpart in U6 or SE. SE's levelling dream is a single conversation in
+`REST_LevelUp`; MD's dream is a separate part of the world on MapZ 2 and 3.
+
+**(inferred)** Taken together, MD returns to U6 on several rules that SE had changed (the
+to-hit roll, walking that costs no extra time, the X-ray view, the command icons' order:
+see ENGINE.md section 18) while dropping what U6 and SE shared: magic, food, vehicles and
+karma.
 
 ## What could not be determined
 

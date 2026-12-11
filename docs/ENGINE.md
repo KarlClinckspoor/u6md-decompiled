@@ -153,7 +153,7 @@ reads its configuration from `config.md` alone when started this way **(inferred
 
 The card names come from `music.c`'s comment on `soundCard` (D_2B4E) and from
 `MUS_InitDriver` ("Initializing Roland..."). The two programs disagree on `T` and `P`; see
-section 18.
+section 19.
 
 `main` prepares scan-line tables for CGA (adapter 3) and Hercules (adapter 4) too, and
 `InitGraphicsDriver` maps adapter 4 to driver entry 3, but `cfg_parse` only ever sets
@@ -573,7 +573,7 @@ continue, or Restore your last saved game?" and leaves 'S' or 'R' in `DiskFullCh
 
 So 'S' does lead to a save when the disk fills while an area block is written. A short write
 anywhere else leaves 'S', which the end of turn ignores. MECHANICS.md says the answer "saves
-nothing" (section 18).
+nothing" (section 19).
 
 Also: after `DISK_full`, `FileErrorHandler` tests `key`, which only the other branch sets
 (`main.c` lines 330-343) **(inferred)**: whether the write is retried after "disk full"
@@ -811,7 +811,101 @@ The full comparison is in [FINDINGS.md](FINDINGS.md) and the history and its les
 
 ---
 
-## 18. Open questions and disagreements
+## 18. How the engine differs from Ultima VI and Savage Empire
+
+Section 17 gives the lineage in one table. Two documents already compare the engines:
+[FINDINGS.md](FINDINGS.md) sets Martian Dreams (MD) against Savage Empire (SE) point by
+point, and [ENGINE_EVOLUTION.md](ENGINE_EVOLUTION.md) follows the code from Ultima VI (U6)
+through SE to MD and asks why it changed. Neither puts the three engines side by side by
+subsystem, so this section does. The rules a player notices are compared in
+[MECHANICS.md](MECHANICS.md) "How the rules differ from Ultima VI and Savage Empire".
+
+How to read the tables:
+
+- A citation in the U6 column is a file of `..\u6-decompiled`, in the SE column a file of
+  `..\u6se-decompiled`, in the MD column a file of this repository:
+  `SRC/object.c:FindLoc` is the function `FindLoc` in that repository's `SRC/object.c`.
+- (from DOCNAME) marks a value taken from a document and not checked in the code for this
+  section; FINDINGS.md and ENGINE_EVOLUTION.md are this repository's, "U6 ENGINE.md" and
+  "SE ENGINE.md" are the other two repositories' `docs/ENGINE.md`. **(inferred)** marks a
+  conclusion.
+
+### Programs and build
+
+| Subject | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| Programs | four: a launcher with no source, `U.EXE` (menu, introduction, character creation), `GAME.EXE`, `END.EXE` (from U6 ENGINE.md); GAME.EXE runs `end.exe` or `ultima6.exe` (`SRC/main.c:LaunchEndGame`, `main`) | two: `SAVAGE.EXE` does all but the game and runs `GAME.EXE` (`SRC_S/main.c:StartGame`); GAME.EXE runs `savage.exe` back (`SRC/main.c:main`, `SRC/objcmd.c:Cutscene5`) | two, as in SE: `MARTIAN.EXE` runs `game.exe` (`SRC_M/main.c:main`); GAME.EXE runs `martian.exe` with no character (`SRC/main.c:main`) and `martian.exe !` for the end (`SRC/cutscene.c:GameEnd`) |
+| Compiler | Turbo C 2.0 (`SRC/MAKEFILE`) | Turbo C++ 1.00; the run-time library has 1.01's heap and `findfirst` modules added (from SE FINDINGS.md "Build") | Turbo C++ 1.00 for the game, 1.01 for Origin's library C files; `CM.LIB` unmodified (FINDINGS.md "Executables and build") |
+| Game modules | 19 C game modules (`SRC/u6.lnk`) | U6's 19, in U6's order (`SRC/modules.txt`; ENGINE_EVOLUTION.md 1.2) | 37 C game modules; SE's `objcmd.c` split into `objcmd.c`, `objtype.c`, `use.c`, `useact1-3.c` and `cutscene.c`; new modules for the dream and the machinery (`SRC/modules.txt`) |
+| Overlays | none (from U6 ENGINE.md section 13) | none (from SE ENGINE.md section 13) | 17 modules, 66,603 bytes, Borland's VROOMM (`SRC/modules.txt`; section 14) |
+| Far data | `monsdata.c` and `msgs.c` compiled in the huge model, one far segment each (`SRC/MAKEFILE`) | the same, with class FAR_DATA (from SE FINDINGS.md "Build") | assembly: `SRC/MSGS.ASM` and `SRC/MONSDATA.ASM`, one paragraph-aligned segment each; `use.c`'s two tables are C |
+| Size | not compared here | GAME.EXE 270,016 bytes (from FINDINGS.md "Executables and build") | GAME.EXE 341,712 bytes, 511 resident and 158 overlaid functions (from FINDINGS.md "Executables and build") |
+
+All three GAME.EXEs are medium model with pascal calling (`-p`) for the game code.
+
+### Libraries, memory and files
+
+| Subject | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| Library | the OSI library only: file layer, LZW, mouse, timer, speaker sound (`SRC/OSILIB/`) | a new shared library for both programs: EMS and conventional heaps, `.lzc` libraries, MIDI music, the timer (`SRC_S/LIB/`, `SRC_S/music.c`) | SE's library, a little later: EMS heap compaction (`SRC/LIB/EMSNEXT.ASM`, `SRC/LIB/emsmerge.c`) and LZC split into `LZC.C`, `LZCTYPE.C`, `LZCLOAD.C` (`SRC/LIB/`) |
+| Allocation | a bump allocator that never frees, no EMS (`SRC/main.c:__MemAlloc`) | `MEM_alloc` over two heaps; GAME.EXE puts only the songs in EMS (`SRC_S/LIB/MEMORY.C`; from SE ENGINE.md section 13) | the same two heaps; `MEM_free` compacts the EMS heap and `MEM_alloc` sets up the conventional heap if needed (`SRC/LIB/MEMORY.C`) |
+| Near data | uninitialised game data ends near DS ECCA (from ENGINE_EVOLUTION.md 1.2) | near DS EEB2 (from ENGINE_EVOLUTION.md 1.2) | near DS F24E (from ENGINE_EVOLUTION.md 1.2); the graphics driver still gets all the memory left (`SRC/main.c:InitGraphicsData`) |
+| Data files | separate files, LZW-compressed when needed (`SRC/main.c:LoadFile`, `SRC/OSILIB/INFLATE.ASM`) | `.lzc` libraries of entries (`SRC_S/LIB/LZC.C`) | `.lzc` libraries, loaded by entry type (`SRC/LIB/LZCTYPE.C`) |
+| Graphics driver | one file per adapter, `U6MCGA.DRV` and the others (`SRC/gfx.c:InitGraphicsDriver`) | an entry of `system.lzc` (`SRC/gfx.c:InitGraphicsDriver`) | an entry of `system.lzc`, as in SE (`SRC/gfx.c:InitGraphicsDriver`) |
+| Floppy disks | eight logical disks, found by `u6.<n>` files (`SRC/disk.c:DISK_confirm`) | three floppies, eight logical disks (`SRC/disk.c:DISK_confirm`) | none: `DISK_confirm` is gone and an empty function is left (`SRC/disk.c:DISK_Unused`) |
+| Random numbers | multiplier 65539, seeded once from 12 bits of the time (from U6 ENGINE.md section 14) | the same generator; U6's time-seed routine is gone, `main` seeds from `gettime` and throws that many numbers away (from SE ENGINE.md section 14) | the same as SE (`SRC/OSILIB/RAND.ASM`; section 15) |
+| Sound | PC speaker effects and six music drivers; a song lives in the conversation buffer (from U6 ENGINE.md section 8) | MIDI through `strax.drv`, 18 songs in EMS, 34 effects (from SE ENGINE.md section 8) | MIDI through `strax.drv`, 16 songs in EMS, 56 effects, looping machine sounds (`SRC/sound.c:MUS_InitDriver`, `MUS_LoadSongs`; section 8) |
+
+None of the three has copy protection code (U6 ENGINE.md section 15, SE ENGINE.md section
+15, section 16 here).
+
+### World and objects
+
+| Subject | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| Coordinates | masked with `MapCoordMask`, 0x3ff on the surface, 0xff underground (`SRC/map.c:MAP_BuildArea`) | the same (`SRC/map.c:MAP_BuildArea`) | the same mask, but the 40x40 area may cross the map's edge (`AreaFirstCol`, `SRC/map.c:MAP_BuildArea`) and differences go through `SRC/map.c:WrapDelta` and `MapDistance`; the wrap spellings occur 90 times in SE's C and 506 times in MD's (from ENGINE_EVOLUTION.md 1.5) |
+| Levels | 0 surface, 1-4 underworld, 5 the gargoyle land (from U6 ENGINE.md section 5) | the surface and 5 underground levels (from SE ENGINE.md section 5) | 0-5 with 2 and 3 also the dream, plus the pseudo-level 6, "nowhere" (MECHANICS.md "Levels (MapZ)") |
+| Temporary monster slots | 0xe0-0xff (`SRC/object.c:OBJ_PurgeFarLocals`) | 0xc0-0xff (`SRC/object.c:OBJ_PurgeFarLocals`) | 0xc0-0xff, as in SE (`SRC/object.c:OBJ_PurgeFarLocals`) |
+| Creatures of several squares | made of several objects with a head (`SRC/object.c:OBJ_getHead`, `OBJ_MoveCreatureParts`) | the same (`SRC/object.c:OBJ_getHead`, `OBJ_MoveCreatureParts`) | gone; double tiles found by `FindLoc`'s four cursors (`SRC/object.c:FindLoc`), and linked worms whose parts hold the head's number (FINDINGS.md "What was removed") |
+| Story state in the engine | `TalkFlags[...]` read or written 11 times in the C (from ENGINE_EVOLUTION.md 1.5) | 58 times (from ENGINE_EVOLUTION.md 1.5) | 327 times, in 24 files (from ENGINE_EVOLUTION.md 1.5); the machines' power and the canals are talk flags (FINDINGS.md "Machinery") |
+
+The same in all three: the object record (position word, type and frame, status, quality,
+quantity), the `objblkXY` area files, the `chunks` and `map` files, the schedules and the
+11x11 view inside a 40x40 area (ENGINE_EVOLUTION.md 1.4; section 5).
+
+### Rendering and input
+
+| Subject | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| Light on a square | the lights reaching it are added (`SRC/visible.c:VIS_FloodFill`) | added (`SRC/visible.c:VIS_FloodFill`); a light tile spreads (2 x level) - 1 squares (`SRC/visible.c:VIS_UpdateView`) | the brightest one is kept (`SRC/visible.c:VIS_FloodFill`); a light tile spreads level + 1 squares (`SRC/visible.c:VIS_UpdateView`) |
+| Darkness tile | 0x1bc (`SRC/tile.h:TIL_DARKNESS`, `SRC/gfx.c:RedrawForeground`) | 0x1bc (`SRC/gfx.c:RedrawForeground`) | 0x10c (`SRC/gfx.c:RedrawForeground`) |
+| Portrait background | none: the portrait is drawn alone (`SRC/gfx.c:DrawPortrait`) | by place and time of day, from `bkgrnd.lzc` (`SRC/gfx.c:PortraitBg`) | by NPC, from a table (`SRC/gfx.c:PortraitBgs`, `DrawPortrait`) |
+| Command codes from 0x81 | Attack, Cast, Talk, Look, Get, Drop, Move, Use, Rest, Combat (`SRC/cmd.h`) | Move, Get, Drop, Use, Talk, Look, Attack, Rest, Combat (`SRC/gameloop.c:CommandNames`) | Attack, Talk, Look, Get, Drop, Move, Use, Combat, then "REST" with no case in `GameLoop` and a dead "CAST" (`SRC/gameloop.c:CommandNames`) |
+| View rotation | none | none | `ViewRotation` turns the direction keys and pointer, not the drawing (FINDINGS.md "The map") |
+
+### Conversation, A.I. and the saved game
+
+| Subject | Ultima VI | Savage Empire | Martian Dreams |
+|---|---|---|---|
+| Interpreter | `talkdr.c`, 8 flags per NPC, opcodes with karma and item selection (`SRC/talkdr.c`) | U6's, without those three opcodes, with `OP_EVENT` and 16 flags per NPC (`SRC/talkdr.c`, header) | SE's, 99% the same code by the similarity measure, now an overlay (from ENGINE_EVOLUTION.md 1.3; FINDINGS.md "Talk") |
+| Scripted events | none | `TALK_Event` in `SRC/talkdr.c` | `TALK_Event` moved to `SRC/talk.c`, 31 events |
+| Scripts on disk | `converse.a` and `converse.b` (`SRC/gfx.c:LoadConversation`) | `talk.lzc` (`SRC/gfx.c:LoadConversation`) | `talk.lzc`, by a conversation number per NPC (`SRC/gfx.c:LoadConversation`) |
+| A.I. modes | 33 case labels in the dispatcher (`SRC/npctrack.c:NPC_TakeTurn`) | 28 (`SRC/npctrack.c:NPC_TakeTurn`) | 45: worms, the sand creature, the oxium thief, the coal workers, the dream's creatures (`SRC/npctrack.c:NPC_TakeTurn`; `SRC/dreamobj.c:AI_SeekSeed`) |
+| Game state block | karma, wind, spell timers, moonstones, the powder keg (`SRC/gamestat.c`) | U6's fields still there (`SRC/gamestat.c`) | those removed; talents, the player's sex, the dream's stage and wake date, `AvatarNotSolid` added (`SRC/gamestat.c`) |
+| Actor tables in the save | `MovePts` written once (`SRC/console.c:GAME_Save`) | adds the second byte of talk flags and writes `MovePts` twice (`SRC/console.c:GAME_Save`) | the same as SE (`SRC/console.c:GAME_Save`; open question 7 in section 19) |
+
+### What this shows
+
+**(inferred)** The layers that know nothing about a particular game changed least: the
+conversation interpreter, the object and map formats, the random number generator. SE
+replaced the library under them (EMS, `.lzc`, MIDI) but kept U6's module layout. MD kept
+SE's library and data formats and reorganised the modules, mostly along the line between
+code that runs every turn and code that can be overlaid. ENGINE_EVOLUTION.md argues this at
+length, with figures for how much code carried over at each step.
+
+---
+
+## 19. Open questions and disagreements
 
 | # | Question | Evidence |
 |---|---|---|
