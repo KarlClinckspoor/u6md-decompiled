@@ -5543,4 +5543,4 @@ original's bugs included. None of them is still open.
   (`build/names/look.py`), `TALK.LZC` decoded in `dialogue.json`, and the saved game
   (`SAVEGAME/OBJLIST`, `OBJBLK*`) where a section says it used them.
 - The models: `..\u6se-decompiled\docs\MECHANICS.md` (Savage Empire) and
-  `..\u6-decompiled\docs\GAME_MECHANICS.md` (Ultima VI).
+  `..\u6-decompiled\docs\MECHANICS.md` (Ultima VI).

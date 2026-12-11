@@ -11,7 +11,7 @@ the code can be compared directly. This essay asks three questions:
 3. What could a small team in 1990-91 have done instead, with the tools of the day?
 
 Most of what follows comes from the write-ups and findings of the three decompilations
-(`U6-LESSONS_DECOMPILATION.md` and `..\u6-decompiled\FINDINGS.md`; `SE-WRITEUP.md` and
+(`U6-LESSONS-DECOMPILATION.md` and `..\u6-decompiled\FINDINGS.md`; `SE-WRITEUP.md` and
 `..\u6se-decompiled\docs\FINDINGS.md`; `MD-WRITEUP.md`, `docs/FINDINGS.md`, `docs/MAP.md`,
 `docs/match_game.txt`). The essay goes back to the C sources only to check particular points.
 Two cautions apply throughout:
@@ -595,7 +595,7 @@ What is hypothesis:
 
 ## Sources
 
-Repository documents: `MD-WRITEUP.md`, `SE-WRITEUP.md`, `U6-LESSONS_DECOMPILATION.md`,
+Repository documents: `MD-WRITEUP.md`, `SE-WRITEUP.md`, `U6-LESSONS-DECOMPILATION.md`,
 `docs/FINDINGS.md`, `docs/MAP.md`, `docs/PLAN.md`, `docs/match_game.txt`;
 `..\u6se-decompiled\README.md`, `docs\FINDINGS.md`, `docs\MAP.md`, `SRC\DECOMP.md`;
 `..\u6-decompiled\README.md`, `FINDINGS.md`, `SRC\u6.lnk`, `SRC_U\DECOMP.md`. Sources

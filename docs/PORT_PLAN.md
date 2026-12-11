@@ -3,7 +3,7 @@
 Written 2026-12-02. Sources it builds on, not repeated here:
 - `../u6-decompiled/docs/PORTING_SE_MD.md`: the plan for both games (what carries over, risks).
 - `docs/PORT_LESSONS_FROM_SE.md`: what the Savage Empire port taught, and where that plan was wrong.
-- `../u6-decompiled/docs/PROVING_A_PORT.md` and `LESSONS_PORT.md`: the proof method.
+- `../u6-decompiled/docs/PROVING_A_PORT.md` and `LESSONS-PORT.md`: the proof method.
 - `../u6se-decompiled` (branch `portable`): the working model. Its files are named below as `SE:`.
 
 ## 0. Where things stand
