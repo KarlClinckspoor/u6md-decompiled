@@ -26,6 +26,7 @@ byte check.
 - [`docs/MECHANICS.md`](docs/MECHANICS.md): how the game works, from the code: formulas, chances,
   tables and conditions, with the function where each rule lives.
 - [`docs/MAP.md`](docs/MAP.md): the layout of both executables.
+- [`docs/ENGINE.md`](docs/ENGINE.md): how the two programs work as software: boot, the turn loop and timing, memory, map, drawing, input, sound, files, talk, A.I., overlays.
 - [`SRC_M/DECOMP.md`](SRC_M/DECOMP.md), [`SRC/DECOMP.md`](SRC/DECOMP.md): the rules of the
   sources, the tools, and the status of each program; `modules.txt` in each folder lists the
   modules in link order.
