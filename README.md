@@ -108,6 +108,6 @@ python tools/md/dialogue_export.py --format text -o dialogue_text.json
 | `tools/md/` | build, check, compare, disassembly and symbol tools; `*_syms.txt` symbol tables |
 | `tools/se/` | Savage Empire's tools, which `tools/md/` was forked from (reference) |
 | `docs/` | findings, executable map, compiler notes, plan, matching tables |
-| `MD-WRITEUP.md`, `SE-WRITEUP.md`, `U6-LESSONS_DECOMPILATION.md` | write-ups of Martian Dreams and the two earlier decompilations |
+| `MD-WRITEUP.md`, `SE-WRITEUP.md`, `U6-LESSONS-DECOMPILATION.md` | write-ups of Martian Dreams and the two earlier decompilations |
 | `gamedata/`, `tools/*.7z`, `tools/tcpp100/`, `tools/tcpp101/`, `tools/masm300/` | your copies of the game and tools (not in git) |
 | `build/` | scratch output (not in git) |

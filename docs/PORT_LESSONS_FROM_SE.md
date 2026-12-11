@@ -6,7 +6,7 @@ of the original's faults followed by 2 December. The plan for both games
 (`../u6-decompiled/docs/PORTING_SE_MD.md`) estimated five to seven weeks for Savage Empire. This
 document records what worked, what the plan got wrong, which faults only the comparison with DOS
 found, and what each of these means for Martian Dreams. It complements the plan and Ultima VI's
-`docs/LESSONS_PORT.md`, and does not repeat them.
+`docs/LESSONS-PORT.md`, and does not repeat them.
 
 ## 1. Why it was fast
 

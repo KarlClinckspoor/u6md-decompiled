@@ -4,7 +4,7 @@ Goal, as for Ultima VI and The Savage Empire: C and assembly that rebuild Martia
 executables byte for byte with the original tools, header and relocation tables included.
 This plan starts from what this repository already has (the dialogue export, the
 MD-to-SE function match in `docs/md_se_match.txt`, a copy of the SE tools in `tools/se/`)
-and from the Savage Empire lessons (`SE-WRITEUP.md`, `U6-LESSONS_DECOMPILATION.md`, and the
+and from the Savage Empire lessons (`SE-WRITEUP.md`, `U6-LESSONS-DECOMPILATION.md`, and the
 SE checkout next door, `..\u6se-decompiled`).
 
 ## 1. What we know already

@@ -10,7 +10,7 @@ Shorter references: `docs/FINDINGS.md` lists the engine's differences from Savag
 point by point, `docs/GAME_NOTES.md` has the compiler notes as the workers wrote them
 (S1-S25 from Savage Empire, M1-M35 from here), and `docs/MAP.md` maps both executables.
 `SRC_M/DECOMP.md` and `SRC/DECOMP.md` give each program's rules and status.
-`SE-WRITEUP.md` and `U6-LESSONS_DECOMPILATION.md` are the write-ups of the two earlier
+`SE-WRITEUP.md` and `U6-LESSONS-DECOMPILATION.md` are the write-ups of the two earlier
 games.
 
 ## The result
