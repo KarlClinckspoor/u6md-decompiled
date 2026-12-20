@@ -354,6 +354,8 @@ static void usage(void)
 		"  --video FILE        the session as a video (ffmpeg, or MD_FFMPEG), at the game's pace\n"
 		"  --run-ms N          end the session after N ms (tests)\n"
 		"  --keys SCRIPT       type keys at given times (tests): \"1500:up 2000:a\"\n"
+		"  --speed N           with --dos-replay: 1, 2, 4, 8 times the game's pace, or 0 (default)\n"
+		"                      for as fast as possible\n"
 		"  --cpuspeed N        CpuSpeed, the delay loop's calibration (tests: DOS's under DOSBox-X)\n"
 		"  --fixes LIST        fix the original game's faults: all, none, or names (--fixes list);\n"
 		"                      off by default (fixes= in mdport.cfg, or the settings screen)\n"
@@ -388,7 +390,7 @@ int main(int argc, char **argv)
 	const char *game;
 	char *game_args = 0;
 	const char *game_arg[6];
-	int n_game_arg = 0, recording = -1, test_run = 0;
+	int n_game_arg = 0, recording = -1, test_run = 0, speed = -1;
 	int start_game = 0;
 	const char *fixes_opt = 0, *enhance_opt = 0, *video_path = 0;
 
@@ -408,6 +410,7 @@ int main(int argc, char **argv)
 		else if (!strcmp(a, "--no-integer")) integer = 0;
 		else if (!strcmp(a, "--no-audio")) audio = 0;
 		else if (!strcmp(a, "--keys")) key_script = ARG;
+		else if (!strcmp(a, "--speed")) speed = atoi(ARG);
 		else if (!strcmp(a, "--cpuspeed")) osi_cpu_speed = (uint16_t)strtoul(ARG, 0, 0);
 		else if (!strcmp(a, "--run-ms")) run_ms = (uint32_t)atol(ARG);
 		else if (!strcmp(a, "--game-args")) game_args = ARG;
@@ -546,7 +549,7 @@ int main(int argc, char **argv)
 		md_rp_set_record(record);
 	osi_set_replay(dos_replay != 0);
 	if (dos_replay)
-		osi_set_replay_speed(0);
+		osi_set_replay_speed(speed >= 0 ? speed : 0);
 	dos_set_exec_handler(on_exec);
 	dos_exit_hook = port_exit;
 	if (video_path && video_open(video_path) != 0)
