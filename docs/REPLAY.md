@@ -153,6 +153,21 @@ digest of each frame, `golden/screens/_chargen.json`.
   `mac-clang` on macOS. Each builds in `build/port-VARIANT`. CI runs `verify` in each
   (`docs/port/PORT.md`, "CI").
 
+### Sound, DOS against the port
+
+`tools/md/soundcmp.py run OUT NAME` runs a session in DOSBox-X in real time, recording its sound
+and the AdLib's registers, and then in the port; `effects OUT` and `play OUT NAME...` compare the
+two. The session `sfx` plays every effect with the debug key Alt+233, the music off, and `organ`
+plays the pipe organ. The script's header explains the figures. Results (2026-12-22): all 56
+effects send the chip the same registers and pitches; in `combat` the 146 effect notes are the
+same, in order. Effects made of noise match no better between two DOS runs. The port is 1.65 times
+as loud as DOSBox-X throughout.
+
+It caught the sweep (effect 14, MUS_SweepSfx: 51 notes 26 ms apart, started by the game's code and
+not by the timer), whose notes the port played 17 and 33 ms apart, on the music timer's ticks.
+Each write to the emulated chip now keeps its place between two ticks (`runtime/wou/strax.c`,
+`wou_timer_phase`).
+
 ### What the comparisons caught in the port
 
 Each of these left DOS's bytes alone (both gates identical) and made the port DOS's:
