@@ -3,7 +3,7 @@
  * TM.DRV routine fit in a timer tick. main.c: max(1, 2 - DrvCalibrate() / 8) != 1 sets D_23EE to 0
  * (never read); title.c's TitleSpeed draws every (2 - DrvCalibrate() / 8)th frame, at least 1.
  *
- * DOS: the timer chip at 18.2 Hz, TimerDelay(124000h) (one second), int 8 taken over by
+ * DOS: the timer chip at 18.2 Hz, TimerDelay(124000h) (half a second), int 8 taken over by
  * DrvCalibTimerInt, which samples DrvCountLoop's counter at each tick and stops it at the
  * eleventh; DrvCountLoop calls drvPutPixel (TM.DRV +1Ah) on the screen until then. The result is
  * the difference of the first two samples / 256 (the loop over the samples never advances: it
