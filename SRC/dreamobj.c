@@ -288,6 +288,7 @@ extern char DirIncrX[8], DirIncrY[8];
 	PromptFlag = 1;
 	MUS_MorningSong(1);
 	DreamStage = 0xa0;
+	HOOK_JOURNEY(JRN_TELEPORT);
 	CON_printf("All your friends have been killed!\n");
 }
 

@@ -633,6 +633,7 @@ extern int16 LinesBeforeMore;
 /*the end of the game (talk.c): song 0xc, everything shut down, then
   MARTIAN.EXE runs the ending ("!")*/
 /*C_2F75_16A8*/GameEnd() {
+	HOOK_JOURNEY(JRN_ENDING);
 	MUS_PlaySong(0xc);
 	HOOK_EXEC();/*the replay build and the port: a session ends here (hookgame.h)*/
 	OBJ_DeleteTmpBlocks();

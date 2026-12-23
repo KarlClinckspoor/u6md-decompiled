@@ -479,6 +479,7 @@ extern int16 MUS_LoadSongs();
 			MapY = WakeY;
 			MAP_LoadAround();
 			COMBAT_breakOff();
+			HOOK_JOURNEY(JRN_TELEPORT);
 			CON_printf("You feel your dream consciousness returning.\n");
 			if(DreamStage == 0xc0) {
 				if((TalkFlags[0x66] & 0x3c) == 0x18) {
@@ -516,6 +517,7 @@ extern int16 MUS_LoadSongs();
 		RefreshStatus();
 		return;
 	}
+	HOOK_JOURNEY(JRN_DEATH);
 	if(MusicAdapter)
 		FadeOutMusic(90);
 	CurClip->attrFlags |= 0x10;

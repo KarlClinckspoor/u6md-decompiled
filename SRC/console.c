@@ -809,6 +809,7 @@ the game's flags, and the status panel colors*/
 	StatusDirty ++;
 	TalkFlags[0x76] &= ~0x20;
 	TalkFlags[0x73] &= ~0x10;
+	HOOK_JOURNEY(JRN_SAVE);
 }
 
 /*draw tile ftile over background tile btile at screen (x,y)

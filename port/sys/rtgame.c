@@ -13,4 +13,6 @@ const RtGame rt_game = {
 	"Starts with MARTIAN.EXE: the title, the main menu and the introduction; off goes straight "
 		"to the game when there is a character. Next start.",   /* start_menu_help */
 	"docs/port/FIXES.md",                   /* fixes_doc */
+	"Logs your path, for a map, and keeps every recording. Needs Record sessions. Next start.",     /* journey_help */
+	"Inputs go to recordings/. Keeps the newest five, or all with Hero's journey on. Next start.",  /* recording_help */
 };

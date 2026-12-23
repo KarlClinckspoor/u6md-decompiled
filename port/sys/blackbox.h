@@ -23,5 +23,6 @@ void bb_close(int crashed);
 
 int bb_recording(void);
 const char *bb_name(void);    /* the recording's folder name */
+const char *bb_journey_dir(void);       /* where the recording's journey log goes; 0: none (jrnfile.h) */
 
 #endif

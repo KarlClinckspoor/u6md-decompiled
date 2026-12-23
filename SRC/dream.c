@@ -213,6 +213,7 @@ DreamTrigger(int16);
 		DreamStage = 0;
 		WakeX = 0;
 		WakeY = 0;
+		HOOK_JOURNEY(JRN_DREAM);
 		MUS_PlayAreaSong();
 	} else {
 		NPCStatus[npc] |= 4;
@@ -301,6 +302,7 @@ DreamTrigger(int16);
 	AmbientLight = 6;
 	WakeX = 0x35;
 	WakeY = 0x26;
+	HOOK_JOURNEY(JRN_DREAM);
 }
 
 /*wake up from the dream: 8:00 on the wake-up date, the talents cleared,
@@ -310,6 +312,7 @@ DreamTrigger(int16);
 	int16 mouse;
 	register int16 i, npc;
 
+	HOOK_JOURNEY(JRN_WAKING);
 	DreamTrigger(0);
 	Active = 0;
 	NPCStatus[0] &= 0x7f;
@@ -368,6 +371,7 @@ DreamTrigger(int16);
 	if(InCombat)
 		COMBAT_breakOff();
 	CON_printf("You wake up.\n");
+	HOOK_JOURNEY(JRN_WAKE);
 	DisplayTick();
 	MUS_MorningSong(1);
 }

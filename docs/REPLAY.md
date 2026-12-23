@@ -67,6 +67,9 @@ and `rp.py port-dgroup` regenerates the port's table of DOS code addresses.
   the game exits by itself (PartyUnconscious's game over, the scripts' end of the game). Without
   it, DOS's `exit` skips replay.c's last chunks and the recording is cut short.
 
+`HOOK_JOURNEY` marks where the port logs the Hero's journey (docs/port/PORT.md). It is nothing in
+both DOS builds, and it only reads.
+
 Not recorded: what the expanded memory manager reports, which the port's emulated EMM gives as the
 replay build's DOSBox-X does (`runtime/wou/ems.c`).
 

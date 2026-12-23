@@ -71,3 +71,28 @@ void far rp_exec(void);
 #else
 #define RECORD_VAR(id, lv) ((lv) = RECORDED(id, (lv)))
 #endif
+
+/* HOOK_JOURNEY(event): a statement, `HOOK_JOURNEY(JRN_SAVE);`, where the port's Hero's journey
+   log (port/game/journey.c) takes the party's place: nothing in both DOS builds (an empty
+   statement, no code; the gate proves it). It only reads the game's variables, so a replay
+   with the log and one without are the same. The names in journey.c follow this order. */
+#ifdef __TURBOC__
+#define HOOK_JOURNEY(event)
+#else
+enum {
+	JRN_START,      /* GameLoop begins */
+	JRN_TURN,       /* the other actors had their turns: the player is asked again */
+	JRN_SAVE,
+	JRN_RESTORE,    /* the player restored (GAME_Save's own reload of the game is not one) */
+	JRN_TELEPORT,   /* after PartyTeleport, and where the game moves the dreamer itself: the new place */
+	JRN_LEVEL,      /* after GoThroughEntrance (stairs, caves, the chambers' device): the new place */
+	JRN_DREAM,      /* a dream begins: the dreamer's first place in it */
+	JRN_WAKE,       /* awake again: the party's place */
+	JRN_DEATH,      /* the party is overcome, not in a dream: where */
+	JRN_RESURRECT,  /* after ResurrectParty */
+	JRN_ENDING,     /* the game is won: MARTIAN.EXE's ending follows */
+	JRN_WAKING      /* not logged: DreamWakeUp begins, whose DreamTrigger(0) teleports the dreamer nowhere */
+};
+void md_journey(int event);
+#define HOOK_JOURNEY(event) md_journey(event)
+#endif

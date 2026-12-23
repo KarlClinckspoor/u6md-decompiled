@@ -55,10 +55,60 @@ the usual GOG folders on Windows.
 - **F11**: the settings screen. The game is paused while it is open.
   - Display: fullscreen (also Alt+Enter), window scale, 4:3 aspect, whole-number scaling.
   - Sound: the sound effects and their volume; the music and its volume.
-  - Game: the game folder, the main menu at start.
+  - Game: the game folder, recording on/off, the Hero's journey on/off (below), the main menu at start.
   - Fixes: each fix on or off (below).
 
   To start over, use the main menu's character creation, as in DOS.
+
+## Recordings and the Hero's journey
+
+Every session of `GAME.EXE` is recorded (unless "Record sessions" is off, or `--no-recording`):
+`recordings/YYYYMMDD-HHMMSS/` in the home folder holds `RECORD.OUT` (the inputs), `stage/` (the saved
+game it started from) and `args.txt`. To replay one, start from a home whose `SAVEGAME` is a copy of
+its `stage/`:
+
+    md --home HOME --dos-replay recordings/NAME/RECORD.OUT --hidden
+
+With "Hero's journey" on (the settings screen's Game tab; `journey=` in `mdport.cfg`; on by
+default), each recording also gets `journey.jsonl`: where the party was on every turn, for drawing
+the journey on a map (Ultima Cartographer opens it). All recordings are then kept; with it off, the
+newest five, and those that have a log. The format is Ultima VI's. The first line names the fields
+and the build (a hash of the program); each other line is one entry:
+
+    {"journey":1,"game":"md","build":"...","fields":["turn","event","x","y","z","time","type","party","rng"]}
+    [118,"turn",413,632,0,"1895-01-13 07:18",343,4,2882339]
+
+- `event`: `turn` (a turn ended), `start`, `save`, `restore`, `teleport` and `level` (the new
+  place, after a teleport or an entrance), `dream` (the dreamer's first place in a dream), `wake`
+  (the party's place again), `death` (the party is overcome), `resurrect`, `ending`.
+- `x`, `y`, `z`: in a dream the dreamer's place; in combat the Avatar's; otherwise that of the
+  member the player leads with. Levels 2 and 3 are the dreams. `type`: that object's type.
+- `time`: the game's date, months of 28 days. `party`: how many are in it (in a dream too, where
+  the dreamer walks alone).
+- `rng`: the random generator's state, which two different runs do not share for long.
+
+What differs from Ultima VI's log, because the game does:
+- `dream` and `wake` are new; there is no `moongate`, `redgate` or `orb`, and no vehicle.
+- Ctrl+S saves and then reloads the game. Only the save is logged; `restore` is the player's own
+  (Ctrl+R, or the choice after a full disk).
+- Dying in a dream only wakes the dreamer, or puts them back at a place in the dream: a `wake` or a
+  `teleport`, not a `death`.
+- Waking from the cliff dream can set the date to 0000-00-00 (the original's fault that the fix
+  `dream-date` corrects), and the log says so.
+- A session in which no game was played (no character yet) leaves no log.
+
+`--journey FILE` writes the log to FILE, whatever the session is, so any recording gives its journey
+later:
+
+    md --home HOME --dos-replay RECORD.OUT --hidden --journey FILE
+
+A replay of a recording that has a `journey.jsonl` beside it is checked against it, entry by entry.
+The log (`mdport.log`, and stderr) says that it matches, or the first turn where it differs, and the
+port then exits with code 3. A recording is only sure to replay exactly on the build that made it.
+
+The hooks are `HOOK_JOURNEY` in `SRC/hookgame.h`, nothing in the DOS builds, and
+`port/game/journey.c`, which only reads the game's variables, so the log does not change a game or
+its replay.
 
 ## Fixes of the original's faults
 
@@ -165,6 +215,4 @@ shipped beside `md`). A `port-v*` tag publishes them as a release, with
 ## Not in this version
 
 - Sound cards other than the AdLib, and video modes other than VGA.
-- Recording every session (Ultima VI's port keeps a "black box" of each one); the port records
-  only test sessions (`--record`).
 - The medium- and low-severity findings of `docs/CODE_REVIEW.md` that no fix covers yet.

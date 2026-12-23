@@ -29,7 +29,6 @@ Side-by-side videos of seven of them (fix off and on, with sound) can be made wi
 
 **Known limits**
 - Not ported: sound cards other than the AdLib, video modes other than VGA.
-- No recording of every session yet (Ultima VI's port has one); only test sessions are recorded.
 - The macOS build is for Apple Silicon only, and is not signed by a registered developer (see below).
 
 **Downloads**

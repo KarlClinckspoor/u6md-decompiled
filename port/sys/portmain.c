@@ -5,7 +5,7 @@
  *   md [--data DIR] [--home DIR] [--record DIR] [--dos-replay FILE] [--hidden] [--scale N]
  *      [--fullscreen] [--no-aspect] [--no-integer] [--no-audio] [--screenshot FILE] [--run-ms N]
  *      [--keys SCRIPT] [--cpuspeed N] [--game] [--game-args ARGS] [--game-arg ARG] [--date DATE]
- *      [--no-recording] [--recording] [--help]
+ *      [--no-recording] [--recording] [--journey FILE] [--help]
  *
  * It starts with MARTIAN.EXE (port/martian: the title, the introduction, the menu, character
  * creation, the ending), which runs GAME.EXE, as in DOS. Each
@@ -23,6 +23,7 @@
 #include "gfx/mcga.h"
 #include "video.h"
 #include "blackbox.h"
+#include "jrnfile.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -109,6 +110,7 @@ static int next_argc;
 static char next_args[8][128];
 static char *next_argv[9];
 static int session_only_game;          /* --dos-replay, --record: GAME.EXE alone */
+static int cut_short;                  /* --run-ms ended the run */
 static int exit_on_exec;               /* --exit-on-exec: an exec ends the run (tests) */
 static int exec_limit, exec_count;     /* --exec-limit N: the Nth exec ends the run (tests) */
 
@@ -182,6 +184,7 @@ static void on_exec(const char *path, int argc, const char *const *argv)
 	/* the black box: GAME.EXE's session ends here; a GAME.EXE to come is recorded by a new
 	 * process (port/sys/blackbox.c) */
 	bb_close(0);
+	jrn_end(0);
 	if (prog == PROG_GAME && bb_enabled())
 		bb_restart_game(argc, (char **)argv);
 	/* argv: the program's own name (DOS gives the program its path as argv[0], whatever execl's
@@ -236,6 +239,10 @@ static void write_screenshot(const char *path)
 void port_exit(int code)
 {
 	bb_close(0);
+	/* a replay the player closed, or --run-ms ended, did not reach the end of its log */
+	jrn_end(osi_replaying() && !plat_quit_requested() && !cut_short);
+	if (!code && jrn_differs())
+		code = 3;
 	if (screenshot_path)
 		write_screenshot(screenshot_path);
 	video_pump();	/* the frames up to the end */
@@ -347,7 +354,10 @@ static void usage(void)
 		"  --dos-replay FILE   replay a RECORD.OUT (of the replay DOS build, or the port's) from the\n"
 		"                      saved game in --home, writing STATE.OUT there (tests)\n"
 		"  --no-recording      no black box recording this time (each GAME.EXE session goes\n"
-		"                      to recordings/ in the home folder, newest five kept)\n"
+		"                      to recordings/ in the home folder, all kept, or the newest\n"
+		"                      five with the Hero's journey off)\n"
+		"  --journey FILE      write the Hero's journey (where the party is on every turn) to FILE,\n"
+		"                      of a replay too: --dos-replay FILE --hidden --journey FILE\n"
 		"  --recording         the black box even with the test options (--feed, --feed-dos, ...)\n"
 		"  --hidden            no window (replays, tests)\n"
 		"  --screenshot FILE   write the screen as a BMP when the game ends\n"
@@ -421,6 +431,7 @@ int main(int argc, char **argv)
 		}
 		else if (!strcmp(a, "--no-recording")) recording = 0;
 		else if (!strcmp(a, "--recording")) recording = 1;
+		else if (!strcmp(a, "--journey")) jrn_set_file(ARG);
 		else if (!strcmp(a, "--game")) start_game = 1;
 		else if (!strcmp(a, "--feed-dos")) { m_set_feed(ARG); test_run = 1; }
 		else if (!strcmp(a, "--exit-on-exec")) { exit_on_exec = 1; test_run = 1; }
@@ -610,6 +621,8 @@ int main(int argc, char **argv)
 			snprintf(line + strlen(line), sizeof line - strlen(line), " %s", next_argv[k]);
 		plat_log("%s", line);
 	}
+	if (next_prog == PROG_GAME && jrn_start(bb_journey_dir(), dos_replay, argv[0]) != 0)
+		port_exit(1);
 	if (next_prog == PROG_GAME)
 		port_exit(game_main(next_argc, next_argv));
 	port_exit(M_main(next_argc, next_argv));
@@ -650,8 +663,10 @@ const void *mcga_info_ptr(void);       /* port/gfx/mcga.c: the tGr block */
 static void overlay_idle(void)
 {
 	run_key_script();
-	if (run_ms && plat_real_ms() >= run_ms)
+	if (run_ms && plat_real_ms() >= run_ms) {
+		cut_short = 1;
 		port_exit(0);
+	}
 }
 
 static void pump_hook_chain(void)
@@ -670,8 +685,10 @@ static void pump_hook_chain(void)
 	video_pump();	/* --video, live play */
 	wou_timer_pump();
 	run_key_script();
-	if (run_ms && plat_real_ms() >= run_ms)
+	if (run_ms && plat_real_ms() >= run_ms) {
+		cut_short = 1;
 		port_exit(0);
+	}
 	if (plat_quit_requested())
 		port_exit(0);
 }

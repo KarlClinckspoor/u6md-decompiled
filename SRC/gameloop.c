@@ -1116,6 +1116,7 @@ Exits on <ALT+X>/<CTRL+Q>/<CTRL+E> confirmed (ch == 0x12D).*/
 	ScreenFade = 1;
 	DrawMapWindow(1);
 	CON_printf("%s%>", Names[Active]);
+	HOOK_JOURNEY(JRN_START);
 	do {
 		RefreshStatus();
 		if(MapAnimEnabled || VisibilityDirty)
@@ -1418,6 +1419,7 @@ Exits on <ALT+X>/<CTRL+Q>/<CTRL+E> confirmed (ch == 0x12D).*/
 				CON_printf("%c\n", key);
 				if(key == 'Y') {
 					GAME_Restore();
+					HOOK_JOURNEY(JRN_RESTORE);
 					DrawSlotCursor(0);
 					MouseMode = 0;
 					SelectMode = 0;
@@ -1824,12 +1826,14 @@ Exits on <ALT+X>/<CTRL+Q>/<CTRL+E> confirmed (ch == 0x12D).*/
 		/*-- end of turn --*/
 		if(ch != 0x12D) {
 			/*"disk full" recovery choice*/
-			if(DiskFullChoice == 'R')
+			if(DiskFullChoice == 'R') {
 				GAME_Restore();/*Restore game?*/
-			else if(DiskFullChoice == 'G')
+				HOOK_JOURNEY(JRN_RESTORE);
+			} else if(DiskFullChoice == 'G')
 				GAME_Save();/*Save game?*/
 			/*NPCs and the rest of the world take their turn*/
 			RunNPCTurns();
+			HOOK_JOURNEY(JRN_TURN);
 			if(InCombat && (CombatOutcome == 1 || CombatOutcome == -1))
 				MUS_CombatOutcomeSong();
 			if(ch != 0x80)
