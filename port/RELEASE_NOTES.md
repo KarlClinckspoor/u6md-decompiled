@@ -1,6 +1,17 @@
-Version 1.0 of the native port of *Worlds of Ultima: Martian Dreams*, for Windows, Linux and macOS (Apple Silicon). It runs the decompiled `GAME.EXE` and `MARTIAN.EXE` sources on SDL2: the whole game, from the title and the introduction to the ending, with its AdLib music.
+Version 1.1 beta of the native port of *Worlds of Ultima: Martian Dreams*, for Windows, Linux and macOS (Apple Silicon). It runs the decompiled `GAME.EXE` and `MARTIAN.EXE` sources on SDL2: the whole game, from the title and the introduction to the ending, with its AdLib music.
 
 You need your own copy of Martian Dreams (the GOG version works). The port reads the game's files from that folder and never writes there. Start it with `--data <game folder>` once (in the GOG release, the `MARTIAN` folder) and it remembers the folder. On Windows it asks for the folder if it can't find the game.
+
+**New since 1.0**
+- Every session of the game is recorded in `recordings/` in the port's home folder. `--no-recording` or the settings screen turns it off.
+- The Hero's journey: each recording gets a log of where the party was on every turn (`journey.jsonl`). While it is on, as it is by default, all recordings are kept; with it off, the newest five.
+- Timed waits last as long as in DOS. In 1.0 they took half as long.
+- The notes of the sound effects' sweeps are evenly spaced, as in DOS.
+- `--speed N` plays a recording back at 1, 2, 4 or 8 times the game's pace.
+
+**Played to the ending**
+
+A scripted game ran from the landing on Mars to the ending in the port. It used the game's debug teleport to get from place to place, so this is not yet a normal playthrough: one game played through without teleports has not been done. That is the main thing this beta would like to hear about. `docs/QUEST_WALKTHROUGH.md` in the repository lists what the quest needs, all spoilers.
 
 **Proved equal to DOS**
 - 33 sessions recorded in the original DOS program replay in the port with the same game state, memory, screen and saved games, at every step. They cover walking, talking, saving, combat with a rifle and the M60, traps, the power plants and a steam jetter, resting with a level-up and the night's cold, death and resurrection, the game over, the edges of the map, a bridge, a barge, a conveyor belt, survival with food and the cold, healing, the dream and its stages, a long run across the map, the ending, and one session for each fault a fix corrects. A few masked ranges the port has no counterpart for (Turbo C's runtime data, for one) are left out of the comparison.
