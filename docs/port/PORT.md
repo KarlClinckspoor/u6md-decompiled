@@ -165,7 +165,8 @@ MSVC's own compiler does not take the game's C89; MinGW and clang do. Cross-comp
 ## How it is checked
 
 The port is proved equal to the original DOS program, not just tested by playing:
-- **21 recorded sessions** of `GAME.EXE` were recorded in DOS: walking, talking, saving, combat
+- **38 recorded sessions** of `GAME.EXE` were recorded in DOS: walking, talking, saving, looking,
+  getting, dropping, moving and wearing things, dreams, combat
   with a rifle and the M60, traps, the power and the machinery, a jetter, resting with a level-up
   and the cold of the night, death and resurrection, the game over, the edges of the map, the
   ending, and one session for each fault a fix corrects. Each replays in the port with the same

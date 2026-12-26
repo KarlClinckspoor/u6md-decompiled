@@ -155,7 +155,7 @@ extern int16 far *OrigShapeType;
 /*BA56*/extern int16 EquipWeapons[8];
 extern union tHandler GrDriver;
 extern void far *ScreenParts;/*mdscreen.lzc entry 2: default command mark*/
-extern int16 Equipment[8];
+extern int16 Equipment[10];/*status.c*/
 extern int16 SelectionObj;
 
 /*functions of other modules*/

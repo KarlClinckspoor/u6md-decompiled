@@ -12,7 +12,7 @@ Written 2026-12-02. Sources it builds on, not repeated here:
 |---|---|---|---|
 | Decompiled, gate identical | yes | yes | yes (909/909 functions named) |
 | Type pass, replay build | yes | yes | yes |
-| Native port, proved against DOS | 51 sessions, 5 builds | 19 sessions, 46 checks, 5 builds | 33 sessions, 78 checks, 6 builds |
+| Native port, proved against DOS | 51 sessions, 5 builds | 19 sessions, 46 checks, 5 builds | 38 sessions, 88 checks, 7 builds |
 | On the shared runtime (`u6-runtime`) | yes | yes | yes |
 
 SE took 30 November to 2 December from the type pass to every session identical plus ten fixes:
@@ -250,6 +250,9 @@ the debug teleport). Not made, with the reason:
 The other builds run in CI (Phase I). Found on the way: the modules' own driver macros crashed the
 port at the first combat (a92ff2a), and the game's own exits cut the recording (HOOK_EXEC,
 d66d400).
+
+Added 2026-12-26, where [COVERAGE.md](COVERAGE.md) showed the everyday commands never run: `look`,
+`get`, `drop`, `move` and `equip`, identical to DOS.
 
 ### Phase H. Fixes of the original's faults, 2-3 days
 

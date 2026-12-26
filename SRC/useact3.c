@@ -97,7 +97,7 @@ extern unsigned char TalkFlags[];
 extern struct coord ObjPos[];
 extern uint16 ObjShapeType[];
 extern unsigned char far *TerrainType;
-extern int16 Equipment[8];
+extern int16 Equipment[10];/*status.c*/
 extern int16 AdvanceDir;
 extern int16 SelectionObj;
 extern int16 SelectionX, SelectionY;

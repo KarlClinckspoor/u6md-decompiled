@@ -165,7 +165,7 @@ AT(InvenSize, 47551) /* DS:EAF8, 1 bytes (DOS 1): objcmd.c: extern unsigned char
 AT(Party_2Handed, 47552) /* DS:EAF9, 7 bytes (DOS 7): console.c: extern unsigned char Party_2Handed[8]; */
 AT(ShowNPCInven, 47559) /* DS:EB00, 2 bytes (DOS 2): console.c: extern int16 ShowNPCInven; */
 AT(NPC_2Handed, 47561) /* DS:EB02, 2 bytes (DOS 2): console.c: extern int16 NPC_2Handed; */
-AT(Equipment, 47563) /* DS:EB04, 18 bytes (DOS 18): combat.c: extern int16 Equipment[8]; */
+AT(Equipment, 47563) /* DS:EB04, 18 bytes (DOS 18): combat.c: extern int16 Equipment[10]; */
 AT(WeightEquip, 47581) /* DS:EB16, 2 bytes (DOS 2): objcmd.c: extern int16 WeightEquip; */
 AT(InvenOwner, 47583) /* DS:EB18, 2 bytes (DOS 2): console.c: extern int16 InvenOwner; */
 AT(WeightInven, 47585) /* DS:EB1A, 2 bytes (DOS 2): objcmd.c: extern int16 WeightInven; */

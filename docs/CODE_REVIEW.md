@@ -792,9 +792,12 @@ also returns objects whose double tile covers the square from the east, south or
 loops do not check `LocPartOffset` (`BargeCanMove` does, barge.c:259), so such objects can be moved
 twice or dragged along.
 
-**CR-056 (A, new, latent).** status.c:685-694 returns 9 when the object is in none of slots 0-7, and
-objcmd.c:992, 1564 and status.c:831 write `Equipment[9] = 0`, which is `WeightEquip` (bss.c:168-169,
-same in the port). MD's form of Ultima VI's CR-060.
+**CR-056 (A, new, harmless in `STAT_Unready`).** status.c:685-694 returns 9 when the object is in none
+of slots 0-7, and objcmd.c:992, 1564 and status.c:831 write `Equipment[9] = 0`, which is `WeightEquip`
+(bss.c:168-169, same in the port). MD's form of Ultima VI's CR-060. In `STAT_Unready` it is what
+taking an object off does: `InsertObj` has refreshed `Equipment[]` without the object by then, so
+the slot is 9; `STAT_RefreshInventory` then computes the weight again. The session `equip` runs it,
+identical to DOS. The table is declared with 10 words, so that UBSan takes the write for what it is.
 
 **CR-057 (A, new).** useact3.c:617-621. Watering wormsbane seeds sets `ObjShapeType[on] = 0x9d`
 on the whole object: a stack of seeds becomes one plant.

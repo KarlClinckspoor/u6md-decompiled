@@ -6,10 +6,10 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 
 | Part | Functions run | Lines run |
 |---|---|---|
-| GAME.EXE's sources (`SRC/`) | 417 of 621 (67%) | 7888 of 16084 (49%) |
+| GAME.EXE's sources (`SRC/`) | 441 of 621 (71%) | 8642 of 16084 (53%) |
 | MARTIAN.EXE's sources (`SRC_M/`) | 38 of 57 (66%) | 626 of 2444 (25%) |
 | the port's own C (`port/`) | 217 of 518 (41%) | 1766 of 10227 (17%) |
-| the shared runtime (`runtime/`) | 241 of 376 (64%) | 1834 of 3430 (53%) |
+| the shared runtime (`runtime/`) | 241 of 376 (64%) | 1836 of 3430 (53%) |
 
 ## GAME.EXE's sources
 
@@ -19,16 +19,16 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 | `SRC/belt.c` | 2 of 2 (100%) | 54 of 81 (66%) |
 | `SRC/bridge.c` | 3 of 3 (100%) | 69 of 99 (69%) |
 | `SRC/canmove.c` | 3 of 3 (100%) | 137 of 200 (68%) |
-| `SRC/combat.c` | 45 of 63 (71%) | 792 of 1725 (45%) |
-| `SRC/console.c` | 34 of 41 (82%) | 746 of 1156 (64%) |
+| `SRC/combat.c` | 45 of 63 (71%) | 803 of 1725 (46%) |
+| `SRC/console.c` | 35 of 41 (85%) | 793 of 1156 (68%) |
 | `SRC/cutscene.c` | 6 of 16 (37%) | 150 of 376 (39%) |
 | `SRC/disk.c` | 1 of 4 (25%) | 7 of 22 (31%) |
 | `SRC/dream.c` | 4 of 5 (80%) | 205 of 326 (62%) |
 | `SRC/dreamobj.c` | 1 of 9 (11%) | 4 of 235 (1%) |
 | `SRC/dreamstg.c` | 7 of 12 (58%) | 244 of 373 (65%) |
 | `SRC/egg.c` | 5 of 6 (83%) | 114 of 139 (82%) |
-| `SRC/gameloop.c` | 13 of 17 (76%) | 442 of 1048 (42%) |
-| `SRC/gfx.c` | 17 of 23 (73%) | 290 of 454 (63%) |
+| `SRC/gameloop.c` | 14 of 17 (82%) | 499 of 1048 (47%) |
+| `SRC/gfx.c` | 18 of 23 (78%) | 309 of 454 (68%) |
 | `SRC/jet.c` | 2 of 2 (100%) | 29 of 44 (65%) |
 | `SRC/lever.c` | 3 of 4 (75%) | 42 of 156 (26%) |
 | `SRC/LIB/emsmerge.c` | 1 of 1 (100%) | 13 of 16 (81%) |
@@ -44,16 +44,16 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 | `SRC/LIB/MEMORY.C` | 6 of 8 (75%) | 39 of 67 (58%) |
 | `SRC/main.c` | 10 of 12 (83%) | 219 of 324 (67%) |
 | `SRC/map.c` | 13 of 14 (92%) | 291 of 372 (78%) |
-| `SRC/music.c` | 29 of 34 (85%) | 441 of 584 (75%) |
+| `SRC/music.c` | 29 of 34 (85%) | 442 of 584 (75%) |
 | `SRC/npctrack.c` | 29 of 40 (72%) | 586 of 1035 (56%) |
-| `SRC/objcmd.c` | 5 of 21 (23%) | 52 of 910 (5%) |
-| `SRC/object.c` | 63 of 68 (92%) | 1060 of 1288 (82%) |
-| `SRC/objtype.c` | 14 of 17 (82%) | 69 of 87 (79%) |
+| `SRC/objcmd.c` | 18 of 21 (85%) | 548 of 910 (60%) |
+| `SRC/object.c` | 64 of 68 (94%) | 1086 of 1288 (84%) |
+| `SRC/objtype.c` | 15 of 17 (88%) | 76 of 87 (87%) |
 | `SRC/power.c` | 3 of 3 (100%) | 46 of 56 (82%) |
 | `SRC/rest.c` | 4 of 4 (100%) | 140 of 206 (67%) |
 | `SRC/revive.c` | 0 of 1 (0%) | 0 of 34 (0%) |
-| `SRC/sound.c` | 14 of 19 (73%) | 167 of 280 (59%) |
-| `SRC/status.c` | 15 of 21 (71%) | 248 of 437 (56%) |
+| `SRC/sound.c` | 15 of 19 (78%) | 175 of 280 (62%) |
+| `SRC/status.c` | 20 of 21 (95%) | 330 of 437 (75%) |
 | `SRC/talk.c` | 8 of 9 (88%) | 110 of 533 (20%) |
 | `SRC/talkdr.c` | 9 of 10 (90%) | 359 of 721 (49%) |
 | `SRC/typetest.c` | 3 of 4 (75%) | 9 of 12 (75%) |
@@ -67,15 +67,15 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 
 - `SRC/barge.c`: `BargeDumpOpen`, `BargeDumpNewLine`, `BargeDumpStr`, `BargeDumpInt`, `BargeDumpArray`, `BargeDump`, `BargePumps`
 - `SRC/combat.c`: `COMBAT_DirTo`, `ComputeLevel`, `COMBAT_Spray`, `COMBAT_NoPartyInLine`, `COMBAT_PickRangedWeapon`, `COMBAT_AI_Range`, `COMBAT_AI_Immobile`, `COMBAT_AI_ChaseCape`, `COMBAT_AI_HiddenInSand`, `COMBAT_AI_Tentacle`, `COMBAT_AI_Thief`, `COMBAT_WormBackUp`, `COMBAT_AI_Worm`, `COMBAT_AI_WormFlee`, `COMBAT_AI_MoveSouth`, `COMBAT_CanalWormGulp`, `COMBAT_Explode`, `COMBAT_RasputinThrow`
-- `SRC/console.c`: `DrawTile2OnBg`, `DrawSlotTile2`, `CON_PutStrAt`, `mkMouseDir`, `MouseInPartyView`, `MouseInPortraitView`, `mkMouseCommand`
+- `SRC/console.c`: `DrawTile2OnBg`, `DrawSlotTile2`, `CON_PutStrAt`, `MouseInPartyView`, `MouseInPortraitView`, `mkMouseCommand`
 - `SRC/cutscene.c`: `Cutscene1`, `ShowMdMap`, `Cutscene5`, `Cutscene6`, `Cutscene7`, `Cutscene8`, `Cutscene9`, `Cutscene10`, `Cutscene12`, `Cutscene13`
 - `SRC/disk.c`: `DISK_NullCallback`, `DISK_Unused`, `DISK_full`
 - `SRC/dream.c`: `DreamReleaseNpc`
 - `SRC/dreamobj.c`: `DreamAnimFaster`, `DreamerPassesOut`, `DreamLastFoeKilled`, `DreamStepScore`, `AI_SeekSeed`, `BurnMoney`, `FireBurnAt`, `FireSpread`
 - `SRC/dreamstg.c`: `DreamEndStageA0`, `DreamStage25`, `DreamStage40`, `DreamStage44`, `DreamEndStage44`
 - `SRC/egg.c`: `EGG_GivePossessions`
-- `SRC/gameloop.c`: `TileDamage`, `GrowPlant`, `ShrinkWormsbane`, `ReadDecNumber`
-- `SRC/gfx.c`: `Explosion`, `MissileSpray`, `ShakeScreen`, `ShowDreamPicture`, `peer_tile`, `PeerMap`
+- `SRC/gameloop.c`: `TileDamage`, `ShrinkWormsbane`, `ReadDecNumber`
+- `SRC/gfx.c`: `Explosion`, `MissileSpray`, `ShakeScreen`, `peer_tile`, `PeerMap`
 - `SRC/lever.c`: `LeverObjects`
 - `SRC/LIB/HEAP.C`: `HEAP_allocTop`, `HEAP_size`
 - `SRC/LIB/HEAPFREE.C`: `HEAP_totalFree`
@@ -84,12 +84,12 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 - `SRC/map.c`: `GoThroughEntrance`
 - `SRC/music.c`: `SetSoundParam`, `StopSound`, `StopAllSounds`, `WaitMusicFlags`, `SetMusicOn`
 - `SRC/npctrack.c`: `FindFurnitureHere`, `PTH_BuildPath`, `PTH_Visit`, `PTH_ReversePath`, `__DoOnPath`, `ApproachNearestMember`, `TalkToParty`, `PTH_AddObjResist`, `__ComputeResistance`, `NPC_BecomeObject`, `TalkWhenNear`
-- `SRC/objcmd.c`: `GetPartyObjOrVehicle`, `GetObjXOrVehicle`, `GetObjYOrVehicle`, `GetOuterHolder`, `ResistStrVsStr`, `CanPutInContainer`, `FindNonIgnoredObjAt`, `SearchObj`, `CmdLook`, `HasSupportAt`, `AskHowMany`, `CanPlaceObjAt`, `CmdDrop`, `CmdGet`, `PushObj`, `CmdMove`
-- `SRC/object.c`: `OBJ_MapObjAt`, `OBJ_NextOfTypeAt`, `NextInvOfType`, `AddObj`, `TransferObj`
-- `SRC/objtype.c`: `IsFragileType`, `IsBurnableType`, `IsPlantType`
+- `SRC/objcmd.c`: `GetPartyObjOrVehicle`, `ResistStrVsStr`, `HasSupportAt`
+- `SRC/object.c`: `OBJ_MapObjAt`, `OBJ_NextOfTypeAt`, `AddObj`, `TransferObj`
+- `SRC/objtype.c`: `IsBurnableType`, `IsPlantType`
 - `SRC/revive.c`: `SPELL_ReviveNPC`
-- `SRC/sound.c`: `MUS_SweepSfx`, `MUS_MachinerySfx`, `MUS_SplashSfx`, `MUS_PlayMelody`, `MUS_StopSfx`
-- `SRC/status.c`: `STAT_ShowPortrait`, `STAT_FindEquipSlot`, `STAT_Ready`, `STAT_CheckUnready`, `STAT_StopEquipEffect`, `STAT_Unready`
+- `SRC/sound.c`: `MUS_MachinerySfx`, `MUS_SplashSfx`, `MUS_PlayMelody`, `MUS_StopSfx`
+- `SRC/status.c`: `STAT_ShowPortrait`
 - `SRC/talk.c`: `TALK_Event`
 - `SRC/talkdr.c`: `TALK_ResolveAddress`
 - `SRC/typetest.c`: `IsEarthenWallTile`
@@ -215,7 +215,7 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 | `runtime/wou/osi.c` | 10 of 18 (55%) | 51 of 148 (34%) |
 | `runtime/wou/pit.c` | 12 of 15 (80%) | 81 of 97 (83%) |
 | `runtime/wou/rand.c` | 6 of 9 (66%) | 34 of 45 (75%) |
-| `runtime/wou/strax.c` | 31 of 41 (75%) | 311 of 414 (75%) |
+| `runtime/wou/strax.c` | 31 of 41 (75%) | 313 of 414 (75%) |
 | `runtime/wou/timer.c` | 7 of 23 (30%) | 43 of 126 (34%) |
 | `runtime/wou/video.c` | 4 of 9 (44%) | 11 of 81 (13%) |
 | `runtime/wou/wou.c` | 1 of 1 (100%) | 8 of 8 (100%) |

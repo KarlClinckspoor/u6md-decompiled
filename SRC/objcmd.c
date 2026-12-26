@@ -237,7 +237,7 @@ extern unsigned char far *TerrainType;
 extern union tHandler GrDriver;
 extern unsigned char InvenSize;
 extern unsigned char Party_2Handed[8];
-extern int16 Equipment[8];
+extern int16 Equipment[10];/*status.c*/
 extern int16 WeightEquip;
 extern int16 InvenOwner;
 extern int16 WeightInven;

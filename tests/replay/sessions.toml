@@ -358,3 +358,55 @@ keys = "space space space space u up space space space space space space space s
 feed = 40
 setup = "npc 1 talkflags |0x40"
 keys = "space space space space altnum+214 t:1e0 enter t:274 enter t:0 enter space space right right left space altnum+214 t:292 enter t:235 enter t:0 enter space space down down space altnum+214 t:3f8 enter t:13b enter t:0 enter space space left left space altnum+214 t:29 enter t:64 enter t:5 enter space space up space space altnum+214 t:b8 enter t:282 enter t:0 enter space space left left space altnum+214 t:3 enter t:2 enter t:0 enter space space right right down space space ctrl+s y"
+
+# The everyday commands (docs/MECHANICS.md, "The commands"), all on the canal's south bank at
+# 230,489, with water from y 486 up. Keys: L, G or M and a direction key takes the square beside
+# the Avatar at once; Look's cursor goes further, to Enter. A long message waits for a key, so a
+# space follows each one (a pass when nothing waited).
+
+# Look (CmdLook, SearchObj, STAT_ShowPortrait): things with a report of their own set around the
+# Avatar: a watch (the time), a lantern (its fuel), a marker flag (Olympus Mons and where), a
+# backpack and a body beside him (searched: emptied onto the ground), switch bar, metal woman,
+# rail car, combine, ray gun, tracking motor, panel, cabinet, spray gun, sprayer system, locked
+# door, cannon, plant, brass plaque, a stack; himself, Spector (the portrait) and an obelisk (its
+# picture)
+[look]
+feed = 40
+setup = "teleport 230 489 0; place 0x62 229 488 0 1; place 0x75 230 488 0 1 20; place 0xac 231 488 0 1 12; place 0x50 231 489 0; put 0x31; put 0x39 12; put 0x62; place 0x155 229 489 0; put 0x36; place 0x19b 232 488 0 0 1; place 0x11f 228 488 0 0 1; place 0x19a 232 489 0 3 3; place 0x2d 228 489 0 0 1; place 0xf0 233 488 0 9 2; place 0x13a 227 488 0 0 3; place 0x1ca 233 489 0 5; place 0x1c9 227 489 0 0 6; place 0x105 234 488 0 4 1; place 0x114 226 488 0 0 1; place 0xb3 234 489 0 0 192; place 0x14d 226 489 0 0 1; place 0xfb 228 492 0 0 16 2; place 0x124 232 492 0 0 1; place 0x39 230 492 0 12; place 0xe8 234 492 0 0 1"
+keys = "space space space space l home enter space l up enter space l pageup enter space l right enter space l left enter space l right pageup enter space l left home enter space l right right enter space l left left enter space l right right pageup enter space l left left home enter space l right right right enter space l left left left enter space l right right right pageup enter space l left left left home enter space l right right right right enter space l left left left left enter space l left left down down down enter space l down down down enter space l right right right right down down down enter space l enter space l end enter space l right right down down down enter space space ctrl+s y"
+
+# Ready and unready (STAT_Ready, STAT_CheckUnready, STAT_Unready), by the slot cursor in the
+# Avatar's equipment view (F1, Tab): the watch "Can't be readied!"; hatchet, hat, one torch of
+# three (the left hand, the right being full) and winged shoes; tongs and pick "No place to
+# put!"; torch and hatchet off; the throw rug, which takes both hands and becomes the red cape;
+# the pick again, no place; the cape off; the winged shoes, "They won't come off!"
+[equip]
+feed = 40
+setup = "teleport 230 489 0; give avatar 0x31; give avatar 0x41; give avatar 0x02; give avatar 0x6d 3; give avatar 0x50; give avatar 0x88; give avatar 0x39 20; give avatar 0xa1; give avatar 0x0f"
+keys = "space space space space f1 tab enter right enter right enter enter down right enter left left left enter up right enter down left left enter left enter right right right right right enter up left enter left left left down left enter down right enter space ctrl+s y"
+
+# Get (CmdGet): a stack; ice (it melts on the next pass); nothing; radium without tongs (burnt
+# and poisoned); a fastened panel ("Won't budge !"); a body (its contents spilled and listed); a
+# lit lantern (readied, still lit); a cannon ("That is not possible.")
+[get]
+feed = 40
+setup = "teleport 230 489 0; place 0x100 231 489 0; place 0x39 231 489 0 20; place 0x1c0 229 489 0 1; place 0x1ca 231 488 0 0 0; place 0x155 230 488 0; put 0x36; put 0x3b 5; place 0x76 229 488 0 1 60; place 0x14d 230 490 0; place 0x42 232 489 0"
+keys = "space space space space g right g right space g right space g left space g pageup space g up space g home space g down space f1 space ctrl+s y"
+
+# Drop (CmdDrop, AskHowMany, CanPlaceObjAt, CanPutInContainer): ice into the empty bucket (first,
+# before a pass melts it); 5 rounds of 20 on the ground, the other 15 (Enter: all) into a
+# backpack; the hatchet on Spector's square ("That is not possible."), then into the canal, lost;
+# a devil pod four squares off, which breaks; the watch, given up at "Location:"
+[drop]
+feed = 40
+setup = "teleport 230 489 0; give avatar 0x100; give avatar 0x39 20; give avatar 0x31; give avatar 0x133; place 0xa0 229 488 0; place 0x50 231 488 0"
+keys = "d right enter home enter space space space d right enter t:5 enter right enter d right enter enter pageup enter d right enter end enter d right enter up up up enter d right enter right right right right enter d enter esc space space space ctrl+s y"
+
+# Move (CmdMove, PushObj): a backpack pushed north, a hammer west, the wheel barrow west, a
+# fastened switch bar, Spector ("That is not possible."); a step north, and the backpack into the
+# canal, lost; then from the pack: 5 rounds of 20 to Spector (2), and the hatchet into the
+# Avatar's own backpack
+[move]
+feed = 40
+setup = "teleport 230 489 0; give avatar 0x39 20; give avatar 0x50; give avatar 0x31; place 0x50 230 488 0; place 0x33 231 488 0; place 0x10c 229 489 0; place 0x31 229 488 0; place 0x19b 231 489 0 0 0"
+keys = "space space space space m up up m pageup left m left left m right m end left up m up up f1 m tab right enter t:5 enter 2 m tab right right enter tab left enter space ctrl+s y"

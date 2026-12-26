@@ -113,7 +113,7 @@ extern int16 Link[];
 /*EAF9*/extern unsigned char Party_2Handed[8];/*the member wields a two-handed weapon*/
 /*EB00*/extern int16 ShowNPCInven;/*NPC whose equipment is shown (0: a party member's)*/
 /*EB02*/extern int16 NPC_2Handed;/*that NPC wields a two-handed weapon*/
-/*EB04*/extern int16 Equipment[8];/*the object in each equipment slot (1 in the left hand: taken by a two-handed weapon)*/
+/*EB04*/extern int16 Equipment[10];/*the object in each equipment slot (1 in the left hand: taken by a two-handed weapon). 8 slots, 9 words; [9] is WeightEquip, which STAT_FindEquipSlot's 9 writes (CR-056)*/
 /*EB16*/extern int16 WeightEquip;/*weight equipped, in tenths*/
 /*EB18*/extern int16 InvenOwner;/*NPC or container whose inventory is shown*/
 /*EB1A*/extern int16 WeightInven;/*weight carried, in tenths*/
