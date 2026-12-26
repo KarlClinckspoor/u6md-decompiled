@@ -10,7 +10,7 @@ The port is `port/` (CMake, C, SDL2), with the shared runtime in `runtime/` and 
     cmake --build build/port -j
 
 `rp.py` builds its own copies, one per variant, in `build/port-VARIANT` (`--variant linux-gcc`,
-`linux-clang`, `linux-asan`); `MD_PORT` names a ready executable instead.
+`linux-clang`, `linux-asan`, `linux-ubsan`, `linux-cov`); `MD_PORT` names a ready executable instead.
 
 ## Windows, with MSYS2's MinGW-w64
 

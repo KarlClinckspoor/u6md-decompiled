@@ -183,14 +183,18 @@ and the tools.
 
 ## CI
 
-`.github/workflows/accuracy.yml` has three jobs:
+`.github/workflows/accuracy.yml` has these jobs:
 - **build**: the port on Ubuntu (gcc, clang) and macOS. It needs no data, so forks' pull
   requests run it too.
 - **gate**: `tools/md/mdbuild.py` for both programs on Ubuntu, with snap DOSBox-X.
-- **verify**: `rp.py verify` on Linux gcc, Linux clang, Linux with AddressSanitizer, macOS, and
-  Windows gcc and clang.
+- **verify**: `rp.py verify` on Linux gcc, Linux clang, Linux with AddressSanitizer, Linux with UBSan
+  (null pointers and table bounds; the first fault fails the run), macOS, and Windows gcc and clang.
+- **routines**: the four `port/tests/*_diff.py`, the port's C of the drivers and the assembly against
+  the original routines. To run them: `pip install unicorn`.
+- **coverage**: `tools/md/coverage.py`, what the sessions run and what they never reach, as the run's
+  summary. [docs/COVERAGE.md](../COVERAGE.md) is that page, made by hand when sessions are added.
 
-The game is never in this repository. `gate` and `verify` take it from an encrypted bundle, as
+The game is never in this repository. All but `build` take it from an encrypted bundle, as
 Ultima VI's and Savage Empire's CI do (exhume/docs/ci-bundle.md):
 - **The CI key:** its public half is `tools/md/makebundle.sh`'s default recipient; the owner keeps
   the key file (`~/.config/age/md-ci-key.txt`). `MD_AGE_RECIPIENT` names another key.

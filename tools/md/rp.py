@@ -399,14 +399,24 @@ def check(out, keys=None, feed=40, rec=None, timeout=600, args='', setup=''):
 # The port (port/, CMake, Release) in one of PORT_VARIANTS, built in build/port-VARIANT:
 #   linux-gcc, linux-clang  on Linux
 #   linux-asan              gcc with AddressSanitizer (-O1 -g)
+#   linux-ubsan             gcc with UBSan's null pointer and table bounds checks (-O1 -g): the
+#                           first fault ends the run, which fails (its place: the run's port.log)
+#   linux-cov               gcc with coverage counters (-O1), for tools/md/coverage.py
 #   win-gcc, win-clang      on Windows with MSYS2 (MD_MSYS2, default C:\msys64): MINGW64's gcc or
 #                           CLANG64's clang, MINGW64's SDL2
 #   mac-clang               on macOS (Apple's clang, Homebrew's SDL2)
 # --variant picks one (default linux-gcc; mac-clang on macOS, win-gcc on Windows). MD_PORT names
 # a ready executable instead.
-PORT_VARIANTS = ('linux-gcc', 'linux-clang', 'linux-asan', 'win-gcc', 'win-clang', 'mac-clang')
+PORT_VARIANTS = ('linux-gcc', 'linux-clang', 'linux-asan', 'linux-ubsan', 'linux-cov', 'win-gcc', 'win-clang', 'mac-clang')
 PORT_VARIANT = 'mac-clang' if sys.platform == 'darwin' else 'win-gcc' if os.name == 'nt' else 'linux-gcc'
-ASAN_FLAGS = '-fsanitize=address -fno-omit-frame-pointer -O1 -g'
+# the gcc builds with instruments: the compiler's flags, the linker's
+INSTRUMENTED = {
+    'linux-asan': ('-fsanitize=address -fno-omit-frame-pointer -O1 -g', '-fsanitize=address'),
+    'linux-ubsan': ('-fsanitize=null,bounds -fno-omit-frame-pointer -O1 -g', '-fsanitize=null,bounds'),
+    # (with --coverage gcc turns a call of its builtin execl into libgcov's, and the game's
+    # execl is the port's own, which switches programs: not a builtin, then)
+    'linux-cov': ('--coverage -fprofile-update=atomic -fno-builtin-execl', '--coverage'),
+}
 
 
 def msys2(*p):
@@ -422,6 +432,8 @@ def port_env():
         e['PATH'] = os.pathsep.join(dirs + [e.get('PATH', '')])
     if PORT_VARIANT == 'linux-asan':
         e['ASAN_OPTIONS'] = 'detect_leaks=0:abort_on_error=1'
+    if PORT_VARIANT == 'linux-ubsan':
+        e['UBSAN_OPTIONS'] = 'print_stacktrace=1:halt_on_error=1'
     return e
 
 
@@ -430,7 +442,7 @@ def port_build():
     if os.environ.get('MD_PORT'):
         return os.environ['MD_PORT']
     variant = PORT_VARIANT
-    cc = 'gcc' if variant == 'linux-asan' else variant.split('-')[1]
+    cc = 'gcc' if variant in INSTRUMENTED else variant.split('-')[1]
     src = os.path.join(ROOT, 'port')
     b = os.path.join(ROOT, 'build', 'port-' + variant)
     e = None
@@ -451,8 +463,11 @@ def port_build():
         if os.name == 'nt':
             sys.exit('rp: %s is not built on Windows (MD_PORT names a build made elsewhere)' % variant)
         cfg_ = ['cmake', '-S', src, '-B', b, '-DCMAKE_C_COMPILER=' + cc, '-DCMAKE_BUILD_TYPE=Release']
-        if variant == 'linux-asan':
-            cfg_ += ['-DCMAKE_C_FLAGS=' + ASAN_FLAGS, '-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address']
+        if variant in INSTRUMENTED:
+            cflags, ldflags = INSTRUMENTED[variant]
+            cfg_ += ['-DCMAKE_C_FLAGS=' + cflags, '-DCMAKE_EXE_LINKER_FLAGS=' + ldflags]
+            if variant == 'linux-cov':      # Release's -O3 would merge and drop lines
+                cfg_.append('-DCMAKE_C_FLAGS_RELEASE=-O1 -fno-inline')
         bld = ['cmake', '--build', b, '-j8']
     for cmd in (cfg_, bld):
         r = subprocess.run(cmd, env=e, capture_output=True, text=True, errors='replace')

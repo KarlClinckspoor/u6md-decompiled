@@ -1,5 +1,5 @@
 # The port against DOS: every session replayed in the port and compared with its DOS golden
-# (tests/replay/golden/, `rp.py verify`), on Linux (gcc, clang, gcc with AddressSanitizer), macOS
+# (tests/replay/golden/, `rp.py verify`), on Linux (gcc, clang, gcc with AddressSanitizer or UBSan), macOS
 # (clang, Apple Silicon) and Windows (MSYS2 gcc, clang). No DOS runs here except the gate: the
 # goldens were made from DOS (`rp.py golden`). Savage Empire's accuracy.yml is the model.
 #
@@ -78,6 +78,52 @@ jobs:
           python3 tools/md/mdbuild.py --target game
           python3 tools/md/mdbuild.py --target martian
 
+  routines:
+    # the port's C of the drivers and the assembly against the original routines, called with the
+    # same arguments in an emulated 8086 (port/tests)
+    needs: assets
+    if: needs.assets.outputs.present == 'yes'
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [mcga, tm, supertm, mosi]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, submodules: true}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get update && sudo apt-get install -y age && pip install unicorn==2.1.4
+      - name: The private assets (the game, the toolchain, the character)
+        env:
+          MD_ASSETS_DEPLOY_KEY: ${{ secrets.MD_ASSETS_DEPLOY_KEY }}
+          MD_ASSETS_AGE_KEY: ${{ secrets.MD_ASSETS_AGE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: sh tools/md/ci-fetch.sh
+      - run: python port/tests/${{ matrix.test }}_diff.py
+
+  coverage:
+    # what the sessions run of the port and what they never reach (docs/COVERAGE.md): the page is
+    # the run's summary
+    needs: assets
+    if: needs.assets.outputs.present == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, submodules: true}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get update && sudo apt-get install -y cmake libsdl2-dev age
+      - name: The private assets (the game, the toolchain, the character)
+        env:
+          MD_ASSETS_DEPLOY_KEY: ${{ secrets.MD_ASSETS_DEPLOY_KEY }}
+          MD_ASSETS_AGE_KEY: ${{ secrets.MD_ASSETS_AGE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: sh tools/md/ci-fetch.sh
+      - run: python tools/md/coverage.py -j 4 --out coverage.md && cat coverage.md >> "$GITHUB_STEP_SUMMARY"
+
   verify:
     needs: assets
     if: needs.assets.outputs.present == 'yes'
@@ -88,6 +134,7 @@ jobs:
           - {os: ubuntu-24.04, variant: linux-gcc}
           - {os: ubuntu-24.04, variant: linux-clang}
           - {os: ubuntu-24.04, variant: linux-asan}   # gcc with AddressSanitizer
+          - {os: ubuntu-24.04, variant: linux-ubsan}  # gcc with UBSan: null pointers, table bounds
           - {os: macos-latest, variant: mac-clang}    # Apple Silicon
           - {os: windows-latest, variant: win-gcc}    # MSYS2 (the image's C:\msys64)
           - {os: windows-latest, variant: win-clang}

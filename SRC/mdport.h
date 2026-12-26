@@ -117,7 +117,9 @@ const char *md_dos_str(unsigned off);
 	: (char *)md_dos_str((uint16)DOS_WORD((int16 *)0, 0, dosoff, i)))
 unsigned char md_dos_byte(unsigned off);
 unsigned char *md_dos_byte_at(unsigned off);/*where the port keeps it, for a write (0: not a plain byte)*/
-#define DOS_ELEM(t, a, n, dosoff, i) ((unsigned)(i) < (unsigned)(n) ? (t)(a)[i] \
+/*(*(a + i), not a[i]: a is a two-dimensional table's first row for some, and UBSan's bounds check
+  takes a[i] past the row for a fault)*/
+#define DOS_ELEM(t, a, n, dosoff, i) ((unsigned)(i) < (unsigned)(n) ? (t)*((a) + (i)) \
 	: (t)md_dos_byte((unsigned)((dosoff) + (i))))
 #define DOS_WORD(a, n, dosoff, i) ((unsigned)(i) < (unsigned)(n) ? (a)[i] \
 	: (int16)(md_dos_byte((unsigned)((dosoff) + 2 * (i))) | md_dos_byte((unsigned)((dosoff) + 2 * (i) + 1)) << 8))
