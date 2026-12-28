@@ -369,7 +369,8 @@ static void usage(void)
 		"  --cpuspeed N        CpuSpeed, the delay loop's calibration (tests: DOS's under DOSBox-X)\n"
 		"  --fixes LIST        fix the original game's faults: all, none, or names (--fixes list);\n"
 		"                      off by default (fixes= in mdport.cfg, or the settings screen)\n"
-		"  --enhance LIST      changes to the original's design (none yet; --enhance list)\n"
+		"  --enhance LIST      changes to the original's design: all, none, or names (--enhance\n"
+		"                      list); off by default (enhance= in mdport.cfg, or the settings screen)\n"
 		"  --feed SCRIPT       keys typed at GAME.EXE's polls, KEYFEED's mode bios: \"GAP:AX ...\" (tests)\n"
 		"  --game              start with GAME.EXE (a saved game with a character), not MARTIAN.EXE\n"
 		"  --feed-dos SCRIPT   keys typed at MARTIAN.EXE's polls, its mode dos: \"GAP:BYTE ...\" (tests)\n"
@@ -515,10 +516,13 @@ int main(int argc, char **argv)
 	}
 
 	{
-		/* the fixes (fixes.h): set before the game starts, for the whole run. A DOS recording
-		 * has none: a replay of one takes only --fixes and --enhance; otherwise the settings'
-		 * fixes= and enhance=, then the options */
+		/* the fixes and enhancements (fixes.h): set before the game starts, for the whole run.
+		 * A replay has those its recording names (format 5; a DOS recording has none) and, for
+		 * tests, those of --fixes and --enhance; otherwise the settings' fixes= and enhance=,
+		 * then the options */
 		uint32_t m = 0;
+		if (dos_replay && fixes_from_recording(dos_replay, &m) != 0)
+			return 2;
 		if ((!dos_replay && (fixes_parse(settings.fixes, &m, KIND_FIX) != 0 ||
 				fixes_parse(settings.enhance, &m, KIND_ENHANCE) != 0)) ||
 				(fixes_opt && fixes_parse(fixes_opt, &m, KIND_FIX) != 0) ||

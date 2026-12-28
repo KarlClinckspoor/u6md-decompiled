@@ -14,6 +14,7 @@
  * To replay one: a home whose SAVEGAME is the recording's stage/, then
  *   PORT --home HOME --dos-replay recordings/NAME/RECORD.OUT [--game-arg A ...] (args.txt's) */
 #include "blackbox.h"
+#include "cartographer.h"
 #include "hostfs.h"
 #include "jrnfile.h"
 #include "plat.h"
@@ -99,6 +100,32 @@ static void prune(void)
 		hostfs_remove_tree(p);
 	}
 	free(l.names);
+}
+
+int bb_open_map(void)
+{
+	struct reclist l;
+	char dir[1100], log[1200], page[1200];
+	int i;
+	memset(&l, 0, sizeof l);
+	log[0] = 0;
+	if (bb_journey_dir())
+		snprintf(log, sizeof log, "%s/" JOURNEY_FILE, rec_dir);
+	if (!log[0] || !hostfs_exists(log)) {
+		log[0] = 0;
+		hostfs_join(dir, sizeof dir, home, "recordings");
+		hostfs_list(dir, add_rec, &l);
+		if (l.n)
+			qsort(l.names, (size_t)l.n, sizeof l.names[0], cmp_desc);
+		for (i = 0; i < l.n && !log[0]; i++) {
+			snprintf(log, sizeof log, "%s/%s/" JOURNEY_FILE, dir, l.names[i]);
+			if (!hostfs_exists(log))
+				log[0] = 0;
+		}
+		free(l.names);
+	}
+	hostfs_join(page, sizeof page, home, "cartographer.html");
+	return cartographer_open("md", log[0] ? log : 0, page);
 }
 
 /* the entry name in dir, matched without case */

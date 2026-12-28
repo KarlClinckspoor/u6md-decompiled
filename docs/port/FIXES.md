@@ -53,6 +53,41 @@ then checks, for each session:
 | `full-object-table` | 1,560 objects filled into OBJBLKDE (2,031 then) and 900 into OBJBLKCE (1,149); the start window loads CE, DE, CF and DF. The game's save: in DOS DE holds 1,666 and CF and DF nothing (they held 102 and 121). With the fix 2,031, 102 and 121 (366, 101 and 121 objects kept aside, the port's log says). |
 | `full-object-table-seen` | The same fill, the party at 390,640 (the window holds the four areas), a debug teleport away to 658,565 (the areas written back) and back to 432,675, where only DE and DF load. DOS: bare ground. With the fix: DF's dead trees and haystack. |
 
+## Enhancements
+
+Changes to what the original does by design, not corrections of a fault. Each is **off by default**
+and apart from the fixes: `--fixes all` does not turn them on.
+
+    md --enhance all               # this session
+    md --enhance get-list,look-tile
+    md --enhance list              # what each one does
+
+or `enhance=` in `mdport.cfg`, or the settings screen's **Enhance** tab. They have Ultima VI's names
+and do what its port's do, by this game's rules. The code is `SRC/objcmd.c`'s `Enh...` functions and
+`PartyAdvance` (`SRC/npctrack.c`), under `#ifndef __TURBOC__` and `MD_FIX(ENH_...)` as the fixes are.
+
+| Name | The original | With it |
+|---|---|---|
+| `get-list` | Get takes the top thing of a place; the others are reached only by taking or moving it. | On a place with several things the arrow keys step through them, each on a line of its own; Enter or space takes the one shown, Esc none. What nobody can take (a cannon) is listed only when there is nothing else, so what lies on it is got at once. Only where Get can reach. |
+| `look-tile` | Look names the top thing. | It also lists all that is there, top first: "Here: 20 pistol rounds, knives (2x) and a shovel." |
+| `grouped-finds` | A search names each thing: "a knife, a knife, 5 rifle rounds, a hatchet and a knife". | "knives (3x), 5 rifle rounds and a hatchet". For a body that is got, too. |
+| `get-to-bag` | Get puts a thing in the inventory, also while the view shows an open bag. | It goes into that bag, a stack into its like. What the bag cannot hold (Move's rules: containers, 16 things) goes to the inventory; a lit light goes to a hand. |
+| `bump-doors` | A closed door blocks the way until it is used. | A straight step into it opens it, and the next goes through. Only those opened by hand (0xDE, 0x98, 0x1A5, 0xB5), never closing one. A locked one says so: the game has no keys. |
+
+Not taken over from Ultima VI: `choose-get`, which `get-list` does better; `click-keys` and
+`moonstone-guard`, since Martian Dreams has no keys and no moonstones.
+
+A recording keeps the names of the fixes and enhancements it was played with, and a replay turns
+them on by itself. So what a name does must never change: new behaviour gets a new name.
+
+Each has a session of its name in `tests/replay/sessions.toml` (its `enhance`), whose keys are
+recorded twice: in DOS (`NAME.rec`), and in the port with the enhancement on (`NAME-on.rec`,
+`rp.py port-record`; DOS cannot replay it), each with a golden. `rp.py verify` checks that
+
+- with it off, and with `--fixes all`, the port is identical to DOS;
+- DOS's recording with it on differs, so the session does reach it;
+- the port's own recording replays identical to its golden: the enhancement still does the same.
+
 ## Videos
 
 `tools/md/fixvideos.py` films each fix's session in the port, the fix off on the left and on to the

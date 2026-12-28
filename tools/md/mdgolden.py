@@ -3,9 +3,10 @@ with this project's additions. tools/md/rp.py's `golden` and `verify` run it; it
 its own because Exhume's tools read exhume.toml when they are imported. Savage Empire's
 tools/se/segolden.py is the model (Ultima VI's tools/u6golden.py before it).
 
-    python3 tools/md/mdgolden.py write NAME DOSRUN STAGE
+    python3 tools/md/mdgolden.py write NAME DOSRUN STAGE [port]
         write tests/replay/golden/NAME/golden.json from DOSRUN (a DOS replay's directory, which
-        rp.py has compared with a second one: identical), the session starting from STAGE
+        rp.py has compared with a second one: identical), the session starting from STAGE; port:
+        the run is the port's (NAME-on, an enhancement's own recording, which DOS cannot replay)
     python3 tools/md/mdgolden.py verify NAME RUN STAGE [KIND]
         compare RUN (a port replay's directory, or a DOS one with KIND dos) with the golden;
         exit 1 with the differences, 2 when the golden is missing or stale
@@ -118,8 +119,11 @@ def files_sha(d):
     return dict(sorted(out.items()))
 
 
-def write(name, run, stage):
+def write(name, run, stage, kind='dos'):
     meta = G.golden_meta(name, run, 'dosbox-x', None)
+    if kind == 'port':      # an enhancement's own recording, which DOS cannot replay
+        meta['dos'] = None
+        meta['port'] = {'runs': 2, 'identical': True}
     meta['md_stage'] = {'files': files_sha(stage)}
     meta['segslots_sha256'] = SLOTS_DIGEST
     n = G.write_golden(name, run, meta)
@@ -183,7 +187,7 @@ def slots(pairs):
 
 def main(a):
     if len(a) >= 4 and a[0] == 'write':
-        return write(a[1], os.path.abspath(a[2]), os.path.abspath(a[3]))
+        return write(a[1], os.path.abspath(a[2]), os.path.abspath(a[3]), a[4] if len(a) > 4 else 'dos')
     if len(a) >= 4 and a[0] == 'verify':
         return verify(a[1], os.path.abspath(a[2]), os.path.abspath(a[3]), a[4] if len(a) > 4 else 'port')
     if len(a) >= 2 and a[0] == 'slots':

@@ -16,6 +16,13 @@ enum {
 	FIX_DREAM_DATE,         /* MD-007 (CR-017): the cliff dream sets the wake date */
 	FIX_FULL_OBJECT_TABLE,  /* MD-008 (CR-019, SE-008): what does not fit the table stays in its file */
 	FIX_COUNT,
-	FLAG_COUNT = FIX_COUNT  /* no enhancements */
+	/* the enhancements (--enhance): what the original does by design, done otherwise. Ultima VI's
+	 * names. A recording keeps the names it was played with: never change what one does */
+	ENH_GET_LIST = FIX_COUNT, /* Get on a place with several things: choose which */
+	ENH_LOOK_TILE,          /* Look lists everything on the place */
+	ENH_GROUPED_FINDS,      /* a search names identical things once, with their count */
+	ENH_GET_TO_BAG,         /* Get fills the bag open in the inventory view */
+	ENH_BUMP_DOORS,         /* walking into a closed gate opens it */
+	FLAG_COUNT
 };
 #endif

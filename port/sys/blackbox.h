@@ -25,4 +25,9 @@ int bb_recording(void);
 const char *bb_name(void);    /* the recording's folder name */
 const char *bb_journey_dir(void);       /* where the recording's journey log goes; 0: none (jrnfile.h) */
 
+/* The settings screen's "Open in Cartographer": the browser on this game's maps with the journey of
+ * the session being played, or, before one has begun or without a log, of the newest recording that
+ * has one. 0, or -1: no browser, or the page could not be written */
+int bb_open_map(void);
+
 #endif

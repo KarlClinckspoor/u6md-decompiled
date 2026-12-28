@@ -519,12 +519,204 @@ extern int16 SelectionIsDark;
 	return other;
 }
 
+#ifndef __TURBOC__
+/*the enhancements (port/sys/fixes.h, docs/port/FIXES.md): get-list, look-tile, grouped-finds,
+  get-to-bag, bump-doors. Ultima VI's (its SRC/objcmd.c), with this game's rules*/
+#define ENH_LIST 64
+extern int16 CookedInput;/*console.c: 0 = CON_ReadCommand returns raw keys*/
+extern char PromptFlag;
+
+/*the objects at (x, y) that a player sees as items, top first (FindLoc's order, the one Get
+  takes): not creatures, invisible or "ignore" tiles, or things without a name; at most ENH_LIST*/
+static int16 EnhTileObjs(int16 x, int16 y, int16 *list) {
+	int16 obj, n;
+
+	n = 0;
+	for(obj = FindLoc(x, y, MapZ); obj >= 0 && n < ENH_LIST; obj = NextLoc()) {
+		if(obj < 0x100 || IsInvisible(obj) || IsTileIg(TILE_FRAME(obj)) || !*GetObjectString(obj))
+			continue;
+		if(QuanType(GetType(obj)) && GetQuan(obj) == 0)
+			SetQuan(obj, 1);/*as Look and Get do before they name one*/
+		list[n ++] = obj;
+	}
+	return n;
+}
+
+/*can Get ever take obj, whoever tries (CmdGet's "Not possible" test)? What only "won't budge"
+  counts as something to take: it says something of its own*/
+static int16 EnhCanTake(int16 obj) {
+	int16 w = GetWeight(obj);
+
+	if(obj < 0x100 || w == 0xff)
+		return 0;
+	return w + (GetType(obj) == 0x155 ? 0 : Encumbrance(obj)) != 0 || IsWeightPer10Type(GetType(obj));
+}
+
+/*name in the plural, for the things that do not stack (the others' names have their own endings,
+  the '/' and '\' escapes): "buckets of water", "knives", "torches", "pliers"*/
+static void EnhPlural(char *dst, int16 size, char *name) {
+	char *of = strstr(name, " of ");
+	int16 len = of ? of - name : strlen(name);
+	char last = len > 0 ? name[len - 1] : 0, prev = len > 1 ? name[len - 2] : 0;
+	char *end = "s";
+
+	if(strchr(name, '/') || strchr(name, '\\') || !len) {
+		end = "";
+	} else if(last == 'h' && (prev == 'c' || prev == 's') || last == 'x' || last == 'z' || last == 's' && prev == 's') {
+		end = "es";
+	} else if(last == 's') {
+		end = "";/*pliers, shoes, pants*/
+	} else if(last == 'y' && prev && !strchr("aeiou", prev)) {
+		len --;
+		end = "ies";
+	} else if(len >= 5 && !memcmp(name + len - 5, "knife", 5)) {
+		len -= 2;
+		end = "ves";
+	}
+	snprintf(dst, size, "%.*s%s%s", len, name, end, of ? of : "");
+}
+
+/*the n objects of list as one phrase, in order, identical single items (same type and frame, not
+  a stack) folded into one with their count: "a hammer, knives (2x) and 12 rifle rounds"*/
+static void EnhPrintGrouped(int16 *list, int16 n) {
+	int16 rep[ENH_LIST], cnt[ENH_LIST];
+	int16 i, j, groups;
+	char name[80];
+
+	groups = 0;
+	for(i = 0; i < n; i ++) {
+		for(j = 0; j < groups; j ++)
+			if(!QuanType(GetType(list[i])) && ObjShapeType[rep[j]] == ObjShapeType[list[i]])
+				break;
+		if(j < groups) {
+			cnt[j] ++;
+		} else {
+			rep[groups] = list[i];
+			cnt[groups ++] = 1;
+		}
+	}
+	for(j = 0; j < groups; j ++) {
+		if(j)
+			CON_printf(j == groups - 1 ? " and " : ", ");
+		if(cnt[j] == 1) {
+			PrintObjCountOrArticle(rep[j]);
+			CON_printf(GetObjectString(rep[j]));
+		} else {
+			EnhPlural(name, sizeof name, GetObjectString(rep[j]));
+			LastNumberPlural = 1;
+			CON_printf(name);
+			CON_printf(" (%dx)", cnt[j]);
+		}
+	}
+}
+
+/*get-list: SelectionObj is what Get would take at (SelectionX, SelectionY). With more than one
+  thing there the arrow keys step through them, each on a line of its own, the whole name on
+  screen before the key is read; Enter or space takes the one shown, Esc none. What nobody can
+  take (a table) is listed only when there is nothing else. Returns 0 for Esc, 1 when the
+  choice is made and its name printed, 2 when there was nothing to choose*/
+static int16 EnhChooseGet(void) {
+	int16 here[ENH_LIST], n, numTake, k, key, savedCooked;
+	int16 selX = SelectionX, selY = SelectionY, dark = SelectionIsDark;
+
+	n =EnhTileObjs(SelectionX & 0x3ff, SelectionY & 0x3ff, here);
+	numTake = 0;
+	for(k = 0; k < n; k ++)
+		if(EnhCanTake(here[k]))
+			here[numTake ++] = here[k];
+	if(numTake)
+		n = numTake;/*(none: here[] is as it was)*/
+	if(numTake == 1)
+		SelectionObj = here[0];
+	if(n < 2)
+		return 2;
+	for(k = 0; k < n && here[k] != SelectionObj; k ++);
+	if(k == n)
+		k = 0;
+	savedCooked = CookedInput;
+	CookedInput = 0;/*raw keys, as the "more" prompt reads them*/
+	for(;;) {
+		PrintObjCountOrArticle(here[k]);
+		CON_printf(GetObjectString(here[k]));
+		CON_putch0(-1);/*draw the pending line: raw keys are read without*/
+		do
+			key = CON_ReadCommand();
+		while(key != '\r' && key != ' ' && key != 27 && key != 0x80);
+		CON_putch('\n');
+		if(key != 0x80)
+			break;
+		k = (AdvanceDir == 0 || AdvanceDir >= 5) ? (k + n - 1) % n : (k + 1) % n;
+	}
+	CookedInput = savedCooked;
+	SelectionX = selX;/*(a click meanwhile selects where it points)*/
+	SelectionY = selY;
+	SelectionIsDark = dark;
+	if(key == 27)
+		return 0;
+	SelectionObj = here[k];
+	return 1;
+}
+
+/*get-to-bag: the open bag of actor's that the inventory view shows, if obj may go into it
+  (CmdMove's rules, and no lit light: it goes to a free hand); -1 if none*/
+static int16 EnhOpenBag(int16 actor, int16 obj) {
+	int16 bag = InvenOwner;
+
+	if(StatusDisplay != 0x92 || Party[StatusMember] != actor || bag < 0x100 || bag == obj)
+		return -1;
+	if(GetCoordUse(bag) == LOCXYZ || !OBJ_IsInside(bag, actor))
+		return -1;
+	return !IsLitLightType(GetType(obj)) && CanPutInContainer(bag, obj) ? bag : -1;
+}
+
+/*bump-doors: the party's leader walked into (x, y), which is blocked. The closed gates there that
+  open by hand (UseGate's and UseGateB5's; a wide one has two leaves) are opened, never closed.
+  The automatic doors and the doors of the story are not this command's. Returns 0 if there is
+  no such gate, or someone stands in it; 1 if it is locked; 2 if it was opened*/
+int EnhBumpDoor(int16 x, int16 y) {
+	int16 obj, typ, opened;
+
+	for(opened = 0; opened < 8; opened ++) {
+		/*from the start each time: UseGateB5 moves the leaf*/
+		for(obj = FindLoc(x, y, MapZ); obj >= 0; obj = NextLoc()) {
+			typ = GetType(obj);
+			if((typ == 0xde || typ == 0x98 || typ == 0x1a5 || typ == 0xb5) && !(GetFrame(obj) & 2) &&
+				IsTerrainImpass(TILE_FRAME(obj) - LocPartOffset))
+				break;
+		}
+		if(obj < 0 || OBJ_FindNPCAt(0, GetX(obj), GetY(obj)) >= 0)
+			break;
+		if(!opened)
+			CON_printf("Open-%s\n", GetObjectString(obj));
+		if(GetQual(obj) & 0x80) {
+			CON_printf(ApparentlyLockedMsg);
+			PromptFlag = 1;
+			return 1;
+		}
+		if(typ == 0xb5)
+			UseGateB5(obj, -1, -1);
+		else
+			UseGate(obj, -1, -1);
+	}
+	if(!opened)
+		return 0;
+	PromptFlag = 1;
+	SubMov(Party[Active], 5);/*as Use*/
+	VIS_UpdateView();
+	DisplayTick();
+	return 2;
+}
+#endif
+
 /*search objNum (after looking at it): empties a container on the map onto
   its square and lists what was found*/
 /*C_047A_0564*/void SearchObj(register int16 objNum) {
 	register int16 item;
 	int16 actor, actorX, actorY, objTyp, objFrm;
 	int16 found, nextItem;
+#ifndef __TURBOC__
+	int16 finds[ENH_LIST], numFinds = 0;
+#endif
 
 	found = 0;
 	actor = Party[Active];
@@ -552,6 +744,16 @@ extern int16 SelectionIsDark;
 		VIS_UpdateView();
 		DisplayTick();
 		nextItem = FindInv(objNum);
+#ifndef __TURBOC__
+		/*enhancement grouped-finds: the list is printed at the end, grouped*/
+		if(MD_FIX(ENH_GROUPED_FINDS) && numFinds < ENH_LIST) {
+			if(QuanType(objTyp) && GetQuan(item) == 0)
+				SetQuan(item, 1);
+			finds[numFinds ++] = item;
+			item = nextItem;
+			continue;
+		}
+#endif
 		if(found && nextItem >= 0)
 			CON_printf(", ");
 		else if(found && nextItem == -1)
@@ -563,6 +765,10 @@ extern int16 SelectionIsDark;
 		found = 1;
 		item = nextItem;
 	}
+#ifndef __TURBOC__
+	if(numFinds)
+		EnhPrintGrouped(finds, numFinds);
+#endif
 	CON_printf(".\n");
 }
 
@@ -574,6 +780,9 @@ extern int16 SelectionIsDark;
 	unsigned char numTile;
 	int16 count, x, y, dir, objFrm, lat, lon, readSomething;
 	register int16 qual, objTyp;
+#ifndef __TURBOC__
+	int16 here[ENH_LIST], numHere = 0;
+#endif
 
 	readSomething = 0;
 	CurClip->attrFlags |= 0x10;
@@ -632,6 +841,12 @@ extern int16 SelectionIsDark;
 		PrintObjCountOrArticle(SelectionObj);
 		CON_printf(GetObjectString(SelectionObj));
 		CON_printf(".\n");
+#ifndef __TURBOC__
+		/*enhancement look-tile: everything on that place, top first, repeats grouped; as it is
+		  now, before a search spills what a container holds, printed last*/
+		if(MD_FIX(ENH_LOOK_TILE) && GetCoordUse(SelectionObj) == LOCXYZ)
+			numHere = EnhTileObjs(SelectionX & 0x3ff, SelectionY & 0x3ff, here);
+#endif
 		if(objTyp == 0xfb && objFrm <= 3) {
 			/*a plant*/
 			switch(qual = GetQual(SelectionObj)) {
@@ -803,6 +1018,13 @@ extern int16 SelectionIsDark;
 			MapDistance(x, SelectionX) <= 1 && MapDistance(y, SelectionY) <= 1) {
 			SearchObj(SelectionObj);
 		}
+#ifndef __TURBOC__
+		if(numHere > 1) {
+			CON_printf("\nHere: ");
+			EnhPrintGrouped(here, numHere);
+			CON_printf(".\n");
+		}
+#endif
 	}
 	}
 	EndPagingAtPrompt = 1;
@@ -1094,6 +1316,11 @@ extern int16 SelectionIsDark;
 	int16 weight, strength, actorX, actorY, dir, room, caught;
 	int16 item, nextItem, found, x, y, objFrm, dist, w;
 	register int16 objTyp, actor;
+#ifndef __TURBOC__
+	int16 finds[ENH_LIST], numFinds = 0;/*enhancement grouped-finds*/
+	int16 bag = -1;/*enhancement get-to-bag*/
+	int16 chosen = 2;/*enhancement get-list*/
+#endif
 
 	STACK_JUNK_SET(found, 1);/*read before the first item sets it (CODE_REVIEW CR-027): DOS's stack holds something, "you find , a knife and 5 rifle rounds."*/
 	caught = 0;
@@ -1115,9 +1342,25 @@ extern int16 SelectionIsDark;
 	}
 	if(QuanType(GetType(SelectionObj)) && GetQuan(SelectionObj) == 0)
 		SetQuan(SelectionObj, 1);
+#ifndef __TURBOC__
+	/*enhancement get-list: only for a place Get could reach (else "Out of range")*/
+	if(MD_FIX(ENH_GET_LIST) && SelectionObj >= 0x100 && !SelectionIsDark &&
+		(REACH || MapDistance(actorX, SelectionX) <= 1 && MapDistance(actorY, SelectionY) <= 1)) {
+		chosen = EnhChooseGet();
+		if(!chosen) {
+			CON_printf(NothingMsg);
+			MouseMode = 0;
+			return;
+		}
+	}
+	if(chosen == 2) {/*(1: named by the choice)*/
+#endif
 	PrintObjCountOrArticle(SelectionObj);
 	CON_printf(GetObjectString(SelectionObj));
 	CON_putch('\n');
+#ifndef __TURBOC__
+	}
+#endif
 	if(MapDistance(actorX, SelectionX) <= 1 && MapDistance(actorY, SelectionY) <= 1) {
 		dist = 1;
 	} else if(!REACH) {
@@ -1142,6 +1385,10 @@ extern int16 SelectionIsDark;
 	strength = GetStr(Party[Active]);
 	if(Active != StatusMember || StatusDisplay != 0x92)
 		STAT_ComputeWeights(actor);
+#ifndef __TURBOC__
+	if(MD_FIX(ENH_GET_TO_BAG) && (bag = EnhOpenBag(actor, SelectionObj)) >= 0)
+		STAT_ComputeWeights(actor);/*(they are the shown bag's: the limit is on all the actor carries)*/
+#endif
 	/*weight 0 (except the types weighed per 10) or 255 means "can not be
 	taken"; a character carries 20 x STR (weights are in tenths)*/
 	if((weight == 0 && !IsWeightPer10Type(objTyp)) || w == 0xff || (SelectionObj < 0x100 && SelectionObj >= 0)) {
@@ -1162,6 +1409,18 @@ extern int16 SelectionIsDark;
 			NPCStatus[Party[Active]] |= 8;
 			CON_printf(VeryHotMsg);
 		}
+#ifndef __TURBOC__
+		if(bag >= 0 && !((objTyp == 0x19b || objTyp == 0x1ca || objTyp == 0x13a || objTyp == 0xce) && !(GetQual(SelectionObj) % 2))) {
+			/*enhancement get-to-bag: into the bag shown, a stack into its like, as CmdMove
+			  puts it there (what "won't budge" goes on below)*/
+			if(InsertObj(SelectionObj, bag, CONTAINED) == -1) {
+				CON_printf(TooMuchMsg);
+				MUS_PlaySfx(5);
+			} else if(objTyp == 0x100) {
+				CON_printf(IceMeltingMsg);
+			}
+		} else
+#endif
 		if(QuanType(objTyp)) {
 			/*stackable: merge into the inventory*/
 			if(AddInvObj(GetType(SelectionObj) | objFrm << 10, INVEN, GetQuan(SelectionObj), actor) == -1) {
@@ -1183,6 +1442,15 @@ extern int16 SelectionIsDark;
 					VIS_UpdateView();
 					DisplayTick();
 					nextItem = FindInv(SelectionObj);
+#ifndef __TURBOC__
+					if(MD_FIX(ENH_GROUPED_FINDS) && numFinds < ENH_LIST) {/*as in SearchObj*/
+						if(QuanType(objTyp) && GetQuan(item) == 0)
+							SetQuan(item, 1);
+						finds[numFinds ++] = item;
+						item = nextItem;
+						continue;
+					}
+#endif
 					if(found && nextItem >= 0)
 						CON_printf(", ");
 					else if(found && nextItem == -1)
@@ -1194,6 +1462,10 @@ extern int16 SelectionIsDark;
 					found = 1;
 					item = nextItem;
 				}
+#ifndef __TURBOC__
+				if(numFinds)
+					EnhPrintGrouped(finds, numFinds);
+#endif
 				CON_printf(".\n");
 			} else {
 				CON_printf(SearchBodyMsg);

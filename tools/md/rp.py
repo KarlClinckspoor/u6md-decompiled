@@ -38,6 +38,9 @@ The port's commands (docs/PORT_PLAN.md, Phases E and I):
     python3 tools/md/rp.py port REC OUT               replay REC in the port (--dos-replay) from the saved
                                                       game DOS ran it from, and compare its dumps and saved
                                                       game with the recording's
+    python3 tools/md/rp.py port-record OUT NAME [--enhance LIST]
+                                                      record session NAME in the port, its keys typed as
+                                                      KEYFEED.COM types them in DOS, with enhancements on
     python3 tools/md/rp.py suite [OUT] [--only NAME...] [--dos]
                                                       port for every session of sessions.toml against its
                                                       DOS recording (build/rp/NAME/rec, recorded with check
@@ -498,7 +501,67 @@ def port_dgroup(nmf=None):
 
 
 PORT_FIXES = None      # rp.py port --fixes LIST, and suite: the port's fixes on in the replay
+PORT_ENHANCE = None    # likewise --enhance LIST, the port's enhancements
 PORT_VIDEO = None      # a file the replay is filmed to (--video; tools/md/fixvideos.py)
+
+# A session with an `enhance` has two recordings of its one key script: NAME.rec, DOS's, and
+# NAME-on.rec, the port's own with that enhancement on (port_record), each with its golden
+ON = '-on'
+
+
+def on_flags():
+    """the port's options for the fixes and enhancements a replay adds to its recording's"""
+    return (['--fixes', PORT_FIXES] if PORT_FIXES else []) + (['--enhance', PORT_ENHANCE] if PORT_ENHANCE else [])
+
+
+def port_record(out, name, enhance=None, timeout=300):
+    """records session NAME in the port into OUT (RECORD.OUT, STATE.OUT, the saved game) with
+    enhancement ENHANCE (None: none, and then the saved game is the DOS recording's): its keys at
+    the game's own polls (--feed, as KEYFEED.COM types them in DOS) with DOS's clock and CpuSpeed
+    (4F7h, what DOSBox-X measures), but no mouse, so the polls are not DOS's one for one. DOS
+    cannot replay a recording that names an enhancement (format 5); the port reads the names from
+    it"""
+    s = session(name)
+    exe = port_build()
+    out = os.path.abspath(out)
+    home = fresh_home(out, stage_for(s.get('setup', '')))
+    clean_out(out)
+    keys = keyfeed.parse_keys(s['keys'] + ' ' + cfg().get('stop_key', 'F9').lower(), s.get('feed') or 40, 'bios')
+    a = ['--data', gamedata(), '--home', home, '--hidden', '--no-audio', '--no-recording', '--game', '--record', out,
+         '--date', '1990-01-01 12:00:00', '--cpuspeed', '0x4F7', '--feed', ' '.join('%d:%X' % k for k in keys),
+         '--run-ms', str(timeout * 1000)]
+    if s.get('args'):
+        a += ['--game-args', s['args']]
+    if enhance:
+        a += ['--enhance', enhance]
+    r = run_port(exe, a, timeout + 30)
+    open(os.path.join(out, 'port.log'), 'w').write(r.stdout + r.stderr)
+    names = names_in(home)
+    if 'SAVEGAME' in names:
+        shutil.copytree(os.path.join(home, names['SAVEGAME']), os.path.join(out, 'SAVEGAME'))
+    ok = r.returncode == 0 and os.path.exists(os.path.join(out, 'RECORD.OUT'))
+    print('rp: %s recorded in the port (enhance %s): exit %d' % (name, enhance or 'none', r.returncode))
+    return 0 if ok else 1
+
+
+def on_golden(name, s, work, timeout=1800):
+    """the golden of NAME-on, the port's own recording with the session's enhancement: recorded
+    when missing, replayed twice, all three runs required identical, and required to differ from
+    the DOS run's golden. Returns what golden() prints"""
+    rec, stage = session_rec(name + ON), stage_for(s.get('setup', ''))
+    if not os.path.exists(rec):
+        o = os.path.join(work, name + ON, 'rec')
+        if port_record(o, name, s['enhance']):
+            return 'the port did not record it (%s)' % os.path.join(o, 'port.log')
+        shutil.copy(os.path.join(o, 'RECORD.OUT'), rec)
+    d1, d2 = (os.path.join(work, name + ON, k) for k in ('port1', 'port2'))
+    if port_replay(rec, d1, timeout, stage, s.get('args', '')) or port_replay(rec, d2, timeout, stage, s.get('args', '')):
+        return 'a port run failed'
+    if exhume('compare', d1, d2, '--same-build') or exhume('saves', d1, d2):
+        return 'the two port runs differ'
+    if mdgolden('write', name + ON, d1, stage, 'port'):
+        return 'not written'
+    return 'ok'
 
 
 def port_replay(rec, out, timeout=1800, stage=None, args=None):
@@ -523,11 +586,10 @@ def port_replay(rec, out, timeout=1800, stage=None, args=None):
     a = ['--data', gamedata(), '--home', home, '--hidden', '--dos-replay', os.path.abspath(rec)]
     if args:
         a += ['--game-args', args]
-    if PORT_FIXES:
-        a += ['--fixes', PORT_FIXES]              # where no fix is reached the run stays DOS's
+    a += on_flags()                               # where no fix is reached the run stays DOS's
     if PORT_VIDEO:
         a += ['--video', PORT_VIDEO]              # tools/md/fixvideos.py: the run filmed, with its music
-    print('rp: replaying %s in the port (%s%s)' % (rec, exe, ', --fixes ' + PORT_FIXES if PORT_FIXES else ''))
+    print('rp: replaying %s in the port (%s)' % (rec, ' '.join([exe] + on_flags())))
     t0 = time.time()
     try:
         r = subprocess.run([exe] + a, capture_output=True, text=True, errors='replace', timeout=timeout, env=port_env())
@@ -779,15 +841,30 @@ def martian_screens(out, name='_chargen', timeout=600):
     return 0 if ok else 1
 
 
+def session_runs(s):
+    """the port's replays of session S's DOS recording: (label, --fixes, --enhance, whether the
+    run must differ from DOS). A fix or enhancement must differ in the session that shows it"""
+    fix, enh = s.get('fix'), s.get('enhance')
+    runs = [('fixes off', None, None, False)]
+    if fix:
+        runs.append(('--fixes ' + fix, fix, None, True))
+    if enh:
+        runs.append(('--enhance ' + enh, None, enh, True))
+    runs.append(('--fixes all', 'all', None, bool(fix)))
+    return runs
+
+
 def suite(out, only=None, dos=False, timeout=1800):
     """every session of sessions.toml (not the _private ones) checked in the port against its DOS
     recording (build/rp/NAME/rec; made with check when missing, or always with dos), dumps and
     saved games (docs/port/FIXES.md):
       - fixes off: identical to DOS;
       - the session's own fix (its `fix`), then --fixes all: the run differs from DOS, which is
-        how the session shows the fault; a session with no `fix`: identical with --fixes all too.
+        how the session shows the fault; a session with no `fix`: identical with --fixes all too;
+      - the session's own enhancement (its `enhance`): the run differs from DOS. (The enhancement's
+        own recording, NAME-on.rec, is verify's: DOS cannot replay it.)
     Prints a table; returns 1 if anything is not as expected"""
-    global PORT_FIXES
+    global PORT_FIXES, PORT_ENHANCE
     out = os.path.abspath(out)
     sessions = {n: s for n, s in tomllib.load(open(SESSIONS, 'rb')).items() if not n.startswith('_')}
     results = []
@@ -802,18 +879,12 @@ def suite(out, only=None, dos=False, timeout=1800):
             results.append((name, 'DOS: recording and two replays identical', ok))
             if not ok:
                 continue
-        fix = s.get('fix')
-        runs = [('fixes off', None, False)]
-        if fix:
-            runs.append(('--fixes ' + fix, fix, True))
-        runs.append(('--fixes all', 'all', bool(fix)))
-        for label, fixes, expect_differ in runs:
-            PORT_FIXES = fixes
-            o = os.path.join(out, name, fixes or 'off')
+        for label, PORT_FIXES, PORT_ENHANCE, expect_differ in session_runs(s):
+            o = os.path.join(out, name, PORT_FIXES or PORT_ENHANCE or 'off')
             bad = port_check(rec, o, timeout)
             ok = bad != 2 and (bad == 1 if expect_differ else bad == 0)   # a crash is never "differs"
             results.append((name, '%s: %s' % (label, 'differs from DOS' if expect_differ else 'identical to DOS'), ok))
-    PORT_FIXES = None
+    PORT_FIXES = PORT_ENHANCE = None
     print('\n== suite')
     for name, what, ok in results:
         print('%-24s %-46s %s' % (name, what, 'ok' if ok else 'FAILED'))
@@ -867,9 +938,10 @@ def golden(only=None, timeout=1800):
     in DOS from its stage, the two runs required identical, and once in the port. Then the far
     segments' slots from every DOS and port pair (golden/segslots.json, made afresh with every
     session), and each golden.json from the first DOS run. Then MARTIAN.EXE's screen sessions in
-    DOS, each frame's digest. Only: these sessions (the slots are then added to, not remade)"""
-    global PORT_FIXES
-    PORT_FIXES = None
+    DOS, each frame's digest. Only: these sessions (the slots are then added to, not remade).
+    A session with an `enhance` also gets the golden of its NAME-on.rec, from the port (on_golden)"""
+    global PORT_FIXES, PORT_ENHANCE
+    PORT_FIXES = PORT_ENHANCE = None
     work = os.path.join(ROOT, 'build', 'golden-work')
     res, runs = {}, {}
     for name, s in public_sessions(only).items():
@@ -907,6 +979,11 @@ def golden(only=None, timeout=1800):
                 r = mdgolden('write', name, d1, stage_for(s.get('setup', '')))
                 if name in runs:
                     res[name] = 'ok' if r == 0 else 'not written'
+            on = os.path.join(work, name + ON, 'port1')
+            if name in runs and s.get('enhance'):
+                res[name + ON] = on_golden(name, s, work, timeout)
+            elif os.path.exists(os.path.join(on, 'STATE.OUT')):
+                mdgolden('write', name + ON, on, stage_for(s.get('setup', '')), 'port')
     os.makedirs(os.path.join(GOLDEN, 'screens'), exist_ok=True)
     for name in MARTIAN_SESSIONS:
         if only and name not in only:
@@ -930,35 +1007,35 @@ def verify(out, only=None, timeout=1800):
       - each session with fixes off: identical to its golden;
       - with its own fix, then --fixes all: different from it (the fault shown), or identical
         for a session without a fix;
+      - a session with an `enhance`: DOS's recording with that enhancement on differs from the
+        golden, and the port's own recording with it (NAME-on.rec) replays identical to its own;
       - MARTIAN.EXE's screen sessions: every frame's digest the golden's;
       - port-chargen and port-switch: the character DOS makes.
     Prints a table; returns 1 if anything is not as expected"""
-    global PORT_FIXES
+    global PORT_FIXES, PORT_ENHANCE
     out = os.path.abspath(out)
     results = []
     for name, s in public_sessions(only).items():
-        rec, stage = session_rec(name), stage_for(s.get('setup', ''))
-        if not os.path.exists(rec):
-            results.append((name, 'no recording (rp.py golden)', False))
-            continue
-        fix = s.get('fix')
-        runs = [('fixes off', None, False)]
-        if fix:
-            runs.append(('--fixes ' + fix, fix, True))
-        runs.append(('--fixes all', 'all', bool(fix)))
-        for label, fixes, expect_differ in runs:
-            PORT_FIXES = fixes
-            o = os.path.join(out, name, fixes or 'off')
+        stage = stage_for(s.get('setup', ''))
+        runs = [(name,) + r for r in session_runs(s)]
+        if s.get('enhance'):
+            runs.append((name + ON, 'recorded with it', None, None, False))
+        for which, label, PORT_FIXES, PORT_ENHANCE, expect_differ in runs:
+            rec = session_rec(which)
+            if not os.path.exists(rec):
+                results.append((which, 'no recording (rp.py golden)', False))
+                continue
+            o = os.path.join(out, which, PORT_FIXES or PORT_ENHANCE or 'off')
             ran = port_replay(rec, o, timeout, stage, s.get('args', '')) == 0
-            r = mdgolden('verify', name, o, stage) if ran else 3
+            r = mdgolden('verify', which, o, stage) if ran else 3
             ok = ran and (r == 1 if expect_differ else r == 0)     # a crash or a stale golden is never "differs"
             want = 'differs from the golden' if expect_differ else 'identical to the golden'
-            results.append((name, '%s: %s' % (label, want), ok))
+            results.append((which, '%s: %s' % (label, want), ok))
             if ok:      # the dumps are large; a failed run's stay
                 f = os.path.join(o, 'STATE.OUT')
                 if os.path.exists(f):
                     os.remove(f)
-    PORT_FIXES = None
+    PORT_FIXES = PORT_ENHANCE = None
     for name in MARTIAN_SESSIONS:
         if only and name not in only:
             continue
@@ -1015,6 +1092,9 @@ def main():
     p = sub.add_parser('replay'); p.add_argument('rec'); p.add_argument('out'); p.add_argument('--timeout', type=int, default=600)
     p = sub.add_parser('port'); p.add_argument('rec'); p.add_argument('out'); p.add_argument('--timeout', type=int, default=1800)
     p.add_argument('--fixes', help='the port\'s fixes on (all, or names: docs/port/FIXES.md)')
+    p.add_argument('--enhance', help='the port\'s enhancements on (all, or names)')
+    p = sub.add_parser('port-record'); p.add_argument('out'); p.add_argument('session')
+    p.add_argument('--enhance', help='the port\'s enhancements on (all, or names)')
     p = sub.add_parser('suite'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'suite'))
     p.add_argument('--only', nargs='+'); p.add_argument('--dos', action='store_true'); p.add_argument('--timeout', type=int, default=1800)
     p = sub.add_parser('golden'); p.add_argument('--only', nargs='+'); p.add_argument('--timeout', type=int, default=1800)
@@ -1031,7 +1111,7 @@ def main():
     p = sub.add_parser('compare'); p.add_argument('a'); p.add_argument('b')
     p = sub.add_parser('show'); p.add_argument('state'); p.add_argument('pngdir', nargs='?')
     p = sub.add_parser('log'); p.add_argument('rec')
-    for name in ('port', 'suite', 'verify', 'golden', 'port-build', 'port-chargen', 'port-switch', 'martian-screens'):
+    for name in ('port', 'port-record', 'suite', 'verify', 'golden', 'port-build', 'port-chargen', 'port-switch', 'martian-screens'):
         sub.choices[name].add_argument('--variant', choices=PORT_VARIANTS,
                                        help='the port build (default %s)' % PORT_VARIANT)
     a = ap.parse_args()
@@ -1066,9 +1146,11 @@ def main():
     if a.cmd == 'replay':
         return replay(a.rec, a.out, a.timeout)
     if a.cmd == 'port':
-        global PORT_FIXES
-        PORT_FIXES = a.fixes
+        global PORT_FIXES, PORT_ENHANCE
+        PORT_FIXES, PORT_ENHANCE = a.fixes, a.enhance
         return port_check(a.rec, a.out, a.timeout)
+    if a.cmd == 'port-record':
+        return port_record(a.out, a.session, a.enhance)
     if a.cmd == 'suite':
         return suite(a.out, a.only, a.dos, a.timeout)
     if a.cmd == 'golden':

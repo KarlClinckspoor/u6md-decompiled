@@ -130,7 +130,7 @@ with `rp.py check` when missing, or for all with `--dos`, which a session whose 
 changed needs). Each is replayed in the port with fixes off, which must be identical to DOS. Then
 it runs with the fix the session shows (its `fix`) and with `--fixes all`, which must differ from
 DOS; a session without a fix must stay identical with `--fixes all`. A run in which the port
-crashes never counts as "differs". Every check over the 38 sessions passing.
+crashes never counts as "differs". Every check over the 43 sessions passing.
 
 ### Goldens: the checks without DOS
 
@@ -147,9 +147,15 @@ digest of each frame, `golden/screens/_chargen.json`.
   segments (`golden/segslots.json`) come from those DOS and port pairs.
 - `python3 tools/md/rp.py verify [OUT] [--variant V] [--only NAME ...]` runs `suite`'s checks
   against the goldens, with no DOS: fixes off identical to the golden; the session's fix and
-  `--fixes all` different from it; the screen session; `port-chargen` and `port-switch`. 88
+  `--fixes all` different from it; the screen session; `port-chargen` and `port-switch`. 108
   checks, all passing. A golden is stale, and fails, when its recording, its stage or the slots,
   or for the screen session its settings or MARTIAN.EXE, have changed since it was made.
+- A session with an `enhance` (docs/port/FIXES.md, "Enhancements") has a second recording,
+  `NAME-on.rec`, of the same keys, made in the port with that enhancement on (`rp.py port-record
+  OUT NAME --enhance LIST`; `golden` makes it when missing). It is format 5, which names the
+  enhancement and which DOS cannot replay, so its golden is the port's: two replays, required
+  identical. `verify` checks it, and that DOS's recording of the session differs with the
+  enhancement on. The port records without a mouse, so its polls are not DOS's one for one.
 - `--variant` (on `port`, `suite`, `verify`, `golden`, `port-chargen`, `port-switch`,
   `martian-screens`, `port-build`) picks the port's build: `linux-gcc` (default on Linux),
   `linux-clang`, `linux-asan` (gcc with AddressSanitizer); `win-gcc` and `win-clang` with MSYS2;

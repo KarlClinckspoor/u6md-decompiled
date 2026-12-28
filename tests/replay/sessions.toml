@@ -393,6 +393,52 @@ feed = 40
 setup = "teleport 230 489 0; place 0x100 231 489 0; place 0x39 231 489 0 20; place 0x1c0 229 489 0 1; place 0x1ca 231 488 0 0 0; place 0x155 230 488 0; put 0x36; put 0x3b 5; place 0x76 229 488 0 1 60; place 0x14d 230 490 0; place 0x42 232 489 0"
 keys = "space space space space g right g right space g right space g left space g pageup space g up space g home space g down space f1 space ctrl+s y"
 
+# The enhancements (docs/port/FIXES.md). `enhance` names the one a session shows. Its keys are
+# recorded twice: NAME.rec in DOS, the game without it, and NAME-on.rec in the port with it on
+# (format 5, the port's alone), each with a golden. The comments tell the runs with it on.
+#
+# Get on a place with several things: down, down, up (20 rounds, a knife, a hatchet, the knife
+# again), Enter: the knife; down twice more to the shovel; Esc: "nothing!"; to the west a hammer
+# lies on a cannon, which nobody can take, so the hammer is got at once; a body
+[get-list]
+enhance = "get-list"
+feed = 40
+setup = "teleport 230 489 0; place 0x42 231 489 0; place 0x31 231 489 0; place 0x36 231 489 0; place 0x39 231 489 0 20; place 0x155 230 488 0; place 0x33 229 489 0; place 0x14d 229 489 0"
+keys = "space space space space g right down down up enter space g right down down enter space g right esc g left space g up space f1 space ctrl+s y"
+
+# Look: "Here: 20 pistol rounds, knives (2x) and a shovel."; a backpack over a hatchet, searched
+# first; a pocketwatch and the ground, alone: nothing more
+[look-tile]
+enhance = "look-tile"
+feed = 40
+setup = "teleport 230 489 0; place 0x42 231 489 0; place 0x36 231 489 0; place 0x36 231 489 0; place 0x39 231 489 0 20; place 0x50 230 488 0; put 0x36; put 0x3b 5; place 0x31 230 488 0 behind; place 0x5b 229 489 0"
+keys = "space space space space l right enter space l up enter space l left enter space l home enter space space ctrl+s y"
+
+# Three searches: a body looked at ("knives (3x), 5 rifle rounds and a hatchet"), a backpack
+# ("knives (2x)"), a body got ("hatchets (2x) and a knife")
+[grouped-finds]
+enhance = "grouped-finds"
+feed = 40
+setup = "teleport 230 489 0; place 0x155 231 489 0; put 0x36; put 0x36; put 0x3b 5; put 0x31; put 0x36; place 0x50 230 488 0; put 0x36; put 0x36; place 0x155 229 489 0; put 0x31; put 0x31; put 0x36"
+keys = "space space space space l right enter space l up enter space g left space space ctrl+s y"
+
+# The Avatar's backpack open in the view (it holds 10 rounds): a knife goes in, 20 rounds join the
+# 10; a fastened panel won't budge; a body goes beside the bag and a lit lantern to a hand; a
+# hatchet goes in
+[get-to-bag]
+enhance = "get-to-bag"
+feed = 40
+setup = "teleport 230 489 0; give avatar 0x50; put 0x39 10; place 0x36 231 489 0; place 0x39 230 488 0 20; place 0x155 229 489 0; place 0x76 229 488 0 1 60; place 0x1ca 231 488 0 0 0; place 0x31 230 490 0"
+keys = "space space space space f1 tab right enter space g right space g up space g pageup space g left space g home space g down space space ctrl+s y"
+
+# Walking into a locked door ("It is apparently locked."), a door (0x98), the two leaves of a gate
+# (0xb5) and a hatch (0x1a5): each opens, and the next step goes through
+[bump-doors]
+enhance = "bump-doors"
+feed = 40
+setup = "teleport 230 489 0; place 0x98 230 488 0 0 0x80 5; place 0x98 232 489 0 0 0 1; place 0xb5 228 489 0 0 0 1; place 0xb5 229 489 0 0 0 5; place 0x1a5 230 492 0 0 0 1"
+keys = "space space space space up right right right left left left left right down down down down ctrl+s y"
+
 # Drop (CmdDrop, AskHowMany, CanPlaceObjAt, CanPutInContainer): ice into the empty bucket (first,
 # before a pass melts it); 5 rounds of 20 on the ground, the other 15 (Enter: all) into a
 # backpack; the hatchet on Spector's square ("That is not possible."), then into the canal, lost;

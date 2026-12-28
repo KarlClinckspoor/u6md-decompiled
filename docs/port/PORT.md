@@ -97,6 +97,15 @@ What differs from Ultima VI's log, because the game does:
   `dream-date` corrects), and the log says so.
 - A session in which no game was played (no character yet) leaves no log.
 
+"Open in Cartographer" (the settings screen's Game tab) opens
+[Ultima Cartographer](https://karlclinckspoor.github.io/UltimaCartographer/) in the browser on this
+game's map, with the log of the session being played, or before one has begun, of the last that has
+one. The port writes a small page, `cartographer.html` in the home folder, which packs the log into
+the address after its `#`, a part browsers do not send to the server: the log stays on this
+computer. (`runtime/ui/cartographer.c`; the site's side is its `docs/journey.md`, "A log in a link".)
+A log too long for an address, over about 100,000 turns, is to be opened on the site by hand. A browser
+that may not read the home folder (a snap's, when that folder is a hidden one) cannot show the page.
+
 `--journey FILE` writes the log to FILE, whatever the session is, so any recording gives its journey
 later:
 
@@ -130,12 +139,26 @@ them. The choice applies from the next start.
 
 What each one does, how it is built and how it is tested: [FIXES.md](FIXES.md).
 
+## Enhancements
+
+Five changes to how the original plays, also **off by default**, in the settings screen's Enhance
+tab, with `--enhance all` or `--enhance NAME,NAME`, or with `enhance=` in `mdport.cfg`:
+
+| Name | What it does |
+|---|---|
+| `get-list` | Get on a place with several things: the arrow keys choose which, Enter takes it. |
+| `look-tile` | Look also lists everything on the place. |
+| `grouped-finds` | A search names identical things once, with their count: "knives (2x)". |
+| `get-to-bag` | Get fills the bag that is open in the inventory view. |
+| `bump-doors` | Walking into a closed door, gate or hatch opens it, if it opens by hand. |
+
 ## Options
 
     --data DIR          the game folder (remembered)
     --home DIR          where settings and saved games go
     --game              start with GAME.EXE (a saved game with a character), not MARTIAN.EXE
     --fixes LIST        fix the original's faults: all, none, or names (--fixes list); off by default
+    --enhance LIST      the enhancements: all, none, or names (--enhance list); off by default
     --scale N, --fullscreen, --no-aspect, --no-integer, --no-audio
     --screenshot FILE   write the screen as a BMP when the game ends
     --video FILE        the session as a video with its music (needs ffmpeg, or MD_FFMPEG)
@@ -165,12 +188,12 @@ MSVC's own compiler does not take the game's C89; MinGW and clang do. Cross-comp
 ## How it is checked
 
 The port is proved equal to the original DOS program, not just tested by playing:
-- **38 recorded sessions** of `GAME.EXE` were recorded in DOS: walking, talking, saving, looking,
+- **43 recorded sessions** of `GAME.EXE` were recorded in DOS: walking, talking, saving, looking,
   getting, dropping, moving and wearing things, dreams, combat
   with a rifle and the M60, traps, the power and the machinery, a jetter, resting with a level-up
   and the cold of the night, death and resurrection, the game over, the edges of the map, the
-  ending, and one session for each fault a fix corrects. Each replays in the port with the same
-  game state, memory, screen and saved games as in DOS, at every step. A few masked ranges the
+  ending, and one session for each fault a fix corrects and each enhancement. Each replays in the
+  port with the same game state, memory, screen and saved games as in DOS, at every step. A few masked ranges the
   port has no counterpart for, such as Turbo C's run-time data, are left out of the comparison.
 - **MARTIAN.EXE**: character creation writes DOS's character byte for byte and shows DOS's
   screens, frame by frame; the switch from `GAME.EXE` to `MARTIAN.EXE` and back works in one run.

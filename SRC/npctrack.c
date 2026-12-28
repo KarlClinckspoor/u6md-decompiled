@@ -801,6 +801,20 @@ extern int16 AreaX, AreaY;
 			}
 		}
 	}
+#ifndef __TURBOC__
+	/*enhancement bump-doors: a straight step into a closed gate opens it; the next one goes
+	  through (a held mouse button walks on)*/
+	if(AdvanceBlocked && MD_FIX(ENH_BUMP_DOORS) && !IN_VEHICLE && !(tmp_dir & 1)) {
+		extern int EnhBumpDoor(int16 x, int16 y);/*objcmd.c*/
+
+		if(EnhBumpDoor(new_x, new_y) == 2) {
+			UpdateTurnFrame(obj, tmp_dir);
+			AdvanceBlocked = 0;
+			ShowQuestBarrierMsg = 0;
+			return;
+		}
+	}
+#endif
 	if(AdvanceBlocked) {
 		ApplyTerrainEffects(obj, new_x, new_y);
 		MUS_PlaySfx(0);
