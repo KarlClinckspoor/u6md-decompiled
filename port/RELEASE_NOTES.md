@@ -1,6 +1,11 @@
-Version 1.1 beta of the native port of *Worlds of Ultima: Martian Dreams*, for Windows, Linux and macOS (Apple Silicon). It runs the decompiled `GAME.EXE` and `MARTIAN.EXE` sources on SDL2: the whole game, from the title and the introduction to the ending, with its AdLib music.
+Version 1.1 beta 2 of the native port of *Worlds of Ultima: Martian Dreams*, for Windows, Linux and macOS (Apple Silicon). It runs the decompiled `GAME.EXE` and `MARTIAN.EXE` sources on SDL2: the whole game, from the title and the introduction to the ending, with its AdLib music.
 
 You need your own copy of Martian Dreams (the GOG version works). The port reads the game's files from that folder and never writes there. Start it with `--data <game folder>` once (in the GOG release, the `MARTIAN` folder) and it remembers the folder. On Windows it asks for the folder if it can't find the game.
+
+**New since 1.1 beta**
+- Searching a body with several things in it prints what DOS prints, a stray comma included: "you find , a knife and 5 rifle rounds."
+- The port no longer reads past the end of its tables when characters look for a path. This had no known effect on play.
+- Five more sessions prove the port equal to DOS: look, get, drop, move and equip.
 
 **New since 1.0**
 - Every session of the game is recorded in `recordings/` in the port's home folder. `--no-recording` or the settings screen turns it off.
@@ -14,9 +19,9 @@ You need your own copy of Martian Dreams (the GOG version works). The port reads
 A scripted game ran from the landing on Mars to the ending in the port. It used the game's debug teleport to get from place to place, so this is not yet a normal playthrough: one game played through without teleports has not been done. That is the main thing this beta would like to hear about. `docs/QUEST_WALKTHROUGH.md` in the repository lists what the quest needs, all spoilers.
 
 **Proved equal to DOS**
-- 33 sessions recorded in the original DOS program replay in the port with the same game state, memory, screen and saved games, at every step. They cover walking, talking, saving, combat with a rifle and the M60, traps, the power plants and a steam jetter, resting with a level-up and the night's cold, death and resurrection, the game over, the edges of the map, a bridge, a barge, a conveyor belt, survival with food and the cold, healing, the dream and its stages, a long run across the map, the ending, and one session for each fault a fix corrects. A few masked ranges the port has no counterpart for (Turbo C's runtime data, for one) are left out of the comparison.
+- 38 sessions recorded in the original DOS program replay in the port with the same game state, memory, screen and saved games, at every step. They cover walking, talking, looking, taking, dropping, moving and equipping things, saving, combat with a rifle and the M60, traps, the power plants and a steam jetter, resting with a level-up and the night's cold, death and resurrection, the game over, the edges of the map, a bridge, a barge, a conveyor belt, survival with food and the cold, healing, the dream and its stages, a long run across the map, the ending, and one session for each fault a fix corrects. A few masked ranges the port has no counterpart for (Turbo C's runtime data, for one) are left out of the comparison.
 - `MARTIAN.EXE`: character creation writes the same character as DOS, byte for byte, and shows DOS's screens, frame by frame.
-- The DOS programs still rebuild byte for byte from the same sources. CI checks every change on Linux (gcc, clang, and gcc with AddressSanitizer), Windows (gcc, clang) and macOS.
+- The DOS programs still rebuild byte for byte from the same sources. For this version the sessions were replayed on Linux only (gcc, and builds with AddressSanitizer, UBSan and MemorySanitizer); on Windows and macOS they were last replayed for the commit before its last changes.
 
 **Fixes of the original's faults, optional and off by default**
 
