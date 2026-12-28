@@ -30,6 +30,22 @@ fix, so the gate and the replay build are unchanged.
 | `full-object-table` | MD-008 (CR-019; SE-008, U6 CR-007) | When the areas being loaded do not fit in the object table (2,815 objects), the rest of the area is dropped (`SRC/object.c`, `__ObjectsDeserialize`), and the next unload or save writes the areas without it. | The objects that do not fit stay in the area's file and are written back with it (cut before a whole object, never between a container and its contents). They are not in the world while the table is that full. |
 | `archer-ammo` | MD-009 (SE-007, U6 CR-013) | An actor under the A.I. (a companion in a combat mode other than CMND, a foe) picks its weapon without looking at ammunition (`SRC/combat.c`: `__PickWeapon`, and `COMBAT_PickRangedWeapon` in RANGE). A gun or sling without its rounds, or an empty sprayer or ray gun, is still chosen if it is the best, and `__TryHit` does nothing with it: the turn is lost, every turn. | Such a weapon is passed over (`EnhCanFire`: `__TryHit`'s own tests) and the next best is used, bare hands at the last. In RANGE with none left, the game's own "Spector has no ranged weapons!" says so. The bow is left alone: `__TryHit` lets the A.I. shoot it without arrows. |
 
+## A save that hangs, corrected in the port with the fixes on or off
+
+What `container-spill`'s fault leaves behind can stop the game later. Writing an area,
+`__ObjSerialize` (`SRC/object.c`) looks back through the block for each contained thing's container,
+with nothing to end the search. If that container is a freed slot that no object of the block has
+taken since, the search leaves the block and goes round the segment for ever: the save, or walking
+on to another area, hangs. Savage Empire has the same fault (its SE-012).
+
+DOS's behaviour there is no use to anyone, and in the port the search read outside the buffer, so it
+now ends at the block's start whatever the fixes. A thing whose container is not there is saved in
+the object of the map it follows (`HoldOrphan`; the log says so), or in the inventory if that is a
+person or creature. A search that DOS ends, on another object in the freed slot, ends as in DOS: the
+session `container-spill` is unchanged. The fix prevents most of these; the canal worm's loop, and a
+filled bag inside something that is not a container, still leave some. `rp.py port-orphans` checks
+the save; there is no recording of it, since DOS does not get to the end.
+
 ## How each is tested
 
 Every fix has a session in `tests/replay/sessions.toml` (its `fix`) that reaches the fault in DOS

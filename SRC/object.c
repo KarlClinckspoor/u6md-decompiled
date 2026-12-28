@@ -1654,6 +1654,35 @@ extern unsigned char TalkFlags[];
 		GiveObj(newOwner, objType, amount);
 }
 
+#ifndef __TURBOC__
+extern void plat_log(const char *fmt, ...);
+
+/*the container of objNum, entry index of the objblk buffer, is not before it in the block: a freed
+  slot, left by DeleteObj's fault (MD-003). DOS searches on, through the buffer's segment and round
+  it, and hangs in the save, unless some word there happens to match. The port, fix or no fix, puts
+  the thing in the object of the map it follows: the entry of that, or -1 for an NPC, which is not
+  in the block (objNum is then in its inventory). A freed slot that another object of the block has
+  taken is found as in DOS (the session container-spill)*/
+static int16 HoldOrphan(int16 objNum, int16 index) {
+	int16 obj, top = -1;
+
+	for(obj = Link[0x100]; obj >= 0 && obj != objNum; obj = Link[obj])
+		if(GetCoordUse(obj) == LOCXYZ)
+			top = obj;
+	plat_log("object %d: its container %d is gone; saved in %d", objNum, (int16)GetAssoc(objNum), top);
+	if(top >= 0 && IsNPC(top)) {
+		SetCoordUse(objNum, INVEN);
+		SetAssoc(objNum, top);
+		BLK_STATUS(index) = ObjStatus[objNum];
+		BLK_POS(index) = ObjPos[objNum];
+		return -1;
+	}
+	while(-- index > 0 && BLK_OBJNUM(index) != top)
+		;
+	return index;
+}
+#endif
+
 /*copy object objNum to entry index of the objblk buffer and free it
   (ObjShapeType = 0). BLK_OBJNUM() maps buffer entries back to
   object numbers so that a CONTAINED object can store its container as a
@@ -1678,11 +1707,22 @@ extern unsigned char TalkFlags[];
 	if(GetCoordUse(objNum) == CONTAINED) {
 		for(
 			containerIdx = index;
+#ifndef __TURBOC__
+			containerIdx >= 0 &&
+#endif
 			BLK_OBJNUM(containerIdx) != GetAssoc(objNum);
 			containerIdx --
 		);
+#ifndef __TURBOC__
+		if(containerIdx < 0)
+			containerIdx = HoldOrphan(objNum, index);
+		if(containerIdx >= 0) {
+#endif
 		SetCoordAssoc(containerPos, containerIdx);
 		BLK_POS(index) = containerPos;
+#ifndef __TURBOC__
+		}
+#endif
 	}
 	ObjShapeType[objNum] = 0;
 	if(index + 1 >= 0x800)

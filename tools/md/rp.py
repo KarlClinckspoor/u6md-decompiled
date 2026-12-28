@@ -50,8 +50,8 @@ The port's commands (docs/PORT_PLAN.md, Phases E and I):
                                                       to tests/replay/golden/ (tools/md/mdgolden.py)
     python3 tools/md/rp.py verify [OUT] [--only NAME...]
                                                       the port against the goldens, no DOS needed (CI): the
-                                                      suite's checks, the screen sessions, port-chargen
-                                                      and port-switch
+                                                      suite's checks, the screen sessions, port-chargen,
+                                                      port-switch and port-orphans
     python3 tools/md/rp.py port-build                 build the port (Release; MSYS2 on Windows; MD_PORT names
                                                       a ready executable instead)
     python3 tools/md/rp.py port-dgroup [--nm NM]      port/game/dgroup_port.c and exhume.toml's generated masks
@@ -755,6 +755,41 @@ def port_switch(out, timeout=300):
     return 0 if ok and char else 1
 
 
+# port-orphans: a local bag (50h) one square east of the party holds a filled bag, 42h and 43h. The
+# party goes 63 squares away (the debug key), so OBJ_PurgeFarLocals deletes it, and saves
+ORPHANS = ('npc 1 talkflags |0x40; teleport 230 489 0; place 0x50 231 489 0 local; put 0x50 open; put 0x41; '
+           'close; put 0x42; put 0x43')
+ORPHANS_KEYS = 'space space altnum+214 t:125 enter t:1e9 enter t:0 enter space ctrl+s y'
+
+
+def port_orphans(out, timeout=60):
+    """a save with things whose container is a freed slot (DeleteObj's fault, MD-003, the fix off):
+    __ObjSerialize's search for it has no end, and the original's save hangs, so there is no DOS
+    recording. The port must finish the save, both things kept (object.c, HoldOrphan)"""
+    exe = port_build()
+    out = os.path.abspath(out)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
+    stage = stage_for(ORPHANS)
+    home = fresh_home(out, stage)
+    keys = keyfeed.parse_keys(ORPHANS_KEYS, 40, 'bios')
+    a = ['--data', gamedata(), '--home', home, '--hidden', '--no-audio', '--no-recording', '--game', '--game-args', 'N',
+         '--date', '1990-01-01 12:00:00', '--fixes', 'none', '--feed', ' '.join('%d:%X' % k for k in keys),
+         '--run-ms', '12000']
+    try:
+        r = run_port(exe, a, timeout)
+    except SystemExit as e:
+        print('%s: the save hangs\nrp: port orphans FAILED' % e)
+        return 1
+    held = len({x for x in port_log(out, r, home).splitlines() if 'is gone; saved in' in x})
+    name = os.path.join('SAVEGAME', 'OBJLIST')
+    saved = open(os.path.join(home, name), 'rb').read() != open(os.path.join(stage, name), 'rb').read()
+    ok = r.returncode == 0 and saved and held == 2
+    print('rp: exit code %d; saved: %s; things without their container: %d (2 wanted)\nrp: port orphans %s' % (
+        r.returncode, 'yes' if saved else 'NO', held, 'ok' if ok else 'FAILED'))
+    return 0 if ok else 1
+
+
 FRAME = 64000 + 768     # a SCREENS.BIN frame: A000:0000, then the DAC (6 bits each)
 
 
@@ -1010,7 +1045,8 @@ def verify(out, only=None, timeout=1800):
       - a session with an `enhance`: DOS's recording with that enhancement on differs from the
         golden, and the port's own recording with it (NAME-on.rec) replays identical to its own;
       - MARTIAN.EXE's screen sessions: every frame's digest the golden's;
-      - port-chargen and port-switch: the character DOS makes.
+      - port-chargen and port-switch: the character DOS makes;
+      - port-orphans: a save that hangs in DOS.
     Prints a table; returns 1 if anything is not as expected"""
     global PORT_FIXES, PORT_ENHANCE
     out = os.path.abspath(out)
@@ -1063,6 +1099,8 @@ def verify(out, only=None, timeout=1800):
         results.append(('port-chargen', 'the character DOS makes', port_chargen(os.path.join(out, 'chargen')) == 0))
         results.append(('port-switch', 'two program switches, a character made',
                         port_switch(os.path.join(out, 'switch')) == 0))
+        results.append(('port-orphans', 'a save with things whose container is gone',
+                        port_orphans(os.path.join(out, 'orphans')) == 0))
     print('\n== verify (%s)' % ('MD_PORT ' + os.environ['MD_PORT'] if os.environ.get('MD_PORT') else PORT_VARIANT))
     for name, what, ok in results:
         print('%-24s %-62s %s' % (name, what, 'ok' if ok else 'FAILED'))
@@ -1106,12 +1144,15 @@ def main():
     p.add_argument('--timeout', type=int, default=300)
     p = sub.add_parser('port-switch'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'port-switch'))
     p.add_argument('--timeout', type=int, default=300)
+    p = sub.add_parser('port-orphans'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'port-orphans'))
+    p.add_argument('--timeout', type=int, default=60)
     p = sub.add_parser('martian-screens'); p.add_argument('out', nargs='?', default=os.path.join(ROOT, 'build', 'martian-screens'))
     p.add_argument('--session', default='_chargen'); p.add_argument('--timeout', type=int, default=600)
     p = sub.add_parser('compare'); p.add_argument('a'); p.add_argument('b')
     p = sub.add_parser('show'); p.add_argument('state'); p.add_argument('pngdir', nargs='?')
     p = sub.add_parser('log'); p.add_argument('rec')
-    for name in ('port', 'port-record', 'suite', 'verify', 'golden', 'port-build', 'port-chargen', 'port-switch', 'martian-screens'):
+    for name in ('port', 'port-record', 'suite', 'verify', 'golden', 'port-build', 'port-chargen', 'port-switch',
+                 'port-orphans', 'martian-screens'):
         sub.choices[name].add_argument('--variant', choices=PORT_VARIANTS,
                                        help='the port build (default %s)' % PORT_VARIANT)
     a = ap.parse_args()
@@ -1166,6 +1207,8 @@ def main():
         return port_chargen(a.out, a.timeout)
     if a.cmd == 'port-switch':
         return port_switch(a.out, a.timeout)
+    if a.cmd == 'port-orphans':
+        return port_orphans(a.out, a.timeout)
     if a.cmd == 'martian-screens':
         return martian_screens(a.out, a.session, a.timeout)
     if a.cmd == 'compare':

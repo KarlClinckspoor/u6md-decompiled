@@ -33,6 +33,7 @@ From the repository's root (`tools/md/rp.py --help` has them all):
 | `python3 tools/md/rp.py martian-screens OUT` | MARTIAN.EXE's `_chargen` in DOS and in the port: the screen and the DAC at each key it reads, compared frame by frame |
 | `python3 tools/md/rp.py port-chargen OUT` | MARTIAN.EXE's character creation in the port, as `chargen` runs it in DOS; its OBJLIST must be DOS's, byte for byte |
 | `python3 tools/md/rp.py port-switch OUT` | two program switches in one run of the port: GAME.EXE without a character runs MARTIAN.EXE, whose character creation runs GAME.EXE again |
+| `python3 tools/md/rp.py port-orphans OUT` | a save with things whose container is gone, where DOS hangs (docs/port/FIXES.md, "A save that hangs"); the port must finish it and keep them |
 
 Needs: Python 3.11+, DOSBox-X (`MD_DOSBOX_X`, `dosbox-x` on PATH, or the snap's), the gate's
 toolchain, and your copy of the game in `gamedata/MARTIAN` (or `MD_GAMEDATA`) as installed, with
@@ -147,7 +148,7 @@ digest of each frame, `golden/screens/_chargen.json`.
   segments (`golden/segslots.json`) come from those DOS and port pairs.
 - `python3 tools/md/rp.py verify [OUT] [--variant V] [--only NAME ...]` runs `suite`'s checks
   against the goldens, with no DOS: fixes off identical to the golden; the session's fix and
-  `--fixes all` different from it; the screen session; `port-chargen` and `port-switch`. 115
+  `--fixes all` different from it; the screen session; `port-chargen`, `port-switch` and `port-orphans`. 116
   checks, all passing. A golden is stale, and fails, when its recording, its stage or the slots,
   or for the screen session its settings or MARTIAN.EXE, have changed since it was made.
 - A session with an `enhance` (docs/port/FIXES.md, "Enhancements") has a second recording,
