@@ -215,7 +215,9 @@ Ultima VI's and Savage Empire's CI do (exhume/docs/ci-bundle.md):
 `.github/workflows/port-release.yml` ("port builds") makes the downloads: Linux (Ubuntu 22.04,
 clang), Windows (MinGW, cross-compiled) and macOS (Apple Silicon, SDL2 built from source and
 shipped beside `md`). A `port-v*` tag publishes them as a release, with
-[port/RELEASE_NOTES.md](../../port/RELEASE_NOTES.md) as its text.
+[port/RELEASE_NOTES.md](../../port/RELEASE_NOTES.md) as its text. GitHub also skips a tag's build when
+the tagged commit's message has `[skip ci]`: to release without the other checks, tag a commit that
+does not have it, below a branch head that does.
 
 ## Not in this version
 
