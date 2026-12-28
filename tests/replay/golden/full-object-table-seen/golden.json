@@ -8,7 +8,7 @@
  "cfg": null,
  "stage": null,
  "replay_build": {
-  "exe_sha256": "b2214a44bef1ef6bd7a343d951e12cc654f8c969f5377f1e7acacd901de8bda1"
+  "exe_sha256": "463720252aa8924510ce104fd783ecee5a32dfe5096d081b4dab14d8e8855f33"
  },
  "dos": {
   "backend": "dosbox-x",

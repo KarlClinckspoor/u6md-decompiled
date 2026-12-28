@@ -54,6 +54,14 @@ typedef struct {
 	unsigned char /*_0c40*/PTH_resist[AREA_H][AREA_W];
 } t40x40;
 
+/*the cost of entering a square. PTH_FindPath looks at the squares past the area's edge too, which
+  PTH_Visit then refuses: DOS reads other bytes (row 3FFh is past ScratchBuf's end), the port nothing*/
+#ifdef __TURBOC__
+#define PTH_RESIST(y, x) ScratchBuf->PTH_resist[y][x]
+#else
+#define PTH_RESIST(y, x) ((y) >= 0 && (y) < AREA_H && (x) >= 0 && (x) < AREA_W ? ScratchBuf->PTH_resist[y][x] : 0xff)
+#endif
+
 /*console, map*/
 extern cdecl CON_printf(unsigned char far *format, ...);
 extern MAP_LoadAround();
@@ -1179,10 +1187,10 @@ extern int16 AreaX, AreaY;
 		cost = ScratchBuf->PTH_map[y][x];
 		flag_80 = cost & 0x80;
 		cost &= 0x7f;
-		PTH_Visit(cost + ScratchBuf->PTH_resist[y][(x - 1) & 0x3ff], (x - 1) & 0x3ff, y, flag_80);
-		PTH_Visit(cost + ScratchBuf->PTH_resist[y][(x + 1) & 0x3ff], (x + 1) & 0x3ff, y, flag_80);
-		PTH_Visit(cost + ScratchBuf->PTH_resist[(y - 1) & 0x3ff][x], x, (y - 1) & 0x3ff, flag_80);
-		PTH_Visit(cost + ScratchBuf->PTH_resist[(y + 1) & 0x3ff][x], x, (y + 1) & 0x3ff, flag_80);
+		PTH_Visit(cost + PTH_RESIST(y, (x - 1) & 0x3ff), (x - 1) & 0x3ff, y, flag_80);
+		PTH_Visit(cost + PTH_RESIST(y, (x + 1) & 0x3ff), (x + 1) & 0x3ff, y, flag_80);
+		PTH_Visit(cost + PTH_RESIST((y - 1) & 0x3ff, x), x, (y - 1) & 0x3ff, flag_80);
+		PTH_Visit(cost + PTH_RESIST((y + 1) & 0x3ff, x), x, (y + 1) & 0x3ff, flag_80);
 		/*bucket empty: advance to the next non-empty one*/
 		if(ScratchBuf->PTH_rank[PTH_Cur] < 0) {
 			while(PTH_Cur < PTH_MaxCost && ScratchBuf->PTH_rank[PTH_Cur] < 0)
@@ -1810,7 +1818,12 @@ extern int16 AreaX, AreaY;
 				schedEntry = SchedIndex[objNum] + SchedPointer[objNum];
 				xyz = Schedule[schedEntry].xyz;
 				PTH_FindPath(objNum, GetCoordX(xyz), GetCoordY(xyz));
+#ifndef __TURBOC__
+				/*the limit first: DOS reads the entry past the eight slots too, to no effect (CODE_REVIEW CR-041)*/
+				while(PTH_Index < 8 && PathObject[PTH_Index])
+#else
 				while(PathObject[PTH_Index] && PTH_Index < 8)
+#endif
 					PTH_Index ++;
 				if(PTH_Index == 8)
 					break;

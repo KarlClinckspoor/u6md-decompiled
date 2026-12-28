@@ -606,7 +606,9 @@ ObjStatus[objNum] &= ~0x20;
 - `installed` in `UseRadium` (useact1.c:1097, 1128): if the host's junk is 1, the radium is never
   installed and TalkFlags[0x74] & 4 never set: a port-only soft-lock, possible.
 - `n` in `UseOxygenatedAir` (useact2.c:1121, 1130): 0x10 or more wastes the air. Divergence.
-- `found` in `CmdGet` (objcmd.c:1085): text only.
+- `found` in `CmdGet` (objcmd.c:1098): text only. The original `GAME.EXE`, watched in DOSBox-X on
+  2026-12-28 (two searches), finds its stack word not 0: "Searching the body, you find , a knife and
+  5 rifle rounds." The port and the replay DOS build started it from 0, without the comma; from 1 now.
 - `x`, `y` in `PanelDreamMachine` when no 0x121 is in range (useact2.c around 432-481; MECHANICS).
 - `key` in `FileErrorHandler` (main.c:315, 340) before the console is up: the junk decides retry or
   give up, so a file error during start-up (`OSI_open("mdpal")`) can hang silently instead (new).
@@ -705,7 +707,10 @@ distance: a member on another level directly above or below passes and is then l
 - npctrack.c:1600 (AI_SEEKOBJ, set only by data) reads `FurnitureTypes[Leader[o]]`, past an
   initialised table: different bytes on the host, though only the sign is used.
 - npctrack.c:1801 `while(PathObject[PTH_Index] && PTH_Index < 8)` reads `PathObject[8]`
-  (`PathCounter[0]`, same in the port).
+  (`PathCounter[0]`), to no effect. The port tests the limit first.
+- `PTH_FindPath` reads `PTH_resist` for the squares past the area's edge: with y = 0 the row is 3FFh,
+  about 13 KB past the end of `ScratchBuf`. `PTH_Visit` refuses the square, so it has no effect. The
+  port reads nothing there (`PTH_RESIST`). Found in Savage Empire.
 - npctrack.c:2028 `for(npc = 2; npc < 0xbf; npc ++)`: NPC 0xbf never gets an hourly schedule, while
   `PTH_SearchPaths` covers it. Possible.
 - npctrack.c:1311-1313 sets `PassThroughParty` twice and can leave `AvoidHazards` at 1.
@@ -894,6 +899,12 @@ the area is built again. Other containers filled by AddInvObj (an egg's, a scrip
 container) do the same at other offsets. Harmless in what was seen (a tile drawn wrong for a while);
 any object up to BFFh reaches DS:50C3. The port reproduces DOS's byte (`md_dos_byte_at`,
 port/game/rpport.c), since its variables lie apart differently; a fix would charge NPCs only.
+Ordinary play does it too: a stack dropped into a bag (`CmdDrop`, session `drop`). What a container's
+number reaches, from the memory map: 100h-10Bh the pointers `SchedIndex`, `PathData`, `NPCFlag`;
+10Ch-20Bh `DEXTE`; 20Ch-20Fh the pointer `NPCMode`; 210h-84Fh `AreaTiles`; 850h-9DFh
+`ScreenScanlines`; 9E0h-9F1h `Party`; 9F2h-9F9h the pointers `Level`, `Schedule`; 9FAh-BFBh
+`SchedPointer`; BFCh-BFFh the pointer `ScratchBuf`. For the pointers the port drops the write, so
+there it differs from DOS, whose pointer is then off. No session reaches one.
 
 ### 5.5 Cross-file declarations
 

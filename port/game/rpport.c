@@ -100,7 +100,13 @@ unsigned char *md_rp_heap(uint32_t *len)
 		return 0;
 	}
 	if (n > cap) {
-		buf = (uint8_t *)realloc(buf, n);
+		uint8_t *p = (uint8_t *)realloc(buf, n);
+		if (!p) {                       /* no memory: said, and the dump goes without its heap */
+			fprintf(stderr, "md: no memory for the heap's dump (%lu bytes)\n", (unsigned long)n);
+			*len = 0;
+			return 0;
+		}
+		buf = p;
 		cap = n;
 	}
 	memcpy(buf, heapBlock, n);

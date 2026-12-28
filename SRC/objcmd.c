@@ -1095,7 +1095,7 @@ extern int16 SelectionIsDark;
 	int16 item, nextItem, found, x, y, objFrm, dist, w;
 	register int16 objTyp, actor;
 
-	STACK_JUNK_SET(found, 0);/*read before the first item sets it (CODE_REVIEW CR-027: the text only)*/
+	STACK_JUNK_SET(found, 1);/*read before the first item sets it (CODE_REVIEW CR-027): DOS's stack holds something, "you find , a knife and 5 rifle rounds."*/
 	caught = 0;
 	nextItem = -1;
 	actor = Party[Active];
