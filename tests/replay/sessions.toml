@@ -439,6 +439,24 @@ feed = 40
 setup = "teleport 230 489 0; place 0x98 230 488 0 0 0x80 5; place 0x98 232 489 0 0 0 1; place 0xb5 228 489 0 0 0 1; place 0xb5 229 489 0 0 0 5; place 0x1a5 230 492 0 0 0 1"
 keys = "space space space space up right right right left left left left right down down down down ctrl+s y"
 
+# Enter on things in the inventory: a blob of oxium (chewed), a berry (eaten) and a cable spool
+# (it wants pliers), which DOS says can't be readied; a hatchet, readied as before
+[click-use]
+enhance = "click-use"
+feed = 40
+setup = "teleport 230 489 0; give avatar 0x83 3; give avatar 0x4b 5; give avatar 0xc7; give avatar 0xeb 2; give avatar 0x31"
+keys = "space space space space f1 tab right enter space tab right enter space tab right enter space space tab down left left enter space space ctrl+s y"
+
+# A gun without rounds (fix MD-009, archer-ammo; U6 CR-013, SE-007): Spector in RANGE mode with an
+# unloaded rifle, Nellie in ASSAULT with an unloaded revolver and a hatchet; an egg hatches three
+# jumping beans (0x181) as the party steps west. In DOS both pick the gun and do nothing. With the
+# fix Nellie uses the hatchet, and "Spector has no ranged weapons!"
+[archer-ammo]
+fix = "archer-ammo"
+feed = 40
+setup = "teleport 1016 315 0; npc 2 commode 4; npc 3 commode 8; give spector 0x2c 1 0 0 equip; give Nellie_Bly 0x2a 1 0 0 equip; give Nellie_Bly 0x31 1 0 0 equip; place 0x1d2 1016 325 0 100 2; put 0x181 3 8"
+keys = "space space space space left space space space b space space space space space space space space space space space space space space space space space space space space space ctrl+s y"
+
 # Drop (CmdDrop, AskHowMany, CanPlaceObjAt, CanPutInContainer): ice into the empty bucket (first,
 # before a pass melts it); 5 rounds of 20 on the ground, the other 15 (Enter: all) into a
 # backpack; the hatchet on Spector's square ("That is not possible."), then into the canal, lost;

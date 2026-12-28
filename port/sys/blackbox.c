@@ -11,7 +11,8 @@
  * asks for GAME.EXE after another has run, the port starts again with --game (bb_restart_game),
  * which is also how a replay starts it.
  *
- * To replay one: a home whose SAVEGAME is the recording's stage/, then
+ * To replay one: --replay NAME, or the settings screen's Replay tab (session.c). By hand, in a home
+ * whose SAVEGAME is the recording's stage/, with the dumps:
  *   PORT --home HOME --dos-replay recordings/NAME/RECORD.OUT [--game-arg A ...] (args.txt's) */
 #include "blackbox.h"
 #include "cartographer.h"
@@ -102,30 +103,89 @@ static void prune(void)
 	free(l.names);
 }
 
+const char *bb_home(void) { return home; }
+
+/* the recordings, newest first, in L (its names freed by the caller) */
+static void list_recordings(struct reclist *l, char *dir, size_t size)
+{
+	memset(l, 0, sizeof *l);
+	hostfs_join(dir, size, home, "recordings");
+	hostfs_list(dir, add_rec, l);
+	if (l->n)
+		qsort(l->names, (size_t)l->n, sizeof l->names[0], cmp_desc);
+}
+
+int bb_list(char names[][64], int max)
+{
+	struct reclist l;
+	char dir[1100], p[1300];
+	int i, n = 0;
+	list_recordings(&l, dir, sizeof dir);
+	for (i = 0; i < l.n && n < max; i++) {
+		if (active && !strcmp(l.names[i], rec_name))
+			continue;
+		snprintf(p, sizeof p, "%s/%s/RECORD.OUT", dir, l.names[i]);
+		if (hostfs_exists(p))
+			snprintf(names[n++], 64, "%s", l.names[i]);
+	}
+	free(l.names);
+	return n;
+}
+
+/* ---- the journey of the whole playthrough, for Ultima Cartographer ---- */
+/* one log's lines added to OUT: its header only when OUT has none yet, and no last line that a
+ * crash cut short. OUT 0: nothing is written. 1 if a new game begins in it */
+static int join_log(const char *path, FILE *out, int *lines)
+{
+	char s[512];
+	int fresh = 0, first = 1;
+	FILE *f = fopen(path, "rb");
+	if (!f)
+		return 0;
+	for (; fgets(s, sizeof s, f); first = 0) {
+		if (!strchr(s, '\n'))
+			break;
+		if (!first && strstr(s, ",\"new\","))
+			fresh = 1;
+		if (out && (!first || !*lines)) {
+			fputs(s, out);
+			++*lines;
+		}
+	}
+	fclose(f);
+	return fresh;
+}
+
 int bb_open_map(void)
 {
 	struct reclist l;
-	char dir[1100], log[1200], page[1200];
-	int i;
-	memset(&l, 0, sizeof l);
-	log[0] = 0;
-	if (bb_journey_dir())
-		snprintf(log, sizeof log, "%s/" JOURNEY_FILE, rec_dir);
-	if (!log[0] || !hostfs_exists(log)) {
-		log[0] = 0;
-		hostfs_join(dir, sizeof dir, home, "recordings");
-		hostfs_list(dir, add_rec, &l);
-		if (l.n)
-			qsort(l.names, (size_t)l.n, sizeof l.names[0], cmp_desc);
-		for (i = 0; i < l.n && !log[0]; i++) {
-			snprintf(log, sizeof log, "%s/%s/" JOURNEY_FILE, dir, l.names[i]);
-			if (!hostfs_exists(log))
-				log[0] = 0;
-		}
-		free(l.names);
-	}
+	char dir[1100], p[1300], joined[1100], page[1100];
+	int i, oldest = -1, lines = 0, r;
+	FILE *out;
 	hostfs_join(page, sizeof page, home, "cartographer.html");
-	return cartographer_open("md", log[0] ? log : 0, page);
+	hostfs_join(joined, sizeof joined, home, "cartographer.jsonl");
+	list_recordings(&l, dir, sizeof dir);
+	/* back to the session where the game began, or the first there is */
+	for (i = 0; i < l.n; i++) {
+		snprintf(p, sizeof p, "%s/%s/" JOURNEY_FILE, dir, l.names[i]);
+		if (!hostfs_exists(p))
+			continue;
+		oldest = i;
+		if (join_log(p, 0, &lines))
+			break;
+	}
+	if (oldest >= 0 && (out = fopen(joined, "wb")) != 0) {
+		for (i = oldest; i >= 0; i--) {
+			snprintf(p, sizeof p, "%s/%s/" JOURNEY_FILE, dir, l.names[i]);
+			join_log(p, out, &lines);
+		}
+		fclose(out);
+	}
+	free(l.names);
+	r = cartographer_open("md", lines ? joined : 0, page);
+	if (oldest >= 0)
+		remove(joined);		/* the page holds it */
+	return r;
 }
 
 /* the entry name in dir, matched without case */
@@ -282,15 +342,40 @@ void bb_restart_game(int argc, char **argv)
 			i++;	/* and its value */
 			continue;
 		}
+		if (i > 0 && (!strcmp(self_argv[i], "--game") || !strcmp(self_argv[i], "--restarted")))
+			continue;
 		args[n++] = self_argv[i];
 	}
 	args[n++] = "--game";
+	args[n++] = "--restarted";
 	for (i = 1; i < argc && argv[i] && n < 62; i++) {
 		args[n++] = "--game-arg";
 		args[n++] = argv[i];
 	}
 	args[n] = 0;
 	plat_log("the port starts again to record GAME.EXE");
+	plat_shutdown();
+	exec_self(args);
+	exit(1);
+}
+
+void bb_restart(const char *opt, const char *val)
+{
+	static char *args[12];
+	int n = 0, i;
+	args[n++] = self_argv[0];
+	args[n++] = "--home";
+	args[n++] = home;
+	for (i = 1; i < self_argc && n < 6; i++)	/* a test's window and sound */
+		if (!strcmp(self_argv[i], "--hidden") || !strcmp(self_argv[i], "--no-audio"))
+			args[n++] = self_argv[i];
+	args[n++] = "--restarted";
+	if (opt)
+		args[n++] = (char *)opt;
+	if (val)
+		args[n++] = (char *)val;
+	args[n] = 0;
+	plat_log("the port starts again: %s %s", opt ? opt : "a new game", val ? val : "");
 	plat_shutdown();
 	exec_self(args);
 	exit(1);

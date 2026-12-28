@@ -1948,6 +1948,48 @@ extern COMBAT_FireM60(int16, int16, int16, int16);
 	return 1;
 }
 
+#ifndef __TURBOC__
+/*fix (MD-009), as Ultima VI's CR-013: whether att_objNum's readied weapon weap has what
+  __TryHit asks for to fire it (its tests, in its order). __PickWeapon and
+  COMBAT_PickRangedWeapon choose a gun without rounds or an empty sprayer all the same;
+  __TryHit then does nothing, and the actor did nothing turn after turn. The bow is not
+  here: __TryHit fires an A.I. actor's without arrows. Its own search of the direct contents:
+  FindInvType's place is also the callers' NextInv's*/
+static int EnhHolds(int16 owner, int16 typ) {
+	extern int16 Link[];
+	int16 i;
+
+	for(i = Link[owner]; i >= 0 && GetCoordUse(i) != 0; i = Link[i])
+		if(*(int16 *)&ObjPos[i] == owner && GetType(i) == typ)
+			return 1;
+	return 0;
+}
+
+static int EnhCanFire(int16 att_objNum, int16 weap) {
+	int16 typ, qual, quan;
+
+	typ = GetType(weap);
+	qual = GetQual(weap);
+	switch(typ) {
+		case 0x2f: return EnhHolds(att_objNum, 0x3f);
+		case 0x29:
+		case 0x2a: return EnhHolds(att_objNum, 0x39);
+		case 0x2e: return EnhHolds(att_objNum, 0x3c);
+		case 0x2c: return EnhHolds(att_objNum, 0x3b);
+		case 0x2b: return EnhHolds(att_objNum, 0x3a);
+		case 0x81:
+		case 0x105: return GetQuan(weap) != 0;
+		case 0x2d:/*one shot (quality 0, 1), the spray (0, 2)*/
+			return (qual < 2 && EnhHolds(att_objNum, 0x3b)) || (qual != 1 && EnhHolds(att_objNum, 0x3a));
+		case 0xf0:
+		case 0xf1:
+			quan = GetQuan(weap);
+			return quan != 0 && (qual < 2 || quan >= 4);
+	}
+	return 1;
+}
+#endif
+
 /*the most damaging of the weapons att holds that reach opp (att itself:
   bare hands, if none). The 0x81/0x105 with a quality only against an
   invisible opponent, without one only against IsPlantType's types or
@@ -1996,6 +2038,10 @@ extern COMBAT_FireM60(int16, int16, int16, int16);
 		} else if(isSprayer) {
 			SetQual(invObj, 0);
 		}
+#ifndef __TURBOC__
+		if(MD_FIX(FIX_ARCHER_AMMO) && !EnhCanFire(att_objNum, invObj))
+			continue;
+#endif
 		damage = GetDamagePoints(invObj);
 		if(damage > bestDamage) {
 			bestDamage = damage;
@@ -2136,6 +2182,12 @@ extern COMBAT_FireM60(int16, int16, int16, int16);
 			i = NextInv();
 			continue;
 		}
+#ifndef __TURBOC__
+		if(MD_FIX(FIX_ARCHER_AMMO) && !EnhCanFire(att_objNum, i)) {
+			i = NextInv();
+			continue;
+		}
+#endif
 		if(maxRange < range) {
 			if((wrange = GetWeaponRange(i)) > maxRange) {
 				maxRange = wrange;

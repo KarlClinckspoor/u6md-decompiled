@@ -2,7 +2,7 @@
  * It finds the game, sets up the files and replay.c's mode, opens the window and runs GAME.EXE's
  * own main (renamed game_main by compat.h).
  *
- *   md [--data DIR] [--home DIR] [--record DIR] [--dos-replay FILE] [--hidden] [--scale N]
+ *   md [--data DIR] [--home DIR] [--record DIR] [--dos-replay FILE] [--replay NAME] [--hidden] [--scale N]
  *      [--fullscreen] [--no-aspect] [--no-integer] [--no-audio] [--screenshot FILE] [--run-ms N]
  *      [--keys SCRIPT] [--cpuspeed N] [--game] [--game-args ARGS] [--game-arg ARG] [--date DATE]
  *      [--no-recording] [--recording] [--journey FILE] [--help]
@@ -24,6 +24,7 @@
 #include "video.h"
 #include "blackbox.h"
 #include "jrnfile.h"
+#include "session.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -37,6 +38,7 @@ int game_main(int argc, char **argv);
 void md_rp_set_off(void);
 void md_rp_set_record(const char *dir);
 void md_rp_set_replay(const char *file, const char *out_dir);
+void md_rp_set_watch(const char *file, const char *out_dir);
 void md_rp_set_blackbox(const char *file);
 
 static uint8_t font[2048];
@@ -248,6 +250,7 @@ void port_exit(int code)
 	video_pump();	/* the frames up to the end */
 	video_close();
 	plat_shutdown();
+	session_end();
 	exit(code);
 }
 
@@ -353,6 +356,9 @@ static void usage(void)
 		"  --record DIR        record this session into DIR, with the dumps; F9 ends it (tests)\n"
 		"  --dos-replay FILE   replay a RECORD.OUT (of the replay DOS build, or the port's) from the\n"
 		"                      saved game in --home, writing STATE.OUT there (tests)\n"
+		"  --replay NAME       watch a recording: a folder of recordings/ in the home folder, or a\n"
+		"                      path (also the settings screen's Replay tab); your own saved game\n"
+		"                      is not touched\n"
 		"  --no-recording      no black box recording this time (each GAME.EXE session goes\n"
 		"                      to recordings/ in the home folder, all kept, or the newest\n"
 		"                      five with the Hero's journey off)\n"
@@ -364,8 +370,8 @@ static void usage(void)
 		"  --video FILE        the session as a video (ffmpeg, or MD_FFMPEG), at the game's pace\n"
 		"  --run-ms N          end the session after N ms (tests)\n"
 		"  --keys SCRIPT       type keys at given times (tests): \"1500:up 2000:a\"\n"
-		"  --speed N           with --dos-replay: 1, 2, 4, 8 times the game's pace, or 0 (default)\n"
-		"                      for as fast as possible\n"
+		"  --speed N           of a replay: 1, 2, 4, 8 times the game's pace, or 0 for as fast as\n"
+		"                      possible (--replay starts at 1, --dos-replay at 0)\n"
 		"  --cpuspeed N        CpuSpeed, the delay loop's calibration (tests: DOS's under DOSBox-X)\n"
 		"  --fixes LIST        fix the original game's faults: all, none, or names (--fixes list);\n"
 		"                      off by default (fixes= in mdport.cfg, or the settings screen)\n"
@@ -392,9 +398,26 @@ static void usage(void)
 static void pump_hook_chain(void);
 static void overlay_idle(void);
 
+/* whether the saved game has a character: AvatarPortrait, in the state at OBJLIST's end. Without
+ * one GAME.EXE only sends the player to MARTIAN.EXE (main.c) */
+static int has_character(void)
+{
+	int16_t h;
+	uint32_t pos;
+	uint16_t got = 0;
+	uint8_t portrait = 0;
+	if (dosfs_open("SAVEGAME\\OBJLIST", 0, &h) != 0)
+		return 0;
+	if (dosfs_seek(h, 0, 0x1D28, &pos) == 0)
+		dosfs_read(h, &portrait, 1, &got);
+	dosfs_close(h);
+	return got == 1 && portrait != 0;
+}
+
 int main(int argc, char **argv)
 {
-	const char *data = 0, *home = 0, *record = 0, *dos_replay = 0;
+	const char *data = 0, *home = 0, *record = 0, *dos_replay = 0, *watch = 0;
+	int restarted = 0;
 	int audio = 1, i;
 	int scale = 0, fullscreen = -1, aspect = -1, integer = -1;
 	PlatConfig cfg;
@@ -412,6 +435,8 @@ int main(int argc, char **argv)
 		else if (!strcmp(a, "--home")) home = ARG;
 		else if (!strcmp(a, "--record")) record = ARG;
 		else if (!strcmp(a, "--dos-replay")) dos_replay = ARG;
+		else if (!strcmp(a, "--replay")) watch = ARG;
+		else if (!strcmp(a, "--restarted")) restarted = 1;	/* the port's own (blackbox.c) */
 		else if (!strcmp(a, "--hidden")) hidden = 1;
 		else if (!strcmp(a, "--screenshot")) screenshot_path = ARG;
 		else if (!strcmp(a, "--video")) video_path = ARG;
@@ -470,12 +495,22 @@ int main(int argc, char **argv)
 	hostfs_mkdirs(game_home);
 	settings_load(game_home);
 	/* the black box: the player's sessions, not the tests' or a replay's */
-	bb_init(!record && !dos_replay && (recording == 1 || (!test_run && (recording < 0 ? settings.recording : recording))),
+	bb_init(!record && !dos_replay && !watch && (recording == 1 || (!test_run && (recording < 0 ? settings.recording : recording))),
 		game_home, argc, argv, md_rp_set_blackbox);
 	{
 		char logp[1100];
 		hostfs_join(logp, sizeof logp, game_home, "mdport.log");
 		plat_log_to(logp);
+	}
+	if (watch) {	/* a replay like --dos-replay's, in a temporary home, without the dumps */
+		const char *temp, **args;
+		int n;
+		dos_replay = session_begin_replay(watch, &temp, &args, &n);
+		if (!dos_replay)
+			return 2;
+		snprintf(game_home, sizeof game_home, "%s", temp);
+		for (i = 0; i < n && n_game_arg < 6; i++)
+			game_arg[n_game_arg++] = args[i];
 	}
 	memset(&cfg, 0, sizeof cfg);
 	cfg.scale = scale ? scale : settings.scale;
@@ -488,6 +523,7 @@ int main(int argc, char **argv)
 	cfg.title = "Martian Dreams";
 	if (plat_init(&cfg) != 0)
 		return 1;
+	session_set_config(&cfg, !video_path);	/* (a video has the music at its full volume) */
 
 	game = find_game(data);
 #ifdef _WIN32
@@ -558,25 +594,33 @@ int main(int argc, char **argv)
 	plat_set_pump_hook(pump_hook_chain);
 	overlay_set_idle_hook(overlay_idle);
 
-	if (dos_replay)
+	if (settings.settings_at_start && !restarted && !dos_replay && !record && !test_run)
+		overlay_run_modal();
+
+	if (watch)
+		md_rp_set_watch(dos_replay, game_home);
+	else if (dos_replay)
 		md_rp_set_replay(dos_replay, game_home);
 	else if (record)
 		md_rp_set_record(record);
 	osi_set_replay(dos_replay != 0);
 	if (dos_replay)
-		osi_set_replay_speed(speed >= 0 ? speed : 0);
+		osi_set_replay_speed(speed >= 0 ? speed : watch ? 1 : 0);
 	dos_set_exec_handler(on_exec);
 	dos_exit_hook = port_exit;
 	if (video_path && video_open(video_path) != 0)
 		exit(1);
 
 	/* The first program: MARTIAN.EXE, as in DOS (the title, the introduction, the menu, character
-	 * creation; it runs GAME.EXE), or with --game, and always for a recording or a replay, GAME.EXE.
+	 * creation; it runs GAME.EXE), or with --game, with "Main menu at start" off when there is a
+	 * character, and always for a recording or a replay, GAME.EXE.
 	 * Its command line: none (CONFIG.MD then picks the cards: VGA, the mouse, AdLib, whose driver
 	 * is runtime/wou/strax.c), or --game-args, split at its spaces as DOS splits a command line (a
 	 * replay's: the DOS recording's, rp.py's args.txt; N, no music card; MARTIAN.EXE's: X, no
 	 * introduction) */
 	session_only_game = dos_replay || record;
+	if (!settings.start_menu && !test_run && has_character())
+		start_game = 1;
 	next_prog = start_game || session_only_game ? PROG_GAME : PROG_MARTIAN;
 	snprintf(next_args[0], sizeof next_args[0], "%s", next_prog == PROG_GAME ? "GAME.EXE" : "MARTIAN.EXE");
 	next_argv[0] = next_args[0];
@@ -633,29 +677,11 @@ int main(int argc, char **argv)
 	return 0;
 }
 
-/* what the settings screen asks of the session (runtime/ui/overlay.h): the black box's state; no
- * recordings to list or play from it yet */
-int session_is_replaying(void) { return osi_replaying(); }
-int session_is_recording(void) { return bb_recording(); }
-const char *session_status(void)
+/* "Take over" (session.c): the game is the player's from here, and may run MARTIAN.EXE */
+void session_left_replay(void)
 {
-	static char buf[64];
-	if (osi_replaying())
-		return "Replaying a recording";
-	if (bb_recording()) {
-		snprintf(buf, sizeof buf, "Recording %.20s", bb_name());
-		return buf;
-	}
-	return "Not recording";
+	session_only_game = 0;
 }
-int session_recordings(char names[][64], int max) { (void)names; (void)max; return 0; }
-void session_play_recording(const char *name) { (void)name; }
-void session_take_over(void) {}
-int session_replay_speed(void) { return osi_replay_speed(); }
-void session_set_replay_speed(int speed) { osi_set_replay_speed(speed); }
-void session_apply_settings(void) {}
-int session_can_start_new_game(void) { return 0; }
-void session_new_game(void) {}
 
 /* the overlay's pump hook runs first, then the timer's interrupt (the music, runtime/wou/pit.c), then
  * the test options */

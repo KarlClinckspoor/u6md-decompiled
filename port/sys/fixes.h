@@ -15,6 +15,7 @@ enum {
 	FIX_SHOP_WRAP,          /* MD-006 (CR-007): talk numbers saturate, objects in amounts <= 255 */
 	FIX_DREAM_DATE,         /* MD-007 (CR-017): the cliff dream sets the wake date */
 	FIX_FULL_OBJECT_TABLE,  /* MD-008 (CR-019, SE-008): what does not fit the table stays in its file */
+	FIX_ARCHER_AMMO,        /* MD-009 (U6 CR-013, SE-007): no gun without rounds is picked for a turn */
 	FIX_COUNT,
 	/* the enhancements (--enhance): what the original does by design, done otherwise. Ultima VI's
 	 * names. A recording keeps the names it was played with: never change what one does */
@@ -23,6 +24,7 @@ enum {
 	ENH_GROUPED_FINDS,      /* a search names identical things once, with their count */
 	ENH_GET_TO_BAG,         /* Get fills the bag open in the inventory view */
 	ENH_BUMP_DOORS,         /* walking into a closed gate opens it */
+	ENH_CLICK_USE,          /* a thing that cannot be readied is used when it is clicked */
 	FLAG_COUNT
 };
 #endif

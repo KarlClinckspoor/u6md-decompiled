@@ -44,6 +44,15 @@ static FILE *out, *against;
 static char out_name[1200], header[200];
 static int begun, differs, ended;       /* ended: the replay is past the recording's log */
 static int waking;                      /* from JRN_WAKING to JRN_WAKE */
+static const char *name_of(int event)
+{
+	/* a new game's first session: character creation leaves the calendar at this minute, and a
+	 * saved game's is later. "Open in Cartographer" joins the sessions back to it */
+	if (event == JRN_START && Date_Y == 1895 && Date_M == 1 && Date_D == 6 && Time_H == 8 && Time_M == 0)
+		return "new";
+	return names[event];
+}
+
 static unsigned long turn, entries;     /* entries: those checked against it */
 
 /* WRITE: the log to make, or 0. AGAINST: the log of the recording being replayed, or 0.
@@ -133,7 +142,7 @@ void md_journey(int event)
 		y = MapY;
 		z = MapZ;
 	}
-	snprintf(s, sizeof s, "[%lu,\"%s\",%d,%d,%d,\"%04u-%02u-%02u %02u:%02u\",%d,%d,%lu]\n", turn, names[event],
+	snprintf(s, sizeof s, "[%lu,\"%s\",%d,%d,%d,\"%04u-%02u-%02u %02u:%02u\",%d,%d,%lu]\n", turn, name_of(event),
 		x, y, z, (unsigned)Date_Y, (unsigned)Date_M, (unsigned)Date_D,
 		(unsigned)Time_H, (unsigned)Time_M, (int)GetType(o), (int)PartySize, (unsigned long)wou_rand_seed());
 	put_line(s);
@@ -142,6 +151,9 @@ void md_journey(int event)
 		 * replay plays that turn out, up to the first key the recording does not have */
 		if (!fgets(rec, sizeof rec, against))
 			ended = 1;
+		else if (event == JRN_START && !strncmp(rec, "[0,\"start\",", 11) && !strncmp(s, "[0,\"new\",", 9) &&
+				!strcmp(rec + 11, s + 9))
+			entries++;	/* logged before "new" was told from "start" */
 		else if (strcmp(rec, s)) {
 			differs = 1;
 			plat_log("journey: THE REPLAY DIFFERS from its recording at turn %lu\n  recorded %s  replayed %s",

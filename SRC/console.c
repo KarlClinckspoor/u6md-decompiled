@@ -1819,6 +1819,24 @@ once since Selection is already filled*/
 				}
 			break;
 			case 0xa7:/*Ready*/
+#ifndef __TURBOC__
+				/*enhancement click-use: a thing with no slot ("Can't be readied!") but a use goes to
+				  the Use command, as if U had been pressed and it chosen (Selection is it already).
+				  Only when GameLoop asks for the player's command (it alone sets AllowMouseMov)*/
+				if(MD_FIX(ENH_CLICK_USE) && AllowMouseMov) {
+					extern int16 EnhHasUse(int16);
+
+					if(STAT_GetEquipSlot(SelectionObj) == -1 && EnhHasUse(SelectionObj)) {
+						DrawSlotCursor(0);
+						FreeAimMode = 0;
+						SelectMode = 0;
+						ch = 0x87;
+						PendingSelect = 1;
+						endLoop = 1;
+						break;
+					}
+				}
+#endif
 				STAT_Ready();
 				DrawSlotCursor(1);
 			break;

@@ -52,20 +52,32 @@ the usual GOG folders on Windows.
   provides it, as a DOS machine with EMS does.
 - **Saving and loading** are the game's own: Ctrl+S saves (it asks first). Quitting or closing
   the window does not save.
-- **F11**: the settings screen. The game is paused while it is open.
-  - Display: fullscreen (also Alt+Enter), window scale, 4:3 aspect, whole-number scaling.
-  - Sound: the sound effects and their volume; the music and its volume.
-  - Game: the game folder, recording on/off, the Hero's journey on/off (below), the main menu at start.
-  - Fixes: each fix on or off (below).
-
-  To start over, use the main menu's character creation, as in DOS.
+- **F11**: the settings screen, in the title and the menu too. The game is paused while it is open.
+  - Display: fullscreen (also Alt+Enter), window scale, 4:3 aspect, whole-number scaling, at once.
+  - Sound: the sound effects and their volume; the music and its volume, at once.
+  - Game: the game folder; recording on/off and the Hero's journey on/off (below); Open in
+    Cartographer (below); the main menu at start, and this screen at start; New game.
+  - Replay: the ten newest recordings, to watch (below).
+  - Fixes and Enhance: each fix and each enhancement on or off (below), from the next start.
+- **New game** (F11's Game tab) starts over from the title with the game folder's own saved game, as
+  installed: a new character, if it has none. Yours is kept in `backups/SAVEGAME-DATE/` in the home
+  folder; to go back to it, put it back as `SAVEGAME`.
 
 ## Recordings and the Hero's journey
 
 Every session of `GAME.EXE` is recorded (unless "Record sessions" is off, or `--no-recording`):
 `recordings/YYYYMMDD-HHMMSS/` in the home folder holds `RECORD.OUT` (the inputs), `stage/` (the saved
-game it started from) and `args.txt`. To replay one, start from a home whose `SAVEGAME` is a copy of
-its `stage/`:
+game it started from) and `args.txt`.
+
+To watch one, choose it in the settings screen's Replay tab, or start with `--replay NAME` (or a
+recording's folder). It plays at the game's pace; the tab, or `--speed`, sets 2, 4 or 8 times that,
+or as fast as possible. It runs in a temporary copy, with the fixes and enhancements it was played
+with, so your own saved game is not touched, and the port exits at its end. "Take over" in the
+Replay tab stops it, and you play on from that moment; what you then save goes to
+`backups/SAVEGAME-takeover-DATE/` when you leave.
+
+For tests, a replay in a home whose `SAVEGAME` is a copy of the recording's `stage/`, with the state
+dumps:
 
     md --home HOME --dos-replay recordings/NAME/RECORD.OUT --hidden
 
@@ -78,9 +90,10 @@ and the build (a hash of the program); each other line is one entry:
     {"journey":1,"game":"md","build":"...","fields":["turn","event","x","y","z","time","type","party","rng"]}
     [118,"turn",413,632,0,"1895-01-13 07:18",343,4,2882339]
 
-- `event`: `turn` (a turn ended), `start`, `save`, `restore`, `teleport` and `level` (the new
-  place, after a teleport or an entrance), `dream` (the dreamer's first place in a dream), `wake`
-  (the party's place again), `death` (the party is overcome), `resurrect`, `ending`.
+- `event`: `turn` (a turn ended), `start`, `new` (a `start` at a new game's first minute), `save`,
+  `restore`, `teleport` and `level` (the new place, after a teleport or an entrance), `dream` (the
+  dreamer's first place in a dream), `wake` (the party's place again), `death` (the party is
+  overcome), `resurrect`, `ending`.
 - `x`, `y`, `z`: in a dream the dreamer's place; in combat the Avatar's; otherwise that of the
   member the player leads with. Levels 2 and 3 are the dreams. `type`: that object's type.
 - `time`: the game's date, months of 28 days. `party`: how many are in it (in a dream too, where
@@ -99,9 +112,9 @@ What differs from Ultima VI's log, because the game does:
 
 "Open in Cartographer" (the settings screen's Game tab) opens
 [Ultima Cartographer](https://karlclinckspoor.github.io/UltimaCartographer/) in the browser on this
-game's map, with the log of the session being played, or before one has begun, of the last that has
-one. The port writes a small page, `cartographer.html` in the home folder, which packs the log into
-the address after its `#`, a part browsers do not send to the server: the log stays on this
+game's map, with the journey of the whole playthrough: the logs of every session since the last new
+game, the one being played included. (Logs from before `new` was told apart are all joined.) The port
+writes a small page, `cartographer.html` in the home folder, which packs the log into the address after its `#`, a part browsers do not send to the server: the log stays on this
 computer. (`runtime/ui/cartographer.c`; the site's side is its `docs/journey.md`, "A log in a link".)
 A log too long for an address, over about 100,000 turns, is to be opened on the site by hand. A browser
 that may not read the home folder (a snap's, when that folder is a hidden one) cannot show the page.
@@ -121,7 +134,7 @@ its replay.
 
 ## Fixes of the original's faults
 
-The port can fix eight faults of the original game. They are **off by default**, and off the port
+The port can fix nine faults of the original game. They are **off by default**, and off the port
 plays exactly as DOS does. Turn them on in the settings screen's Fixes tab (F11), with
 `--fixes all` or `--fixes NAME,NAME`, or with `fixes=` in `mdport.cfg`; `md --fixes list` lists
 them. The choice applies from the next start.
@@ -136,12 +149,13 @@ them. The choice applies from the next start.
 | `shop-wrap` | Numbers in conversations wrap at 16 bits: huge prices become small ones, and counts above 255 go wrong. |
 | `dream-date` | Waking from the cliff dream sets the calendar back to an old date, or to 0/0/0. |
 | `full-object-table` | Objects are lost for good when an area loads with the object table full. |
+| `archer-ammo` | Companions and foes choose a gun they have no rounds for, and do nothing turn after turn. |
 
 What each one does, how it is built and how it is tested: [FIXES.md](FIXES.md).
 
 ## Enhancements
 
-Five changes to how the original plays, also **off by default**, in the settings screen's Enhance
+Six changes to how the original plays, also **off by default**, in the settings screen's Enhance
 tab, with `--enhance all` or `--enhance NAME,NAME`, or with `enhance=` in `mdport.cfg`:
 
 | Name | What it does |
@@ -151,6 +165,7 @@ tab, with `--enhance all` or `--enhance NAME,NAME`, or with `enhance=` in `mdpor
 | `grouped-finds` | A search names identical things once, with their count: "knives (2x)". |
 | `get-to-bag` | Get fills the bag that is open in the inventory view. |
 | `bump-doors` | Walking into a closed door, gate or hatch opens it, if it opens by hand. |
+| `click-use` | Clicking a thing in the inventory that can't be readied uses it, if it has a use: a berry is eaten. |
 
 ## Options
 
@@ -159,6 +174,7 @@ tab, with `--enhance all` or `--enhance NAME,NAME`, or with `enhance=` in `mdpor
     --game              start with GAME.EXE (a saved game with a character), not MARTIAN.EXE
     --fixes LIST        fix the original's faults: all, none, or names (--fixes list); off by default
     --enhance LIST      the enhancements: all, none, or names (--enhance list); off by default
+    --replay NAME       watch a recording; --speed N: 1, 2, 4, 8, or 0 for as fast as possible
     --scale N, --fullscreen, --no-aspect, --no-integer, --no-audio
     --screenshot FILE   write the screen as a BMP when the game ends
     --video FILE        the session as a video with its music (needs ffmpeg, or MD_FFMPEG)
@@ -188,7 +204,7 @@ MSVC's own compiler does not take the game's C89; MinGW and clang do. Cross-comp
 ## How it is checked
 
 The port is proved equal to the original DOS program, not just tested by playing:
-- **43 recorded sessions** of `GAME.EXE` were recorded in DOS: walking, talking, saving, looking,
+- **45 recorded sessions** of `GAME.EXE` were recorded in DOS: walking, talking, saving, looking,
   getting, dropping, moving and wearing things, dreams, combat
   with a rifle and the M60, traps, the power and the machinery, a jetter, resting with a level-up
   and the cold of the night, death and resurrection, the game over, the edges of the map, the

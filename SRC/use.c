@@ -604,6 +604,17 @@ extern UseOxygenatedAir(int16, int16, int16);
 		(*func)(objNum, on, to);
 }
 
+#ifndef __TURBOC__
+/*enhancement click-use: whether the Use command has anything for objNum's type (not "can't be used")*/
+int16 EnhHasUse(int16 objNum) {
+	int16 list[15], i;
+
+	for(i = 0; i < 15; i ++)
+		list[i] = -1;
+	return GetUseActions(GetType(objNum), list) != 0;
+}
+#endif
+
 /*the "use" command on SelectionObj*/
 /*C_2597_083C*/CmdUse() {
 	int16 type, dir, x;
