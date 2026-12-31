@@ -78,6 +78,13 @@ why = "the music player's musicStopped and musicFlags, set by its timer interrup
 
 [[replay.mask]]
 section = "BSS"
+lo = 0xB844
+hi = 0xB848
+scope = "always"
+why = "LoopVoice (sound.c, DS:EA76), a pointer to one of the 32 voices: the looping sound's, the last one free when it started, and the timer interrupt frees them. The slower build with coverage counters got another than DOS (session debug-sound). LoopSfx, the sound that loops, is checked"
+
+[[replay.mask]]
+section = "BSS"
 lo = 0xBE9E
 hi = 0xC018
 scope = "always"
