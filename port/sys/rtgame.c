@@ -24,4 +24,6 @@ const RtGame rt_game = {
 	.game_speed_help = "The game's own waits, in fights, shots and rests: 100% is DOS's pace. The music, the sounds and replays keep theirs.",
 	.map_limit_help = "Water, lights and people move once a frame. Off: as before, about 8 a second. 10 to 70: a steady pace.",
 	.version = PORT_VERSION,
+	.save_size = 0x1D55,                    /* OBJLIST as GAME_Save writes it, at least */
+	.save_mark = 0x1D28,                    /* and the byte that says there is a character */
 };

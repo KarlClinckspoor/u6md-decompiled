@@ -52,12 +52,22 @@ the usual GOG folders on Windows.
   provides it, as a DOS machine with EMS does.
 - **Saving and loading** are the game's own: Ctrl+S saves (it asks first). Quitting or closing
   the window does not save.
+- **Back to previous save** (F11's Game tab). The game writes a save file by file over the one before, so a
+  crash, a power cut or a full disk in the middle leaves files of two saves, in DOS too. Before each save
+  the port therefore copies the complete save that is there to `backups/last-save.tar` in the home folder.
+  There is one such copy: it is replaced only by another complete save, never by half of one. The row
+  shows when that save was made, and asks before it goes back. The port then starts again from it. What you
+  did since is lost, but the saved game it replaces is moved to `backups/SAVEGAME-DATE/`.
+  After a save that was cut short, the settings screen opens by itself on that row: at the next start, or
+  at once when the disk was full. Close it to play on with the saved game as it is; if you then save, the
+  copy also stays as `backups/last-save-DATE.tar`. By hand: any archive program opens the `.tar`; its
+  `SAVEGAME` folder goes in the home folder, in place of the one there.
 - **F11**: the settings screen, in the title and the menu too. The game is paused while it is open.
   - Display: fullscreen (also Alt+Enter), window scale, 4:3 aspect, whole-number scaling, at once; the
     port's version.
   - Sound: the sound effects and their volume; the music and its volume, at once.
   - Game: the game speed and the map animation limit (below); the game folder; recording on/off and the Hero's journey on/off (below); Open in
-    Cartographer (below); the main menu at start, and this screen at start; New game.
+    Cartographer (below); the main menu at start, and this screen at start; Back to previous save (above); New game.
   - Replay: the ten newest recordings, to watch (below).
   - Fixes and Enhance: each fix and each enhancement on or off (below), from the next start.
 - **New game** (F11's Game tab) starts over from the title with the game folder's own saved game, as

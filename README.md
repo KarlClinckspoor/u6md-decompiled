@@ -57,6 +57,15 @@ pip install capstone rapidfuzz
 Copying the GOG install folder's contents into `gamedata/` gives both `gamedata/MARTIAN/` and
 `gamedata/DOSBOX/`. The sources match the GOG release; other releases' executables may differ.
 
+## The native port
+
+On the `portable` branch the same sources also build a native port for Windows, Linux and macOS, with a
+settings screen (F11): see [docs/port/PORT.md](docs/port/PORT.md).
+
+**One save back.** The port keeps the last complete save before your newest one, in the home folder's
+`backups/last-save.tar`. F11, Game tab, "Back to previous save" returns to it. If the port or the PC stops
+in the middle of a save, the next start offers it by itself.
+
 ## Building
 
 From the repository root:

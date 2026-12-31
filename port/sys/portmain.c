@@ -19,6 +19,7 @@
 #include "plat.h"
 #include "hostfs.h"
 #include "overlay.h"
+#include "savekeep.h"
 #include "settings.h"
 #include "gfx/mcga.h"
 #include "video.h"
@@ -591,10 +592,13 @@ int main(int argc, char **argv)
 		plat_video_source(black, pal);
 		overlay_init(font);
 	}
+	if (!dos_replay && !record)
+		savekeep_open(game_home);
 	plat_set_pump_hook(pump_hook_chain);
 	overlay_set_idle_hook(overlay_idle);
 
-	if (settings.settings_at_start && !restarted && !dos_replay && !record && !test_run)
+	/* after a save that was cut short, the screen offers the one before */
+	if (((!hidden && overlay_show_backup()) || settings.settings_at_start) && !restarted && !dos_replay && !record && !test_run)
 		overlay_run_modal();
 
 	if (watch)
