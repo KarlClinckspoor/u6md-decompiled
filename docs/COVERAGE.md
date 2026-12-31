@@ -6,35 +6,35 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 
 | Part | Functions run | Lines run |
 |---|---|---|
-| GAME.EXE's sources (`SRC/`) | 441 of 621 (71%) | 8642 of 16084 (53%) |
+| GAME.EXE's sources (`SRC/`) | 596 of 632 (94%) | 13273 of 16276 (81%) |
 | MARTIAN.EXE's sources (`SRC_M/`) | 38 of 57 (66%) | 626 of 2444 (25%) |
-| the port's own C (`port/`) | 217 of 518 (41%) | 1766 of 10227 (17%) |
-| the shared runtime (`runtime/`) | 241 of 376 (64%) | 1836 of 3430 (53%) |
+| the port's own C (`port/`) | 223 of 537 (41%) | 1807 of 10456 (17%) |
+| the shared runtime (`runtime/`) | 247 of 384 (64%) | 1877 of 3509 (53%) |
 
 ## GAME.EXE's sources
 
 | File | Functions run | Lines run |
 |---|---|---|
-| `SRC/barge.c` | 8 of 15 (53%) | 102 of 183 (55%) |
+| `SRC/barge.c` | 15 of 15 (100%) | 168 of 183 (91%) |
 | `SRC/belt.c` | 2 of 2 (100%) | 54 of 81 (66%) |
-| `SRC/bridge.c` | 3 of 3 (100%) | 69 of 99 (69%) |
-| `SRC/canmove.c` | 3 of 3 (100%) | 137 of 200 (68%) |
-| `SRC/combat.c` | 45 of 63 (71%) | 803 of 1725 (46%) |
-| `SRC/console.c` | 35 of 41 (85%) | 793 of 1156 (68%) |
-| `SRC/cutscene.c` | 6 of 16 (37%) | 150 of 376 (39%) |
+| `SRC/bridge.c` | 3 of 3 (100%) | 83 of 99 (83%) |
+| `SRC/canmove.c` | 3 of 3 (100%) | 177 of 200 (88%) |
+| `SRC/combat.c` | 63 of 65 (96%) | 1439 of 1750 (82%) |
+| `SRC/console.c` | 37 of 41 (90%) | 859 of 1162 (73%) |
+| `SRC/cutscene.c` | 15 of 16 (93%) | 358 of 376 (95%) |
 | `SRC/disk.c` | 1 of 4 (25%) | 7 of 22 (31%) |
-| `SRC/dream.c` | 4 of 5 (80%) | 205 of 326 (62%) |
-| `SRC/dreamobj.c` | 1 of 9 (11%) | 4 of 235 (1%) |
-| `SRC/dreamstg.c` | 7 of 12 (58%) | 244 of 373 (65%) |
-| `SRC/egg.c` | 5 of 6 (83%) | 114 of 139 (82%) |
-| `SRC/gameloop.c` | 14 of 17 (82%) | 499 of 1048 (47%) |
-| `SRC/gfx.c` | 18 of 23 (78%) | 309 of 454 (68%) |
+| `SRC/dream.c` | 5 of 5 (100%) | 310 of 326 (95%) |
+| `SRC/dreamobj.c` | 9 of 9 (100%) | 192 of 235 (81%) |
+| `SRC/dreamstg.c` | 12 of 12 (100%) | 322 of 373 (86%) |
+| `SRC/egg.c` | 5 of 6 (83%) | 127 of 139 (91%) |
+| `SRC/gameloop.c` | 16 of 17 (94%) | 921 of 1045 (88%) |
+| `SRC/gfx.c` | 23 of 23 (100%) | 415 of 454 (91%) |
 | `SRC/jet.c` | 2 of 2 (100%) | 29 of 44 (65%) |
-| `SRC/lever.c` | 3 of 4 (75%) | 42 of 156 (26%) |
+| `SRC/lever.c` | 4 of 4 (100%) | 142 of 156 (91%) |
 | `SRC/LIB/emsmerge.c` | 1 of 1 (100%) | 13 of 16 (81%) |
 | `SRC/LIB/HEAP.C` | 7 of 9 (77%) | 93 of 165 (56%) |
 | `SRC/LIB/HEAPFREE.C` | 1 of 2 (50%) | 5 of 11 (45%) |
-| `SRC/LIB/LIBOPEN.C` | 2 of 2 (100%) | 34 of 41 (82%) |
+| `SRC/LIB/LIBOPEN.C` | 2 of 2 (100%) | 36 of 41 (87%) |
 | `SRC/LIB/LIBREAD.C` | 1 of 1 (100%) | 9 of 9 (100%) |
 | `SRC/LIB/LIBSEEK.C` | 1 of 1 (100%) | 12 of 17 (70%) |
 | `SRC/LIB/LIBSIZE.C` | 1 of 1 (100%) | 12 of 14 (85%) |
@@ -43,60 +43,45 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 | `SRC/LIB/LZCTYPE.C` | 1 of 1 (100%) | 20 of 27 (74%) |
 | `SRC/LIB/MEMORY.C` | 6 of 8 (75%) | 39 of 67 (58%) |
 | `SRC/main.c` | 10 of 12 (83%) | 219 of 324 (67%) |
-| `SRC/map.c` | 13 of 14 (92%) | 291 of 372 (78%) |
-| `SRC/music.c` | 29 of 34 (85%) | 442 of 584 (75%) |
-| `SRC/npctrack.c` | 29 of 40 (72%) | 586 of 1035 (56%) |
-| `SRC/objcmd.c` | 18 of 21 (85%) | 548 of 910 (60%) |
-| `SRC/object.c` | 64 of 68 (94%) | 1086 of 1288 (84%) |
-| `SRC/objtype.c` | 15 of 17 (88%) | 76 of 87 (87%) |
-| `SRC/power.c` | 3 of 3 (100%) | 46 of 56 (82%) |
-| `SRC/rest.c` | 4 of 4 (100%) | 140 of 206 (67%) |
-| `SRC/revive.c` | 0 of 1 (0%) | 0 of 34 (0%) |
-| `SRC/sound.c` | 15 of 19 (78%) | 175 of 280 (62%) |
-| `SRC/status.c` | 20 of 21 (95%) | 330 of 437 (75%) |
-| `SRC/talk.c` | 8 of 9 (88%) | 110 of 533 (20%) |
-| `SRC/talkdr.c` | 9 of 10 (90%) | 359 of 721 (49%) |
-| `SRC/typetest.c` | 3 of 4 (75%) | 9 of 12 (75%) |
-| `SRC/use.c` | 10 of 11 (90%) | 109 of 162 (67%) |
-| `SRC/useact1.c` | 2 of 28 (7%) | 34 of 628 (5%) |
-| `SRC/useact2.c` | 3 of 24 (12%) | 36 of 578 (6%) |
-| `SRC/useact3.c` | 2 of 24 (8%) | 33 of 591 (5%) |
-| `SRC/visible.c` | 4 of 4 (100%) | 158 of 177 (89%) |
+| `SRC/map.c` | 14 of 14 (100%) | 334 of 372 (89%) |
+| `SRC/music.c` | 30 of 34 (88%) | 452 of 584 (77%) |
+| `SRC/npctrack.c` | 36 of 40 (90%) | 828 of 1041 (79%) |
+| `SRC/objcmd.c` | 26 of 28 (92%) | 848 of 1049 (80%) |
+| `SRC/object.c` | 65 of 69 (94%) | 1154 of 1303 (88%) |
+| `SRC/objtype.c` | 17 of 17 (100%) | 82 of 87 (94%) |
+| `SRC/power.c` | 3 of 3 (100%) | 49 of 56 (87%) |
+| `SRC/rest.c` | 4 of 4 (100%) | 186 of 206 (90%) |
+| `SRC/revive.c` | 1 of 1 (100%) | 17 of 34 (50%) |
+| `SRC/sound.c` | 19 of 19 (100%) | 244 of 280 (87%) |
+| `SRC/status.c` | 20 of 21 (95%) | 348 of 437 (79%) |
+| `SRC/talk.c` | 9 of 9 (100%) | 350 of 533 (65%) |
+| `SRC/talkdr.c` | 9 of 10 (90%) | 415 of 721 (57%) |
+| `SRC/typetest.c` | 4 of 4 (100%) | 12 of 12 (100%) |
+| `SRC/use.c` | 12 of 12 (100%) | 139 of 166 (83%) |
+| `SRC/useact1.c` | 28 of 28 (100%) | 532 of 628 (84%) |
+| `SRC/useact2.c` | 24 of 24 (100%) | 483 of 578 (83%) |
+| `SRC/useact3.c` | 23 of 24 (95%) | 509 of 591 (86%) |
+| `SRC/visible.c` | 4 of 4 (100%) | 173 of 177 (97%) |
 
 ### Never run
 
-- `SRC/barge.c`: `BargeDumpOpen`, `BargeDumpNewLine`, `BargeDumpStr`, `BargeDumpInt`, `BargeDumpArray`, `BargeDump`, `BargePumps`
-- `SRC/combat.c`: `COMBAT_DirTo`, `ComputeLevel`, `COMBAT_Spray`, `COMBAT_NoPartyInLine`, `COMBAT_PickRangedWeapon`, `COMBAT_AI_Range`, `COMBAT_AI_Immobile`, `COMBAT_AI_ChaseCape`, `COMBAT_AI_HiddenInSand`, `COMBAT_AI_Tentacle`, `COMBAT_AI_Thief`, `COMBAT_WormBackUp`, `COMBAT_AI_Worm`, `COMBAT_AI_WormFlee`, `COMBAT_AI_MoveSouth`, `COMBAT_CanalWormGulp`, `COMBAT_Explode`, `COMBAT_RasputinThrow`
-- `SRC/console.c`: `DrawTile2OnBg`, `DrawSlotTile2`, `CON_PutStrAt`, `MouseInPartyView`, `MouseInPortraitView`, `mkMouseCommand`
-- `SRC/cutscene.c`: `Cutscene1`, `ShowMdMap`, `Cutscene5`, `Cutscene6`, `Cutscene7`, `Cutscene8`, `Cutscene9`, `Cutscene10`, `Cutscene12`, `Cutscene13`
+- `SRC/combat.c`: `ComputeLevel`, `COMBAT_CanalWormGulp`
+- `SRC/console.c`: `CON_PutStrAt`, `MouseInPartyView`, `MouseInPortraitView`, `mkMouseCommand`
+- `SRC/cutscene.c`: `Cutscene13`
 - `SRC/disk.c`: `DISK_NullCallback`, `DISK_Unused`, `DISK_full`
-- `SRC/dream.c`: `DreamReleaseNpc`
-- `SRC/dreamobj.c`: `DreamAnimFaster`, `DreamerPassesOut`, `DreamLastFoeKilled`, `DreamStepScore`, `AI_SeekSeed`, `BurnMoney`, `FireBurnAt`, `FireSpread`
-- `SRC/dreamstg.c`: `DreamEndStageA0`, `DreamStage25`, `DreamStage40`, `DreamStage44`, `DreamEndStage44`
 - `SRC/egg.c`: `EGG_GivePossessions`
-- `SRC/gameloop.c`: `TileDamage`, `ShrinkWormsbane`, `ReadDecNumber`
-- `SRC/gfx.c`: `Explosion`, `MissileSpray`, `ShakeScreen`, `peer_tile`, `PeerMap`
-- `SRC/lever.c`: `LeverObjects`
+- `SRC/gameloop.c`: `TileDamage`
 - `SRC/LIB/HEAP.C`: `HEAP_allocTop`, `HEAP_size`
 - `SRC/LIB/HEAPFREE.C`: `HEAP_totalFree`
 - `SRC/LIB/MEMORY.C`: `MEM_size`, `MEM_totalFree`
 - `SRC/main.c`: `InitError`, `FileErrorHandler`
-- `SRC/map.c`: `GoThroughEntrance`
-- `SRC/music.c`: `SetSoundParam`, `StopSound`, `StopAllSounds`, `WaitMusicFlags`, `SetMusicOn`
-- `SRC/npctrack.c`: `FindFurnitureHere`, `PTH_BuildPath`, `PTH_Visit`, `PTH_ReversePath`, `__DoOnPath`, `ApproachNearestMember`, `TalkToParty`, `PTH_AddObjResist`, `__ComputeResistance`, `NPC_BecomeObject`, `TalkWhenNear`
-- `SRC/objcmd.c`: `GetPartyObjOrVehicle`, `ResistStrVsStr`, `HasSupportAt`
-- `SRC/object.c`: `OBJ_MapObjAt`, `OBJ_NextOfTypeAt`, `AddObj`, `TransferObj`
-- `SRC/objtype.c`: `IsBurnableType`, `IsPlantType`
-- `SRC/revive.c`: `SPELL_ReviveNPC`
-- `SRC/sound.c`: `MUS_MachinerySfx`, `MUS_SplashSfx`, `MUS_PlayMelody`, `MUS_StopSfx`
+- `SRC/music.c`: `SetSoundParam`, `StopSound`, `WaitMusicFlags`, `SetMusicOn`
+- `SRC/npctrack.c`: `FindFurnitureHere`, `PTH_BuildPath`, `PTH_ReversePath`, `__DoOnPath`
+- `SRC/objcmd.c`: `GetPartyObjOrVehicle`, `ResistStrVsStr`
+- `SRC/object.c`: `OBJ_NextOfTypeAt`, `AddObj`, `TransferObj`, `HoldOrphan`
 - `SRC/status.c`: `STAT_ShowPortrait`
-- `SRC/talk.c`: `TALK_Event`
 - `SRC/talkdr.c`: `TALK_ResolveAddress`
-- `SRC/typetest.c`: `IsEarthenWallTile`
-- `SRC/use.c`: `ListRemove`
-- `SRC/useact1.c`: `UseRead`, `DirtLoadKind`, `LoadKindDirt`, `UseTakeAndReady`, `UseFastenSwitch`, `UseInstallDrill`, `UseFastenPanel`, `UseFixRail`, `UseOnCrate`, `UseOpenHatch`, `UseInstallHeartstone`, `UseOpenPod`, `UsePickBerries`, `UseWrongTool`, `SearchHole`, `UseUprootPlant`, `UseDigHole`, `UseLoadDirt`, `UseFillHole`, `UseMoveDirt`, `UseBury`, `UseDirtOnBelt`, `UseUnloadCart`, `UseGunSetting`, `UseRadium`, `UseRadiumOnMechMan`
-- `SRC/useact2.c`: `UseBilliards`, `UseOrgan`, `UseFixRollers`, `UseCannon`, `UseLoadCannon`, `PanelDreamMachine`, `PanelRubberSprayer`, `PanelRubyLenses`, `UseCabinetPanel`, `UseChargeSprayGun`, `UseSprayGun`, `UseInstallHeadgear`, `UseSextant`, `UseOxiumBin`, `UseHarvestSeed`, `UsePlantSeed`, `UseSpittoon`, `UseDreamstuffHoard`, `UseHealingElixir`, `UseValve`, `UseOxygenatedAir`
-- `SRC/useact3.c`: `UsePutOutLight`, `UseBurn`, `UseRefuelLantern`, `UseSwitch`, `UseDrill`, `UseTelescope`, `UseBucket`, `UseChemicals`, `UseOil`, `UseInstallLenses`, `UseEatBerries`, `UseBattleFrenzy`, `UseManuscript`, `UseMirror`, `UseGateB5`, `UseChest`, `UseMap`, `UseGate`, `UseLoadSprayer`, `UseAutoDoor`, `UseInstrument`, `UsePourBucket`
+- `SRC/useact3.c`: `UseBattleFrenzy`
 
 ## MARTIAN.EXE's sources
 
@@ -130,10 +115,10 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 
 | File | Functions run | Lines run |
 |---|---|---|
-| `port/game/dosbytes.c` | 0 of 5 (0%) | 0 of 8 (0%) |
-| `port/game/journey.c` | 2 of 6 (33%) | 11 of 82 (13%) |
-| `port/game/rpport.c` | 25 of 35 (71%) | 249 of 287 (86%) |
-| `port/gfx/mcga.c` | 60 of 70 (85%) | 546 of 695 (78%) |
+| `port/game/dosbytes.c` | 2 of 5 (40%) | 3 of 8 (37%) |
+| `port/game/journey.c` | 2 of 7 (28%) | 11 of 88 (12%) |
+| `port/game/rpport.c` | 26 of 36 (72%) | 259 of 296 (87%) |
+| `port/gfx/mcga.c` | 60 of 70 (85%) | 552 of 695 (79%) |
 | `port/gfx/vgadac.c` | 4 of 4 (100%) | 11 of 11 (100%) |
 | `port/martian/keep/stu_port_martian_objhdr.c` | 1 of 1 (100%) | 3 of 3 (100%) |
 | `port/martian/keep/stu_port_martian_osilib_calibdrv.c` | 1 of 1 (100%) | 11 of 11 (100%) |
@@ -165,16 +150,17 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 | `port/martian/osilib/video.c` | 4 of 6 (66%) | 22 of 30 (73%) |
 | `port/martian/supertm.c` | 1 of 140 (0%) | 3 of 6711 (0%) |
 | `port/martian/tm.c` | 40 of 68 (58%) | 228 of 676 (33%) |
-| `port/sys/blackbox.c` | 4 of 17 (23%) | 13 of 121 (10%) |
+| `port/sys/blackbox.c` | 4 of 23 (17%) | 13 of 189 (6%) |
 | `port/sys/jrnfile.c` | 3 of 6 (50%) | 14 of 29 (48%) |
 | `port/sys/osilib.c` | 0 of 1 (0%) | 0 of 2 (0%) |
-| `port/sys/portmain.c` | 9 of 25 (36%) | 189 of 304 (62%) |
+| `port/sys/portmain.c` | 9 of 16 (56%) | 199 of 318 (62%) |
+| `port/sys/session.c` | 3 of 20 (15%) | 12 of 132 (9%) |
 
 ### Never run
 
-- `port/game/dosbytes.c`: `seg_hi`, `with_seg_hi`, `md_status_m1`, `md_set_status_m1`, `md_set_animshift_m1`
-- `port/game/journey.c`: `md_journey_open`, `put_line`, `begin`, `leader`
-- `port/game/rpport.c`: `cheat_scripted`, `bc_open_host`, `vga_plane`, `vga_reg_crtc`, `vga_get_dac`, `port_rand_seed`, `md_rp_set_record`, `md_rp_set_blackbox`, `md_dos_byte`, `md_dos_str`
+- `port/game/dosbytes.c`: `with_seg_hi`, `md_set_status_m1`, `md_set_animshift_m1`
+- `port/game/journey.c`: `name_of`, `md_journey_open`, `put_line`, `begin`, `leader`
+- `port/game/rpport.c`: `cheat_scripted`, `bc_open_host`, `vga_plane`, `vga_reg_crtc`, `vga_get_dac`, `port_rand_seed`, `md_rp_set_record`, `md_rp_set_blackbox`, `md_rp_set_watch`, `md_dos_str`
 - `port/gfx/mcga.c`: `mcga_segment`, `GRDRV_18`, `GRDRV_1B`, `GRDRV_21`, `GRDRV_24`, `GRDRV_27`, `GRDRV_3C`, `GRDRV_3F`, `tri`, `GRDRV_4E`
 - `port/martian/mrun.c`: `take_key`, `m_wait_retrace`
 - `port/martian/osilib/events.c`: `M_EvtNoCallback`, `EvtIret`, `EvtDebugStub`, `EvtDebugMark`, `EvtReadClock`, `EvtInstall`, `EvtUninstall`, `EvtSetRate`, `EvtMouseInit`, `EvtMouseFree`, `EvtQueue`, `EvtPollMouse`, `EvtTimerHandler`, `EvtCheckKeys`, `EvtFillScreen`, `EvtKeyCallback`, `EvtFlush`, `EvtQueueHeldKeys`, `EvtFind`, `EvtPeek`, `EvtTake`, `EvtDiscard`, `EvtPending`, `checkAltX`, `M_EvtCheckAltX`, `EvtUpdate`, `EvtSetMousePos`, `EvtSetTickCallback`, `EvtSetAltXCallback`, `EvtSetPeriodicCallback`, `M_EvtGetMousePos`, `EVT_get`
@@ -187,25 +173,27 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 - `port/martian/osilib/video.c`: `VID_inRetrace`, `sosi_vsync_poll`
 - `port/martian/supertm.c`: `cs8`, `cs16`, `cs8w`, `cs16w`, `lo`, `hi`, `setlo`, `sethi`, `cseg`, `aseg`, `rb`, `rw`, `wb`, `line_of`, `ssr16`, `div_fault`, `div8`, `div16`, `mul16`, `mid16`, `movs`, `stos`, `movs_back`, `stos_back`, `skip_run`, `unpack`, `setup`, `bb_shrink0`, `bb_shrink90`, `bb_grow0`, `bb_grow90`, `rot_shrink_prep`, `rot_grow_prep`, `rmul`, `bb_rot`, `bbox`, `outside`, `run_shrink`, `clipnum`, `run_shrink_clip`, `rows_shrink`, `rows_shrink_clip`, `draw_shrink0`, `run_grow`, `run_grow_clip`, `rows_grow`, `rows_grow_clip`, `draw_grow0`, `draw_plain`, `run_shrink90`, `run_shrink90_clip`, `scan_row`, `rows_shrink90`, `rows_shrink90_clip`, `draw_shrink90`, `run_grow90`, `run_grow90_clip`, `cols_grow90`, `cols_grow90_clip`, `draw_grow90`, `lstep_y`, `lput`, `addc`, `cnt_out`, `line_u0`, `line_c0`, `line_u2`, `line_c2`, `line`, `run_rot_shrink`, `rclipdiv`, `radv`, `run_rot_shrink_clip`, `rows_rot_shrink`, `draw_rot_shrink`, `gpush`, `gpop`, `zs8`, `zs16`, `add8`, `add16`, `sub8`, `sub16`, `logic8`, `logic16`, `inc8`, `inc16`, `dec8`, `dec16`, `neg16`, `shr8`, `shr16`, `shl16`, `rcl16`, `mul_16`, `stosw2`, `cs_value`, `g3EA3`, `g4023`, `g5FBF`, `g60D3`, `g411F`, `g4298`, `g4424`, `g4C0E`, `g5CC1`, `g5E40`, `g61F0`, `g696C`, `g4172`, `g41FE`, `g42EF`, `g438A`, `g4514`, `g4877`, `g4CFA`, `g5038`, `g5D16`, `g5DA4`, `g5E95`, `g5F23`, `g62E1`, `g65D2`, `g69E2`, `g6DB7`, `grow_row`, `grow_run`, `draw_rot_grow`, `call_run`, `unimplemented`, `stuck`, `flush`, `map_shape`, `STM_02`, `rect`, `STM_04`, `STM_06`, `STM_08`, `STM_0A`
 - `port/martian/tm.c`: `the_cs`, `shape_of`, `tm_segment`, `TM_04`, `TM_06`, `unpack32`, `skip_packed`, `TM_32`, `shape_box`, `save_restore`, `TM_10`, `TM_12`, `TM_14`, `TM_24`, `hline`, `vline`, `TM_26`, `TM_2C`, `not_ported`, `TM_1E`, `TM_20`, `TM_22`, `TM_28`, `cs32`, `cs32w`, `sar32`, `ellipse_rows`, `TM_2A`
-- `port/sys/blackbox.c`: `bb_enabled`, `bb_recording`, `bb_name`, `add_rec`, `cmp_desc`, `prune`, `find_ci`, `path_ci`, `stage_savegame`, `on_fault`, `exec_self`, `is_args_opt`, `bb_restart_game`
+- `port/sys/blackbox.c`: `bb_enabled`, `bb_recording`, `bb_name`, `add_rec`, `cmp_desc`, `prune`, `bb_home`, `list_recordings`, `bb_list`, `join_log`, `bb_open_map`, `find_ci`, `path_ci`, `stage_savegame`, `on_fault`, `exec_self`, `is_args_opt`, `bb_restart_game`, `bb_restart`
 - `port/sys/jrnfile.c`: `jrn_set_file`, `open_self`, `build_id`
 - `port/sys/osilib.c`: `OSI_resetVideo`
-- `port/sys/portmain.c`: `md_game_home`, `write_screenshot`, `bios_word`, `usage`, `session_is_replaying`, `session_is_recording`, `session_status`, `session_recordings`, `session_play_recording`, `session_take_over`, `session_replay_speed`, `session_set_replay_speed`, `session_apply_settings`, `session_can_start_new_game`, `session_new_game`, `overlay_idle`
+- `port/sys/portmain.c`: `md_game_home`, `write_screenshot`, `bios_word`, `usage`, `has_character`, `session_left_replay`, `overlay_idle`
+- `port/sys/session.c`: `session_apply_settings`, `base_name`, `find_savegame`, `savegame_of`, `back_up`, `session_begin_replay`, `session_is_replaying`, `session_is_recording`, `session_status`, `session_recordings`, `restart`, `session_play_recording`, `session_take_over`, `session_replay_speed`, `session_set_replay_speed`, `session_can_start_new_game`, `session_new_game`
 
 ## The shared runtime
 
 | File | Functions run | Lines run |
 |---|---|---|
 | `runtime/platform/hostfs.c` | 5 of 12 (41%) | 18 of 71 (25%) |
-| `runtime/platform/sdl2/plat_sdl2.c` | 19 of 47 (40%) | 67 of 387 (17%) |
+| `runtime/platform/sdl2/plat_sdl2.c` | 20 of 49 (40%) | 68 of 396 (17%) |
 | `runtime/platform/speaker.c` | 0 of 6 (0%) | 0 of 71 (0%) |
-| `runtime/sys/borland.c` | 1 of 3 (33%) | 4 of 11 (36%) |
+| `runtime/sys/borland.c` | 1 of 3 (33%) | 5 of 11 (45%) |
 | `runtime/sys/dosfs.c` | 36 of 41 (87%) | 331 of 417 (79%) |
 | `runtime/sys/dosmem.c` | 13 of 14 (92%) | 83 of 116 (71%) |
-| `runtime/sys/rtfixes.c` | 6 of 10 (60%) | 40 of 81 (49%) |
-| `runtime/ui/overlay.c` | 3 of 20 (15%) | 10 of 307 (3%) |
-| `runtime/ui/settings.c` | 3 of 4 (75%) | 26 of 53 (49%) |
-| `runtime/wou/dosfile.c` | 5 of 8 (62%) | 36 of 71 (50%) |
+| `runtime/sys/rtfixes.c` | 7 of 10 (70%) | 53 of 81 (65%) |
+| `runtime/ui/cartographer.c` | 0 of 2 (0%) | 0 of 27 (0%) |
+| `runtime/ui/overlay.c` | 3 of 22 (13%) | 11 of 322 (3%) |
+| `runtime/ui/settings.c` | 3 of 5 (60%) | 26 of 64 (40%) |
+| `runtime/wou/dosfile.c` | 7 of 8 (87%) | 50 of 71 (70%) |
 | `runtime/wou/dosint.c` | 16 of 25 (64%) | 138 of 263 (52%) |
 | `runtime/wou/ems.c` | 37 of 39 (94%) | 302 of 362 (83%) |
 | `runtime/wou/farptr.c` | 3 of 4 (75%) | 11 of 16 (68%) |
@@ -215,23 +203,24 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 | `runtime/wou/osi.c` | 10 of 18 (55%) | 51 of 148 (34%) |
 | `runtime/wou/pit.c` | 12 of 15 (80%) | 81 of 97 (83%) |
 | `runtime/wou/rand.c` | 6 of 9 (66%) | 34 of 45 (75%) |
-| `runtime/wou/strax.c` | 31 of 41 (75%) | 313 of 414 (75%) |
-| `runtime/wou/timer.c` | 7 of 23 (30%) | 43 of 126 (34%) |
+| `runtime/wou/strax.c` | 32 of 41 (78%) | 316 of 414 (76%) |
+| `runtime/wou/timer.c` | 8 of 24 (33%) | 51 of 143 (35%) |
 | `runtime/wou/video.c` | 4 of 9 (44%) | 11 of 81 (13%) |
 | `runtime/wou/wou.c` | 1 of 1 (100%) | 8 of 8 (100%) |
 
 ### Never run
 
 - `runtime/platform/hostfs.c`: `hostfs_list`, `hostfs_copy_file`, `copy_one`, `hostfs_copy_tree`, `remove_one`, `hostfs_remove_tree`, `hostfs_temp_dir`
-- `runtime/platform/sdl2/plat_sdl2.c`: `plat_message`, `plat_fatal`, `audio_cb`, `plat_speaker_pit`, `plat_speaker`, `make_window`, `plat_apply_config`, `picture_rect`, `present`, `plat_video_frame`, `plat_video_capture`, `scan_of`, `ascii_of`, `bios_word`, `push_key`, `plat_push_key`, `plat_key_get`, `plat_key_shift`, `update_shift`, `plat_test_mouse`, `plat_set_mouse`, `plat_mouse_state`, `set_mouse_from_window`, `plat_clock_pause`, `plat_mouse_raw`, `plat_real_ms`, `plat_base_dir`, `plat_choose_folder`
+- `runtime/platform/sdl2/plat_sdl2.c`: `plat_message`, `plat_open_url`, `plat_fatal`, `audio_cb`, `plat_speaker_pit`, `plat_speaker`, `make_window`, `plat_apply_config`, `picture_rect`, `present`, `plat_video_frame`, `plat_video_capture`, `scan_of`, `ascii_of`, `bios_word`, `push_key`, `plat_push_key`, `plat_key_get`, `plat_key_shift`, `update_shift`, `plat_test_mouse`, `plat_set_mouse`, `plat_mouse_state`, `set_mouse_from_window`, `plat_clock_pause`, `plat_mouse_raw`, `plat_real_ms`, `plat_base_dir`, `plat_choose_folder`
 - `runtime/platform/speaker.c`: `speaker_reset`, `speaker_event`, `half_ns`, `set_state`, `run`, `speaker_render`
 - `runtime/sys/borland.c`: `port_rand`, `port_srand`
 - `runtime/sys/dosfs.c`: `host_mkdir`, `host_copy`, `dosfs_shutdown`, `copy_up`, `dosfs_canonical`
 - `runtime/sys/dosmem.c`: `dos_free_paragraphs`
-- `runtime/sys/rtfixes.c`: `fixes_kind_mask`, `fixes_info`, `fixes_list`, `fixes_from_recording`
-- `runtime/ui/overlay.c`: `tab_width`, `overlay_is_open`, `key_hook`, `nearest`, `prepare_colours`, `put_char`, `put_text`, `fill`, `saved_flags`, `save_flags`, `flag_rows`, `build_rows`, `change`, `draw`, `handle_key`, `handle_click`, `overlay_run_modal`
-- `runtime/ui/settings.c`: `clampi`
-- `runtime/wou/dosfile.c`: `DOS_defaultHandler`, `DOS_create`, `DOS_write`
+- `runtime/sys/rtfixes.c`: `fixes_kind_mask`, `fixes_info`, `fixes_list`
+- `runtime/ui/cartographer.c`: `file_url`, `cartographer_open`
+- `runtime/ui/overlay.c`: `tab_width`, `overlay_is_open`, `key_hook`, `nearest`, `prepare_colours`, `glyph_row`, `put_char`, `put_text`, `fill`, `saved_flags`, `save_flags`, `flag_rows`, `build_rows`, `change`, `draw`, `handle_key`, `handle_click`, `overlay_run_modal`, `fullscreen_changed`
+- `runtime/ui/settings.c`: `clampi`, `mend_cut_list`
+- `runtime/wou/dosfile.c`: `DOS_defaultHandler`
 - `runtime/wou/dosint.c`: `log_once`, `dos_current_drive`, `dos_drive_valid`, `dos_select_drive`, `fail`, `intdosx`, `bdos`, `dos_exit`, `dos_divide_error`
 - `runtime/wou/ems.c`: `ems_mapped_dword`, `EMS_largestFree`
 - `runtime/wou/farptr.c`: `MemMove`
@@ -240,6 +229,6 @@ the port equal to DOS only in the code they run. A function listed under "Never 
 - `runtime/wou/osi.c`: `osi_null_callback`, `OSI_callback`, `call_handler`, `OSI_Read`, `OSI_copy`, `OSI_memory`, `OSI_selectDrive`, `OSI_getDrive`
 - `runtime/wou/pit.c`: `UnhookVector`, `LoopDelay`, `wou_timer_divisor`
 - `runtime/wou/rand.c`: `OSI_Rand`, `osi_seed_from_time`, `OSI_timeSeed`
-- `runtime/wou/strax.c`: `audio_tick`, `play_due`, `render`, `video_write`, `strax_video_begin`, `strax_video_render`, `strax_set_volume`, `strax_state`, `trace_call`, `STRAX_setPort`
+- `runtime/wou/strax.c`: `audio_tick`, `play_due`, `render`, `video_write`, `strax_video_begin`, `strax_video_render`, `strax_state`, `trace_call`, `STRAX_setPort`
 - `runtime/wou/timer.c`: `raw_ticks`, `tick_start_ms`, `osi_replay_speed`, `osi_ticks_live`, `osi_ticks`, `pace_to`, `osi_wait_tick`, `OSI_delay_init`, `OSI_delay_clean`, `OSI_delay`, `osi_loop_ns`, `osi_spin_loops`, `osi_video_ticks`, `osi_video_part`, `osi_cxax_loops`, `OSI_sDelay`
 - `runtime/wou/video.c`: `ffmpeg`, `video_open`, `audio_to`, `write_frame`, `clock_to`
