@@ -45,6 +45,7 @@ Side-by-side videos of seven of them (fix off and on, with sound) can be made wi
 
 **Known limits**
 - Not ported: sound cards other than the AdLib, video modes other than VGA.
+- Typed text (names, conversations) assumes a US keyboard: on another layout some punctuation comes out wrong or missing.
 - The macOS build is for Apple Silicon only, and is not signed by a registered developer (see below).
 
 **Downloads**

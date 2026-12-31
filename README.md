@@ -66,6 +66,9 @@ settings screen (F11): see [docs/port/PORT.md](docs/port/PORT.md).
 `backups/last-save.tar`. F11, Game tab, "Back to previous save" returns to it. If the port or the PC stops
 in the middle of a save, the next start offers it by itself.
 
+**Your own keys.** F11, Game tab, Keys: every command of the game can have the key you like. The original keys
+are the default. (Typed text still assumes a US keyboard.)
+
 ## Building
 
 From the repository root:
