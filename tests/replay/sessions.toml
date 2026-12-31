@@ -701,6 +701,309 @@ feed = 40
 setup = "party 1; teleport 230 489 0; give avatar 0x14c; give avatar 0x7b; place 0x114 231 489 0 0 0; place 0x1c9 230 488 0 0 5; place 0x1ca 230 488 0 5 0"
 keys = "space space space space u up space u tab right enter right space u up space space space space space space space t:bye enter space space u tab enter right space u up space right u home space f1 space space ctrl+s y"
 
+# Levers (UseLever, LeverObjects, LeverMachinery, LeverDream): two of quality 1 locking and unlocking
+# the door of their number; one of quality 2 opening and closing a gate; one with no door
+# ("Strangely, nothing happens."), an odd one, the dream's, which turns the controls round (twice),
+# and two of a number that does nothing
+[use-levers]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x137 231 489 0 5 1; place 0x138 229 489 0 5 1; place 0xb3 226 486 0 0 5; place 0xc4 230 488 0 7 2; place 0xe3 234 486 0 1 7; place 0x137 230 490 0 6 1; place 0x138 231 488 0 5 3; place 0xc4 229 488 0 1 21; place 0xc4 231 490 0 9 21; place 0xc4 229 490 0 9 20"
+keys = "space space space space u right space u left space u up space u up space u down space u pageup space u home space u home space u pagedown space u end space space space ctrl+s y"
+
+# The power's levers: the surface before the underground ("You can't..."), the belts started, cut off
+# and started, the underground for good (Cutscene2) and again, the belts' lever, the surface
+# (Cutscene3) and again
+[use-power]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0xc4 231 489 0 2 20; place 0xc4 229 489 0 5 20; place 0xc4 230 488 0 1 20"
+keys = "space space space space u right space space u left space u right space space u left space u left space u up space space space space space space space space space space space u up space u left space u right space space space space space space space space space space space u right space space space ctrl+s y"
+
+# The belts started, then the power for good straight away (MachineryOff, MachineryOn, Cutscene2)
+[use-power-cut]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0xc4 229 489 0 5 20; place 0xc4 230 488 0 1 20"
+keys = "space space space space u left space space u up space space space space space space space space space space space u up space space space ctrl+s y"
+
+# The canals' levers: no pressure; the lenses (Cutscene6), again; the canals (Cutscene7), again;
+# Chsheket's, who is well
+[use-water]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0xc4 231 489 0 4 20; place 0xc4 229 489 0 3 20; place 0xc4 230 488 0 6 20"
+keys = "space space space space u right space u left space space space space space space space space space space space u left space u right space space space space space space space space space space space u right space u up space space space space ctrl+s y"
+
+# Look (CmdLook) in the pack: the watch, guns with their settings and charges, motors, panels, spray
+# guns, lights and how long they last
+[look-pack]
+feed = 40
+setup = "party 1; teleport 230 489 0; set Time_H 12; give avatar 0x5b; give avatar 0x2d 1 1; give avatar 0xf0 9 2; give avatar 0x13a 1 1; give avatar 0x13a 1 2; give avatar 0x1ca 0 1 0; give avatar 0x1ca 0 2 1; give avatar 0x1ca 0 0 2; give avatar 0x81 7 0; give avatar 0x105 8 1; give avatar 0x73 1 0; give avatar 0x75 1 5; give avatar 0x6f 1 20; give avatar 0x71 1 40; give avatar 0x6d 2 0"
+keys = "space space space space l tab enter space l tab right enter space l tab right enter space l tab right enter space l tab down left left left enter space l tab right enter space l tab right enter space l tab right enter space l tab down left left left enter space l tab right enter space l tab right enter space l tab right enter space l tab down left left left enter space l tab right enter space l tab right enter space l tab right enter space space ctrl+s y"
+
+# Look at the control cabinets of each quality, and at panels of the kinds 4 to 7 and 9 in the pack
+[look-panels]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x1c9 231 489 0 0 1; place 0x1c9 229 489 0 0 2; place 0x1c9 230 488 0 0 3; place 0x1c9 230 490 0 0 4; place 0x1c9 231 488 0 0 5; place 0x1c9 229 488 0 0 6; place 0x1c9 231 490 0 0 7; place 0x1c9 229 490 0 0 9; give avatar 0x1ca 4 0 0; give avatar 0x1ca 5 0 0; give avatar 0x1ca 6 0 0; give avatar 0x1ca 7 0 0; give avatar 0x1ca 9 0 0; give avatar 0x5b"
+keys = "space space space space l right enter space l left enter space l up enter space l down enter space l pageup enter space l home enter space l pagedown enter space l end enter space l tab right enter space l tab right enter space l tab right enter space l tab down left left left enter space l tab right enter space l tab right enter space space ctrl+s y"
+
+# Look at midnight: loose and broken switches, a metal woman, cars and a barrow with their loads, the
+# sprayer without rubber, a clock (12: A.M.)
+[look-things]
+feed = 40
+setup = "party 1; teleport 230 489 0; set Time_H 0; place 0x19b 231 489 0 0 1; place 0x19b 229 489 0 0 2; place 0x11f 230 488 0 0 1; place 0x19a 230 490 0 2 1; place 0x19a 231 488 0 3 2; place 0x19a 229 488 0 4 4; place 0x10c 231 490 0 0 0; place 0x114 229 490 0 0 0; npc 0x3e talkflags |0x20; give avatar 0x5b; give avatar 0x1c1 2"
+keys = "space space space space l right enter space l left enter space l up enter space l down enter space l pageup enter space l home enter space l pagedown enter space l end enter space l tab right enter space l tab right enter space l right right right right enter space space ctrl+s y"
+
+# Look in the afternoon: a door rusted shut, one locked, plaques (one past the names), signs, a
+# cannon, the sprayer with rubber, a clock (P.M.), a square four south
+[look-doors]
+feed = 40
+setup = "party 1; teleport 230 489 0; set Time_H 15; place 0xe3 231 489 0 0 192; place 0xb3 229 489 0 0 128; place 0xac 230 488 0 0 1; place 0xac 230 490 0 0 13; place 0xe8 231 488 0 0 1; place 0xe8 229 488 0 0 2; place 0x14d 231 490 0 0 1; place 0x114 229 490 0 0 1; npc 0x3e talkflags |0x20; give avatar 0x5b"
+keys = "space space space space l right enter space l left enter space l up enter space l down enter space l pageup enter space l home enter space l pagedown enter space l end enter space l tab right enter space l down down down down enter space space ctrl+s y"
+
+# Look at pods, and searches (SearchObj): a crate with a bag and other things in it, a body two
+# squares off, dollars
+[look-pods]
+feed = 40
+setup = "party 1 2; teleport 230 489 0; place 0xfb 231 489 0 0 15; place 0xfb 229 489 0 0 16; place 0xfb 230 488 0 0 3; place 0x124 231 488 0 0 1; place 0x68 229 488 0; put 0x57; put 0x31; put 0x83 4; put 0x6b; place 0x3b 231 490 0 0; place 0x155 230 487 0; put 0x36"
+keys = "space space space space l right enter space l left enter space l up enter space l home enter space space l pageup enter space space l pagedown enter space l down enter space space space ctrl+s y"
+
+# Get (CmdGet): a devil plant, radium with bare hands, a body with things in it (twice), a loose
+# switch and a broken one, ice, an empty body, lit lamps and a lit candle
+[get-things]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x12c 231 489 0; place 0x1c0 229 489 0 1; place 0x155 230 488 0; put 0x36; put 0x3b 5; put 0x31; place 0x19b 230 490 0 0 1; place 0x19b 231 488 0 0 2; place 0x100 229 488 0; place 0x155 231 490 0; place 0x74 229 490 0 1 90; place 0x76 229 490 0 1 90; place 0x72 229 490 0 1 90; place 0x1ca 230 488 0 0 1; place 0x3b 230 487 0 0"
+keys = "space space space space g right space g left space g up space g up space g down space g pageup space g home space g pagedown space g end space g end space g end space space ctrl+s y"
+
+# Get with a full pack, and things too heavy
+[get-full]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; give avatar 0x36; place 0x36 231 489 0; place 0x3b 229 489 0 7; place 0x155 230 488 0; place 0x19b 230 490 0 0 1; place 0x1bb 231 488 0 1; place 0x14d 229 488 0; place 0x55 231 490 0; put 0x1bb; put 0x1bb; put 0x1bb"
+keys = "space space space space g right space g left space g up space g down space g pageup space g home space g pagedown space space ctrl+s y"
+
+# Drop (CmdDrop) with the canals full: into the water, coins by number (none of them too), devil pods
+# that break, a motor, radium, ice, a lit candle from the hand; into a crate, a bucket, behind doors
+# ("Blocked!"), at nothing
+[drop-things]
+feed = 40
+setup = "party 1 2; teleport 230 489 0; npc 0x76 talkflags |0x60; give avatar 0x36; give avatar 0x3b 9; give avatar 0x133 1; give avatar 0x133 1; give avatar 0x13a 1 1; give avatar 0x1c0; give avatar 0xce 1 1; give avatar 0x100; give avatar 0x74 1 90 equip; place 0xa0 231 490 0; place 0x68 231 489 0; place 0xad 230 494 0; place 0xad 229 494 0; place 0xad 231 494 0"
+keys = "space space space space d right enter up up up enter space d right enter t:4 enter right enter space d right enter t:5 enter left down enter space d right enter t:2 enter up up up enter space d right enter t:0 enter space d right enter t:3 enter left enter space d right enter left left left enter space d right enter left up enter space d right enter left enter space d right right enter right enter space d right right enter left enter space d right right right enter right down enter space d right enter esc space d down down down enter space d left left left down enter down enter space d right enter right right right enter space space space f1 space ctrl+s y"
+
+# Move (CmdMove, PushObj) with the canals full: radium ("very hot"), a panel, a hatchet and a devil
+# plant into the water, a lens, ice, a bucket, dollars, a crate, no direction
+[move-things]
+feed = 40
+setup = "party 1; teleport 230 487 0; npc 0x76 talkflags |0x60; place 0x36 231 487 0; place 0x1c0 229 487 0; place 0x1ca 230 486 0 0 0; place 0x12c 231 486 0; place 0x31 229 486 0; place 0xce 231 488 0 0 1; place 0x100 230 488 0; place 0xa0 230 489 0; place 0x3b 229 488 0 5; place 0x68 229 489 0"
+keys = "space space space space m right right space m left left space m up space m pageup up space m home up space m pagedown esc space m pagedown right space m down down space m end down space space space f1 space ctrl+s y"
+
+# Move big things: a barrow round its corners, a chest against a door, a drill cart, a door, a globe,
+# and the two companions
+[move-push]
+feed = 40
+setup = "party 1 2 3; teleport 230 490 0; place 0x10c 231 490 0; place 0x57 229 490 0; place 0xad 228 490 0; place 0x1b9 230 489 0; place 0x130 231 489 0; place 0x5a 229 489 0"
+keys = "space space space space m right pageup space m right right space m left left space m up up space m pageup pageup space m home home space m end down space m end down space m end left space m end left space m down down space m pagedown down space m pagedown right space m pagedown right space space space f1 space ctrl+s y"
+
+# Move from the pack: into itself, to companions (one with a full pack), into a bag, by number
+[move-pack]
+feed = 40
+setup = "party 1 2 3; teleport 230 489 0; give avatar 0x36; give avatar 0x3b 9; give avatar 0x50 1 0; give avatar 0x100; give avatar 0xa0; give avatar 0x1c0; give avatar 0x31 1 0 equip; place 0x54 230 488 0; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36; give 2 0x36"
+keys = "space space space space m tab right enter enter space m tab enter tab enter space m tab enter up enter space m tab enter esc space m tab enter left down enter space m tab enter tab right right enter space m tab enter t:4 enter tab right enter space space space f1 space ctrl+s y"
+
+# Traps (TerrainDamage): one of each of the eight kinds, the hot ground, one of a random kind, and the
+# hazards 0xd7, 0xa8, 0x17d and 0xd1, two turns on each; the debug key heals before each step. The
+# bombs and the shots start at a random place, drawn in two arguments of one call (CODE_REVIEW CR-077)
+[traps]
+feed = 40
+setup = "party 1; teleport 230 489 0; npc 1 talkflags |0x40; place 0x1cf 231 489 0 0 1; place 0x1cf 232 489 0 0 2; place 0x1cf 233 489 0 0 3; place 0x1cf 234 489 0 0 4; place 0x1cf 235 489 0 0 5; place 0x1cf 236 489 0 0 6; place 0x1cf 237 489 0 0 7; place 0x1cf 238 489 0 0 8; place 0x1cf 239 489 0 0 20; place 0x1cf 240 489 0 0 0; place 0xd7 241 489 0; place 0xa8 242 489 0; place 0x17d 243 489 0; place 0xd1 244 489 0"
+keys = "space space space space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 right space altnum+251 space ctrl+s y"
+
+# Air (PassTime's hours, by the debug key): with the oxium gone (TalkFlags[10h] & 20h) each takes one
+# piece an hour, and gasps without; the Avatar gets more and breathes easier; radium chips poison
+# Nellie, who dies; New Year's Eve, 28 December, 22:30
+[air]
+feed = 40
+setup = "party 1 2 3; teleport 95 18 2; npc 1 talkflags |0x40; npc 0x10 talkflags |0x20; set Date_D 28; set Date_M 12; set Time_H 22; set Time_M 30; npc 2 status |1; give avatar 0x83 1; give 2 0x83 3; give 3 0x1c1 2; place 0x83 96 18 2 9; place 0x83 94 18 2 9"
+keys = "space space space space altnum+215 space space altnum+215 space space altnum+215 space space altnum+215 space space g right space altnum+215 space space altnum+215 space space altnum+215 space space altnum+215 space space altnum+215 space space altnum+215 space space altnum+215 space space space ctrl+s y"
+
+# Fights (combat.c), as [combat]: the egg ten squares south hatches as the party steps west. Five with
+# freeze rays, a weed sprayer and a heat ray against airsquids, a cave worm, a creeper and others
+[fight-ice]
+feed = 40
+setup = "party 1 2 3 4:Dibbs 5:Sherman; teleport 1016 315 0; npc 1 dex 30; npc 2 dex 30; npc 3 dex 30; npc 1 hp 250; npc 2 hp 250; npc 3 hp 250; give avatar 0xf1 100 1 equip; give 2 0x105 20 0 equip; give 3 0xf0 100 2 equip; give 4 0x28 1 0 equip; give 5 0xf1 100 2 equip; npc 2 commode 4; npc 3 commode 8; npc 4 commode 8; npc 5 commode 4; place 0x1d2 1016 325 0 100 2; put 0x17a 2 8; put 0x182 1 8; put 0x91 1 8; put 0x180 1 8; put 0x16e 1 8"
+keys = "space space space space left space space b space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space b space space space ctrl+s y"
+
+# Five with a heat ray, a shotgun, a combination gun, paint and a rifle; Sherman falls
+[fight-flame]
+feed = 40
+setup = "party 1 2 3 4:Dibbs 5:Sherman; teleport 1016 315 0; npc 1 dex 30; npc 2 dex 30; npc 3 dex 30; npc 1 hp 250; npc 2 hp 250; npc 3 hp 250; give avatar 0xf0 100 1 equip; give 2 0x2b equip; give 2 0x3a 20; give 3 0x2d 1 2 equip; give 3 0x3a 20; give 3 0x3b 20; give 4 0x81 20 1 equip; give 5 0x2f equip; give 5 0x3f 20; npc 2 commode 4; npc 3 commode 8; npc 4 commode 8; npc 5 commode 4; place 0x1d2 1016 325 0 100 2; put 0x17a 2 8; put 0x91 2 8; put 0x17c 1 8; put 0x16c 1 8; put 0x176 1 8"
+keys = "space space space space left space space b space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space b space space space ctrl+s y"
+
+# Heat rays and the M60 against creatures of several parts and ones that explode
+[fight-guns]
+feed = 40
+setup = "party 1 2 3; teleport 1016 315 0; npc 1 dex 30; npc 2 dex 30; npc 3 dex 30; npc 1 hp 250; npc 2 hp 250; npc 3 hp 250; give avatar 0x139 equip; give 2 0xf0 100 1 equip; give 3 0xf0 100 2 equip; npc 2 commode 8; npc 3 commode 8; place 0x1d2 1016 325 0 100 2; put 0x17b 2 8; put 0x174 1 8; put 0x175 1 8; put 0x17c 2 8; put 0x177 1 0x12"
+keys = "space space space space left space space b space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space b space space space ctrl+s y"
+
+# Two canal worms (COMBAT_AI_Worm, the segments, COMBAT_WormBackUp)
+[fight-worm]
+feed = 40
+setup = "party 1 2 3; teleport 1016 315 0; npc 1 dex 30; npc 2 dex 30; npc 3 dex 30; npc 1 hp 250; npc 2 hp 250; npc 3 hp 250; give avatar 0xf0 200 1 equip; give 2 0x2f equip; give 2 0x3f 40; give 3 0xf0 200 1 equip; npc 2 commode 8; npc 3 commode 4; place 0x1d2 1016 325 0 100 2; put 0x172 1 0x0d; put 0x172 1 0x0d"
+keys = "space space space space left space space b space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space b space space space ctrl+s y"
+
+# Bushalos that steal oxium (COMBAT_AI_Thief), Spector in retreat, Nellie berserk
+[fight-thief]
+feed = 40
+setup = "party 1 2 3; teleport 1016 315 0; give avatar 0x83 60; give 2 0x83 40; give 3 0x83 40; npc 2 commode 9; npc 3 commode 6; place 0x1d2 1016 325 0 100 2; put 0x168 3 0x14"
+keys = "space space space space left space space b space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space b space space space ctrl+s y"
+
+# A creature in each of the rarer combat modes (06h, 11h, 12h, 13h, 15h, 16h, 17h, 19h, 1Ah); the
+# Avatar dies, and the session ends where the game does
+[fight-modes]
+feed = 40
+setup = "party 1 2 3; teleport 1016 315 0; npc 1 hp 200; npc 2 hp 200; npc 3 hp 200; give avatar 0x31 equip; npc 2 commode 6; npc 3 commode 7; place 0x1d2 1016 325 0 100 2; put 0x178 1 0x13; put 0x168 1 0x16; put 0x167 1 0x15; put 0x169 1 0x17; put 0x16f 1 0x11; put 0x16d 1 0x1a; put 0x179 1 0x06; put 0x177 1 0x12; put 0x16a 1 0x19"
+keys = "space space space space left space space b space space space space space space space space space space space space space"
+
+# Guns without rounds, one after another in solo mode (COMBAT_AttackWithNextWeapon): "Out of ammo!"
+[guns-empty]
+feed = 40
+setup = "party 1 2 3 4:Dibbs 5:Sherman; teleport 230 489 0; give avatar 0x30 equip; give 2 0x2f equip; give 3 0x29 equip; give 4 0x2e equip; give 5 0x2c equip"
+keys = "space space space space 1 a up enter space 2 a up enter space 3 a up enter space 4 a up enter space 5 a up enter space 0 space space ctrl+s y"
+
+# The other guns, the M60 (at himself, at nothing, four squares off)
+[guns-empty2]
+feed = 40
+setup = "party 1 2 3 4:Dibbs 5:Sherman; teleport 230 489 0; give avatar 0x2b equip; give 2 0x2d 1 2 equip; give 3 0x81 0 0 equip; give 4 0xf0 3 2 equip; give 5 0x139 1 0 equip"
+keys = "space space space space 1 a up enter space 2 a up enter space 3 a up enter space 4 a up enter space 5 a up up enter space 0 space a enter space a esc space a up up up up enter space space ctrl+s y"
+
+# Dreamstuff that holds a creature (UseDreamstuff), one of each alignment, and one that holds nothing
+[dreamstuff-foes]
+feed = 40
+setup = "party 1; teleport 230 492 0; give avatar 0x14b 1 1; put 0x168 1 1; give avatar 0x14b 1 2; put 0x178 1 8; give avatar 0x14b 1 3; put 0x16f 1 2; give avatar 0x14b 1 4; put 0x16e 1 8; give avatar 0x14b"
+keys = "space space space space u tab right enter space u tab enter space u tab enter space u tab enter space u tab enter space space space b space b space ctrl+s y"
+
+# People killed (COMBAT_Kill, IsArmageddon): the doctor in the capsule, whose help is needed, and his
+# neighbour; then no saving ("You have killed someone whose help you need to win the game!")
+[kill-friends]
+feed = 40
+setup = "party 1 2 3; teleport 410 627 0; give avatar 0xf0 100 1 equip; npc 1 dex 30; npc 0x12 hp 1; npc 0x12 dex 1; npc 0x10 hp 1; npc 0x10 dex 1"
+keys = "space space space space b space a end enter space space a end enter space space b space ctrl+s space ctrl+s y"
+
+[kill-town]
+feed = 40
+setup = "party 1 2 3; teleport 276 397 0; give avatar 0xf0 100 1 equip; npc 1 dex 30; npc 0x20 hp 1; npc 0x20 dex 1; npc 0x25 hp 1"
+keys = "space space space space b space a up enter space space b space ctrl+s space ctrl+s y"
+
+# The Russians' leader: his men turn on the party
+[kill-leader]
+feed = 40
+setup = "party 1 2 3; teleport 712 479 0; give avatar 0xf0 100 1 equip; npc 1 dex 30; npc 0x3b hp 1; npc 0x3b dex 1; npc 0x36 hp 1"
+keys = "space space space space b space a up up enter space space space space space space b space space ctrl+s space ctrl+s y"
+
+[kill-martian]
+feed = 40
+setup = "party 1; teleport 13 30 2; set Time_H 12; give avatar 0xf0 100 1 equip; npc 1 dex 30; npc 0x5b dex 1; npc 0x5b hp 1"
+keys = "space space space space b space a up up right enter space space a up up enter b space space ctrl+s space ctrl+s y"
+
+# People who cannot be hurt (LoseHP): three of the dream's, of whom one talks back and one sends the
+# party away (NPCs 69h, 68h, 6Dh)
+[hit-dream]
+feed = 40
+setup = "party 1; teleport 85 12 3; give avatar 0xf0 100 1 equip; npc 1 dex 30; npc 0x69 dex 1; npc 0x68 dex 1; npc 0x6d dex 1; npc 0x67 dex 1; npc 1 talkflags |0x40; set WakeX 85; set WakeY 12"
+keys = "space space space space b space a up up enter space space altnum+214 t:16 enter t:f enter t:3 enter space space a up enter space space space space t:bye enter space space altnum+214 t:2d enter t:f enter t:3 enter space space a left down enter space space b space space ctrl+s space ctrl+s y"
+
+# NPC 52h, then Rasputin, who throws the Avatar to his death (COMBAT_RasputinThrow): the end
+[hit-people]
+feed = 40
+setup = "party 1; teleport 95 18 2; give avatar 0xf0 100 1 equip; npc 1 dex 30; npc 0x52 dex 1; npc 0x40 dex 1; npc 1 talkflags |0x40"
+keys = "space space space space b space a up up enter space space altnum+214 t:395 enter t:283 enter t:0 enter space space a up up enter space space space space space space space"
+
+# NPCs' turns (npctrack.c): looking for a path (PTH_FindPath, which needs a small MapY; CODE_REVIEW
+# CR-034) and for furniture
+[npc-paths]
+feed = 40
+setup = "party 1; teleport 14 31 2; npc 6 mode 0x81; npc 7 mode 0x81; npc 8 mode 0x81; npc 0x59 mode 0x81; npc 0x5a mode 0x81; npc 0x5b mode 0x82; npc 0x5c mode 0x81; npc 0x5d mode 0x81"
+keys = "space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space space ctrl+s y"
+
+# Brawling (mode 98h) and fighting modes in a town, where one of them wounds the Avatar; nobody comes
+# to talk, so the B of "bye" begins combat, and the game cannot be saved
+[npc-modes]
+feed = 40
+setup = "party 1; teleport 297 398 0; give avatar 0x83 60; npc 0x20 mode 0x98; npc 0x22 mode 0x96; npc 0x25 mode 0x98; npc 0x26 mode 0x14; npc 0x27 mode 0x06; npc 0x23 mode 0x1a; npc 0x28 mode 0x13"
+keys = "space space space space space space space space space space space space t:bye enter space space space space space space space space space space space space space space space space space space space space space space space space space space ctrl+s y"
+
+# One who comes up to the party and talks (mode 96h, ApproachNearestMember)
+[npc-talks]
+feed = 40
+setup = "party 1; teleport 300 390 0; npc 0x26 mode 0x96; npc 0x25 mode 0x95"
+keys = "space space space space space space space space t:bye enter space space space space space space space space ctrl+s y"
+
+# Talking to things with the psychic talent (TALK_talkTo): what was used by whom; the hatchet two
+# squares east and the Avatar himself
+[talk-things]
+feed = 40
+setup = "party 1; teleport 230 489 0; set Talents[1] 0x00f0; place 0xf7 231 489 0; place 0xf9 229 489 0; place 0x5c 230 488 0; place 0x0c 230 490 0; place 0xe7 231 488 0; place 0xea 229 488 0; place 0xf6 231 490 0; place 0x113 229 490 0; place 0x31 232 489 0"
+keys = "space space space space t right enter space t left enter space t up enter space t down enter space t pageup enter space t home enter space t pagedown enter space t end enter space t right right enter space t enter space space space ctrl+s y"
+
+# Entrances in solo mode ("must be in party mode"), the squares that turn the controls and change the
+# dreamer, and a drunken Avatar (PartyAdvance)
+[solo-stairs]
+feed = 40
+setup = "party 1 2; teleport 230 489 0; place 0xaf 231 489 0 0 0; place 0xa3 229 489 0 0 0; place 0x1d1 230 490 0 0 2; place 0x1ce 229 490 0 0 1; set DrunkCounter 5"
+keys = "space space space space 1 right space left left space right space down space up space down left space up down up down left right space 0 space space space ctrl+s y"
+
+# No rest (REST_Command): in solo mode, poisoned ("Do you really want to sleep anyway?" N), in combat
+[rest-no]
+feed = 40
+setup = "party 1 2 3; teleport 1016 315 0; npc 2 status |8; npc 3 status |8; give avatar 0x6a"
+keys = "space space space space 1 u tab right enter space 0 space u tab enter n space b u tab enter space b space u tab enter y n space space space space space space space space space space ctrl+s y"
+
+# No rest: the talents see too much light and hear things talk
+[rest-light]
+feed = 40
+setup = "party 1 2 3; teleport 1016 315 0; set Talents[1] 0x0ff0; set Talents[2] 0x00f0; set Talents[3] 0x0f00; give avatar 0x6a"
+keys = "space space space space u tab right enter space space space space space space ctrl+s y"
+
+# Nine hours' rest with one poisoned, and both rise a level (REST_LevelUp: the sword, the heart)
+[rest-hours]
+feed = 40
+setup = "party 1 2; teleport 1016 315 0; npc 2 status |8; npc 2 exp 1500; npc 1 exp 1500; give avatar 0x6a; give 2 0x6a"
+keys = "space space space space u tab right enter/100 space y n 9 space space space s space h space space space space space space space space space ctrl+s y"
+
+# No rest: foes are near; and somebody too near to set up camp
+[rest-foes]
+feed = 40
+setup = "party 1; teleport 1016 315 0; give avatar 0x6a; place 0x1d2 1016 325 0 100 2; put 0x178 1 8"
+keys = "space space space space left space right space u tab right enter space space space ctrl+s y"
+
+[rest-near]
+feed = 40
+setup = "party 1; teleport 412 632 0; give avatar 0x6a"
+keys = "space space space space u tab right enter space r space space space ctrl+s y"
+
+# The original's debug keys (Alt and a number on the keypad, with NPC 1's talk flag 40h): the time and
+# place, an hour on, a flare, walking through walls, to an NPC, to a place, a portrait, talk flags,
+# the barges, "Analyze" (a hatchet, the Avatar, the ground), objects made, healing, the memory
+[debug]
+feed = 40
+setup = "party 1 2 3; teleport 230 489 0; npc 1 talkflags |0x40; place 0x31 231 489 0; npc 2 status |8"
+keys = "space space space space altnum+213 space space altnum+215 space altnum+221 right right enter space space altnum+222 space altnum+222 space altnum+223 t:10 enter space altnum+223 t:ff enter space altnum+214 t:e6 enter t:1e9 enter t:0 enter space altnum+232 t:1f enter space space altnum+242 t:5 enter t:2 enter t:1 enter space altnum+242 t:5 enter t:2 enter t:0 enter space altnum+242 t:5 enter t:9 enter t:1 enter space altnum+242 t:5 enter t:9 enter t:0 enter space altnum+246 space altnum+249 right enter space altnum+249 enter space altnum+249 down enter space altnum+250 t:31 enter t:0 enter space altnum+250 t:6b enter t:0 enter t:5 enter space altnum+250 t:1bc enter t:0 enter t:1 enter space altnum+251 space altnum+252 space altnum+224 space space space ctrl+s y"
+
+# Their sounds and songs, then the keys for the sound, the music, help, the version, and leaving,
+# restoring and saving (N, then Y)
+[debug-sound]
+feed = 40
+setup = "party 1; teleport 230 489 0; npc 1 talkflags |0x40"
+keys = "space space space space altnum+233 t:14 enter space altnum+233 t:19 enter space altnum+233 t:35 enter space altnum+233 t:5 enter space altnum+233 t:x enter space altnum+234 t:12 enter space altnum+234 t:0 enter space ctrl+z space altnum+233 altnum+234 space ctrl+z space ctrl+a space ctrl+a space c ctrl+a space ctrl+a space c space ctrl+h space ctrl+h space ctrl+v space ctrl+e n space ctrl+r n space ctrl+s n ctrl+s y space down space ctrl+r y space space space ctrl+s y"
+
+# Their cut scenes (cutscene.c): 1 to 4, 8 and 9, and a number that has none
+[debug-scenes]
+feed = 40
+setup = "party 1; teleport 230 489 0; npc 1 talkflags |0x40"
+keys = "space space space space altnum+245 t:1 enter space space space space space space space space space altnum+245 t:2 enter space space space space space space space space space altnum+245 t:3 enter space space space space space space space space space altnum+245 t:4 enter space space space space space space space space space altnum+245 t:8 enter space space space space space space space space space altnum+245 t:9 enter space space space space space space space space space altnum+245 t:12 enter space space space space ctrl+s y"
+
+# The debug keys without the flag: nothing; and a restore
+[debug-off]
+feed = 40
+setup = "party 1; teleport 230 489 0"
+keys = "space space space space altnum+213 space altnum+242 space altnum+214 space ctrl+r y space space space ctrl+s y"
+
 # The whole quest, from a new game in the capsule to the hand-over to the ending program: the power,
 # the prisoners' dreams, the seed and the bodies, the lenses and the canals, the iron ore, the sea
 # gate, Raxachk's dream and the great cannon. Its keys are in quest.keys, whose notes say what each

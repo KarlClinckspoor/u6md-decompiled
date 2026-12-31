@@ -131,7 +131,19 @@ with `rp.py check` when missing, or for all with `--dos`, which a session whose 
 changed needs). Each is replayed in the port with fixes off, which must be identical to DOS. Then
 it runs with the fix the session shows (its `fix`) and with `--fixes all`, which must differ from
 DOS; a session without a fix must stay identical with `--fixes all`. A run in which the port
-crashes never counts as "differs". Every check over the 45 sessions passing.
+crashes never counts as "differs". Every check over the 120 sessions passing.
+
+### The whole quest
+
+The session `quest` plays the game from its first screen in the capsule to the hand-over to the
+ending program: 6987 checkpoints, DOS and the port identical at each. Its keys are not in
+`sessions.toml` but in `tests/replay/quest.keys` (`keys_file`): a line `GAP:AX` for each key, the
+polls before it and the BIOS's AX in hex, between `#` notes that say what each part does. In a key
+script the same key is `x:HHHH/GAP`. A run of it writes a STATE.OUT of 3.3 GB (its golden 1.9 MB,
+its recording 74 KB), more than fits in memory here, so `rp.py` and `mdgolden.py` run Exhume's
+`replay.py` through `tools/md/mdreplay.py`, which maps a dump and cuts out a section at a time.
+With the fixes on, the day to wake up on differs from DOS, as it should (MD-007), and so does the
+date after waking; nothing else.
 
 ### Goldens: the checks without DOS
 

@@ -569,6 +569,9 @@ CON_printf("%s\n", num2);
 ```
 - **Effect.** Harmless in DOS. On the host the pointer is cut to 16 bits and read back by `va_arg(ap,
   char *)` (se.h:60): a crash on debug keys 0xdf, 0xe8 and 0xf2 (TalkFlags[1] & 0x40).
+- **Since.** The port's correction called `TALK_GetCharName` twice, and for an NPC without a
+  conversation each call prints "Aargh!": one line more than DOS. Found by the session `debug` on
+  2026-12-31; the port now calls it once.
 
 **CR-024 (B, new): TM.DRV +2A is a stub in the port.** port/martian/tm.c:1010-1053; called at
 SRC_M/main.c:2082-2083
@@ -679,11 +682,13 @@ hit depends on bleeding and kill order.
 the row can only be 0x3ff, 0 or 1. Row 0x3ff reads `ScratchBuf->PTH_map[1023][x]`, about 10 KB past
 the 0x7900-byte block; at (x, 1023) with an unvisited (x, 0) the loop stays on the same cell. Same
 bytes in the port's arena if the arena matches. Possible hang; instrument `PTH_BuildPath` in a town
-replay to settle. **Settled on 2026-12-31 in the port: it hangs.** With the party at 122,23 on level 4
-and NPC 75h in mode 81h (`npc 0x75 schedindex 0; npc 0x75 mode 0x81`), `PTH_FindPath` finds a path and
-`PTH_BuildPath` never ends. Ordinary play seldom gets there: `PTH_FindPath`'s own slip (`y =
-WrapDelta(x - area_y)`) puts nearly every goal outside the area, so the search is not started or
-finds nothing. So no session can reach `PTH_BuildPath`'s end, `PTH_ReversePath` or `__DoOnPath`.
+replay to settle. **Settled on 2026-12-31: it hangs, in DOS and in the port.** With the party at
+122,23 on level 4 and NPC 75h in mode 81h (`npc 0x75 schedindex 0; npc 0x75 mode 0x81`),
+`PTH_FindPath` finds a path and `PTH_BuildPath` never ends (seen in the port with a debugger); DOS
+stops answering in the same setup, and runs normally without those two settings. Ordinary play seldom
+gets there: `PTH_FindPath`'s own slip (`y = WrapDelta(x - area_y)`) puts nearly every goal outside the
+area, so the search is not started or finds nothing. So no session can reach `PTH_BuildPath`'s end,
+`PTH_ReversePath` or `__DoOnPath`.
 
 **CR-035 (A, new).** rest.c:384-397. `NextSleep = 6` is set before the 3-steps-per-hour loop, and
 gameloop.c:897-898 counts it down hourly, so a rest of 6 hours or more wakes with the cooldown over:

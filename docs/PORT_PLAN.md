@@ -12,7 +12,7 @@ Written 2026-12-02. Sources it builds on, not repeated here:
 |---|---|---|---|
 | Decompiled, gate identical | yes | yes | yes (909/909 functions named) |
 | Type pass, replay build | yes | yes | yes |
-| Native port, proved against DOS | 51 sessions, 5 builds | 19 sessions, 46 checks, 5 builds | 38 sessions, 88 checks, 7 builds |
+| Native port, proved against DOS | 51 sessions, 5 builds | 19 sessions, 46 checks, 5 builds | 120 sessions with the whole quest, 267 checks, 7 builds (the newest sessions on Linux only so far) |
 | On the shared runtime (`u6-runtime`) | yes | yes | yes |
 
 SE took 30 November to 2 December from the type pass to every session identical plus ten fixes:

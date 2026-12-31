@@ -98,13 +98,13 @@
  },
  "segslots_sha256": "e8fa4d15999fd7dd6a634249c1cabdaebed091e2af2ad0b2fc6b80ebd7f2141b",
  "checkpoints": [
-  {"i":0,"ck":[3,32768,11,0],"secs":{"DATA":"b327609ec4de0ebc","BSS":"b997e24e2b308aa4","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"cd1b3a140f1ce277","PAL":"fc90cc6dbde3bd7f","SCRN":"9fcd3d6777274b88"}},
-  {"i":1,"ck":[3,32,9391,0],"secs":{"GSTA":"ccd7299ea0073772","DATA":"8410c7bb07d48f2d","BSS":"0835d65c9294ef5a","HEAP":"6d54fb60afd449c8","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"a7a3ded0b933f878","PAL":"b92fb3bae0141c82","SCRN":"dcd6e5ddfbd88cc0"}},
-  {"i":2,"ck":[3,32,19511,0],"secs":{"GSTA":"fdace7b02b61ee1c","DATA":"b8a9c68ebe20427b","BSS":"4610f7fccbf68b24","HEAP":"b817717bdd544949","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"1d361556d6235e0f","PAL":"c1477ff359e5467e","SCRN":"3ded1b556f263e04"}},
-  {"i":3,"ck":[3,32,29631,0],"secs":{"GSTA":"d1ad134e3ca00121","DATA":"3cc21a299abd4c6d","BSS":"0f263f1f28b02c10","HEAP":"de5e76c87db64489","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"2d7b1cf0e32ba1fe","PAL":"8401f387901a1655","SCRN":"55c4b66f68501231"}},
-  {"i":4,"ck":[3,32,39751,0],"secs":{"GSTA":"8910c70b13cfcff2","DATA":"367ab605435ef6c9","BSS":"0c8d3d9942f6312b","HEAP":"18134ea67baaf675","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"d4fc260ab622b996","PAL":"2fcd64cf45b8d389","SCRN":"f0b2abf1f9464423"}},
-  {"i":5,"ck":[3,19,49871,0],"secs":{"GSTA":"a917e502084b2845","DATA":"fc2bfb44bb5539d8","BSS":"b85d495d8dcee95c","HEAP":"0b74f08abff79656","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"232cbc78ba40dcbc","PAL":"087288836c6c6075","SCRN":"f8523eeb9a0c2414"}},
-  {"i":6,"ck":[3,121,59507,0],"secs":{"GSTA":"a917e502084b2845","DATA":"281284c9874fbf39","BSS":"26858936dccb2596","HEAP":"1ef5f4a6bc546f6a","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"e7dc7b8915992391","PAL":"13b5f54263be06fe","SCRN":"5c0eada7e8c96269"}},
-  {"i":7,"ck":[4,0,69870,0],"secs":{"GSTA":"a917e502084b2845","DATA":"8cf22c2fa205fc0b","BSS":"cb3e1ac4d8c423c8","HEAP":"cbe03d7d5189f606","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"14503d267166dc45","PAL":"152fc66955dc11cb","SCRN":"173a30a4c5e85012"}}
+  {"i":0,"ck":[3,32768,11,0],"secs":{"DATA":"c4e9243274dd963d","BSS":"b997e24e2b308aa4","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"cd1b3a140f1ce277","PAL":"fc90cc6dbde3bd7f","SCRN":"9fcd3d6777274b88"}},
+  {"i":1,"ck":[3,32,9391,0],"secs":{"GSTA":"ccd7299ea0073772","DATA":"7e9068c4b16a6f2b","BSS":"0835d65c9294ef5a","HEAP":"6d54fb60afd449c8","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"a7a3ded0b933f878","PAL":"b92fb3bae0141c82","SCRN":"dcd6e5ddfbd88cc0"}},
+  {"i":2,"ck":[3,32,19511,0],"secs":{"GSTA":"fdace7b02b61ee1c","DATA":"78cfab76c43f4007","BSS":"4610f7fccbf68b24","HEAP":"b817717bdd544949","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"1d361556d6235e0f","PAL":"c1477ff359e5467e","SCRN":"3ded1b556f263e04"}},
+  {"i":3,"ck":[3,32,29631,0],"secs":{"GSTA":"d1ad134e3ca00121","DATA":"83925f7927b11862","BSS":"0f263f1f28b02c10","HEAP":"de5e76c87db64489","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"2d7b1cf0e32ba1fe","PAL":"8401f387901a1655","SCRN":"55c4b66f68501231"}},
+  {"i":4,"ck":[3,32,39751,0],"secs":{"GSTA":"8910c70b13cfcff2","DATA":"68f623681ee1518d","BSS":"0c8d3d9942f6312b","HEAP":"18134ea67baaf675","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"d4fc260ab622b996","PAL":"2fcd64cf45b8d389","SCRN":"f0b2abf1f9464423"}},
+  {"i":5,"ck":[3,19,49871,0],"secs":{"GSTA":"a917e502084b2845","DATA":"2b2082dd6f8b320e","BSS":"b85d495d8dcee95c","HEAP":"0b74f08abff79656","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"232cbc78ba40dcbc","PAL":"087288836c6c6075","SCRN":"f8523eeb9a0c2414"}},
+  {"i":6,"ck":[3,121,59507,0],"secs":{"GSTA":"a917e502084b2845","DATA":"e0b263aeb17cca66","BSS":"26858936dccb2596","HEAP":"1ef5f4a6bc546f6a","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"e7dc7b8915992391","PAL":"13b5f54263be06fe","SCRN":"5c0eada7e8c96269"}},
+  {"i":7,"ck":[4,0,69870,0],"secs":{"GSTA":"a917e502084b2845","DATA":"dc767c1644ac957e","BSS":"cb3e1ac4d8c423c8","HEAP":"cbe03d7d5189f606","STAK":"3346a0d3f9b3a626","RAND":"474eb75cda463987","CNTS":"14503d267166dc45","PAL":"152fc66955dc11cb","SCRN":"173a30a4c5e85012"}}
  ]
 }

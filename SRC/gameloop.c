@@ -1583,11 +1583,11 @@ Exits on <ALT+X>/<CTRL+Q>/<CTRL+E> confirmed (ch == 0x12D).*/
 							CON_printf("\nNPC: ");
 							num = ReadHexNumber(2);
 							if(!(NPCStatus[num] & 0x10) && num <= 0xbf) {
-								num2 = (int16)TALK_GetCharName(num);
 #ifdef __TURBOC__
+								num2 = (int16)TALK_GetCharName(num);
 								CON_printf("%s\n", num2);
 #else
-								CON_printf("%s\n", TALK_GetCharName(num));/*the port: num2 holds the near pointer's 16 bits (CODE_REVIEW CR-023)*/
+								CON_printf("%s\n", TALK_GetCharName(num));/*the port: num2 holds the near pointer's 16 bits; one call, which may print "Aargh!" (CODE_REVIEW CR-023)*/
 #endif
 								PartyTeleport(GetX(num) + 1, GetY(num) + 1, GetZ(num), 0);
 								MUS_PlayAreaSong();
@@ -1603,8 +1603,8 @@ Exits on <ALT+X>/<CTRL+Q>/<CTRL+E> confirmed (ch == 0x12D).*/
 
 							CON_printf("NPC: ");
 							num = ReadHexNumber(2);
-							num2 = (int16)TALK_GetCharName(num);
 #ifdef __TURBOC__
+							num2 = (int16)TALK_GetCharName(num);
 							CON_printf("%s\n", num2);
 #else
 							CON_printf("%s\n", TALK_GetCharName(num));/*the port (CODE_REVIEW CR-023)*/
@@ -1647,8 +1647,8 @@ Exits on <ALT+X>/<CTRL+Q>/<CTRL+E> confirmed (ch == 0x12D).*/
 
 							CON_printf("NPC: ");
 							num = ReadHexNumber(2);
-							num5 = (int16)TALK_GetCharName(num);
 #ifdef __TURBOC__
+							num5 = (int16)TALK_GetCharName(num);
 							CON_printf("%s\n", num5);
 #else
 							CON_printf("%s\n", TALK_GetCharName(num));/*the port (CODE_REVIEW CR-023)*/

@@ -120,6 +120,13 @@ scope = "cross"
 why = "ChunksFile and MapFile: DOS file handles. In the replay build replay.c's REPLAY.IN (or RECORD.OUT) and STATE.OUT and VROOMM's overlay file (GAME.EXE) hold handles 5 to 7, so the game's first file gets 8; the port's replay files are host files and its overlays code, so its handles start at 5 (Savage Empire's mask)"
 
 [[replay.mask]]
+section = "DATA"
+lo = 0x28D
+hi = 0x28F
+scope = "cross"
+why = "BargeDumpFile, the file handle of the debug key that writes the barges to a file (barge.c): 3 higher in the replay build, as above; FFFFh until then (session debug)"
+
+[[replay.mask]]
 section = "BSS"
 lo = 0xB9C8
 hi = 0xB9F6
