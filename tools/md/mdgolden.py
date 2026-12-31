@@ -37,6 +37,8 @@ import hashlib, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.argv[1:1] = ['--config', os.path.join(ROOT, 'exhume.toml')]   # read by golden.py's import
 sys.path.insert(0, os.path.join(ROOT, 'exhume', 'tools'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'md'))
+import mdreplay                       # replay.py, for dumps larger than memory   # noqa: E402,F401
 import golden as G                                                   # noqa: E402
 
 R = G.R

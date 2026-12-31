@@ -111,8 +111,9 @@ def tmp_base():
 
 
 def exhume(*args):
-    """exhume/tools/replay.py --config exhume.toml ARGS, from the repository's root"""
-    cmd = [sys.executable, os.path.join(EXHUME_TOOLS, 'replay.py'), '--config', CONFIG] + [str(a) for a in args]
+    """exhume/tools/replay.py --config exhume.toml ARGS, from the repository's root, by way of
+    tools/md/mdreplay.py, which reads dumps larger than memory (the session quest's)"""
+    cmd = [sys.executable, os.path.join(HERE, 'mdreplay.py')] + [str(a) for a in args]
     return subprocess.run(cmd, cwd=ROOT, env=dict(os.environ, PYTHONDONTWRITEBYTECODE='1')).returncode
 
 
@@ -121,6 +122,16 @@ def session(name, private=False):
     if name not in s or (name.startswith('_') and not private):
         sys.exit('rp: no session %s in %s (there are: %s)' % (name, SESSIONS, ' '.join(n for n in s if not n.startswith('_'))))
     return s[name]
+
+
+def session_keys(s):
+    """a session's key script: its `keys`, or its `keys_file` (tests/replay/FILE: a line GAP:AX for
+    each key, GAP polls and the BIOS's AX in hex, and # notes)"""
+    if 'keys_file' not in s:
+        return s['keys']
+    with open(os.path.join(os.path.dirname(SESSIONS), s['keys_file'])) as f:
+        lines = [x.strip().split(':') for x in f if x.strip() and not x.startswith('#')]
+    return ' '.join('x:%s/%s' % (ax, gap) for gap, ax in lines)
 
 
 def sha1(path):
@@ -334,7 +345,8 @@ def record(out, keys, feed=40, timeout=600, stage=None, args='', setup=''):
     try:
         com = keyfeed.code(keyfeed.parse_keys(' '.join(keys), feed, 'bios'), mode='bios')[1]
         open(os.path.join(g, 'KEYFEED.COM'), 'wb').write(com)
-        print('rp: recording %d keys typed by KEYFEED.COM, %d polls apart: %s' % (len(keys), feed, ' '.join(keys)))
+        print('rp: recording %d keys typed by KEYFEED.COM, %d polls apart: %s' % (
+            len(keys), feed, ' '.join(keys if len(keys) <= 400 else keys[:20] + ['...'])))
         # LH: in an upper memory block, so that conventional memory is as in a replay
         secs = run_dosbox(g, env_lines() + ['lh KEYFEED.COM', game_line(args), 'echo done > DONE.TXT'], timeout)
         print('rp: DOSBox-X ran %s; the game %s' % ('until the timeout' if secs is None else '%.0f s' % secs,
@@ -526,7 +538,7 @@ def port_record(out, name, enhance=None, timeout=300):
     out = os.path.abspath(out)
     home = fresh_home(out, stage_for(s.get('setup', '')))
     clean_out(out)
-    keys = keyfeed.parse_keys(s['keys'] + ' ' + cfg().get('stop_key', 'F9').lower(), s.get('feed') or 40, 'bios')
+    keys = keyfeed.parse_keys(session_keys(s) + ' ' + cfg().get('stop_key', 'F9').lower(), s.get('feed') or 40, 'bios')
     a = ['--data', gamedata(), '--home', home, '--hidden', '--no-audio', '--no-recording', '--game', '--record', out,
          '--date', '1990-01-01 12:00:00', '--cpuspeed', '0x4F7', '--feed', ' '.join('%d:%X' % k for k in keys),
          '--run-ms', str(timeout * 1000)]
@@ -909,7 +921,7 @@ def suite(out, only=None, dos=False, timeout=1800):
         ck = os.path.join(ROOT, 'build', 'rp', name)
         rec = os.path.join(ck, 'rec', 'RECORD.OUT')
         if dos or not os.path.exists(rec):
-            ok = check(ck, s['keys'], s.get('feed') or 40, None, s.get('timeout', 600), args=s.get('args', ''),
+            ok = check(ck, session_keys(s), s.get('feed') or 40, None, s.get('timeout', 600), args=s.get('args', ''),
                        setup=s.get('setup', '')) == 0
             results.append((name, 'DOS: recording and two replays identical', ok))
             if not ok:
@@ -984,7 +996,7 @@ def golden(only=None, timeout=1800):
         rec, stage = session_rec(name), stage_for(s.get('setup', ''))
         if not os.path.exists(rec):
             ckrec = os.path.join(ROOT, 'build', 'rp', name, 'rec', 'RECORD.OUT')
-            if not os.path.exists(ckrec) and check(os.path.dirname(os.path.dirname(ckrec)), s['keys'], s.get('feed') or 40,
+            if not os.path.exists(ckrec) and check(os.path.dirname(os.path.dirname(ckrec)), session_keys(s), s.get('feed') or 40,
                                                    None, s.get('timeout', 600), args=s.get('args', ''),
                                                    setup=s.get('setup', '')):
                 res[name] = 'recording failed'
@@ -1000,6 +1012,10 @@ def golden(only=None, timeout=1800):
         shutil.rmtree(d2, ignore_errors=True)
         if port_replay(rec, pt, timeout, stage, s.get('args', '')):
             res[name] = 'the port run failed'
+            continue
+        sizes = [os.path.getsize(os.path.join(d, 'STATE.OUT')) for d in (d1, pt)]
+        if sizes[0] != sizes[1]:      # as when both DOS runs stop at once: identical, and no session
+            res[name] = 'DOS wrote %d bytes of dumps, the port %d' % tuple(sizes)
             continue
         runs[name] = (d1, pt, stage)
     if runs:
@@ -1175,7 +1191,7 @@ def main():
         keys, feed, args, setup = a.keys, a.feed, a.args, a.setup
         if not rec and not keys:
             s = session(a.session or 'smoke')
-            keys, feed = s['keys'], feed or s.get('feed', 40)
+            keys, feed = session_keys(s), feed or s.get('feed', 40)
             args = args if args is not None else s.get('args', '')
             setup = setup if setup is not None else s.get('setup', '')
         feed = feed or 40

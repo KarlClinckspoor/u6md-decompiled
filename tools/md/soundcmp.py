@@ -144,9 +144,9 @@ def run(cmd, work, name, cycles, timeout):
         rp.tmp_base = lambda: tmp
         rp.run_dosbox = capture(work, cycles, got)
         if extra:
-            r = rp.record(d, s['keys'], s.get('feed', 40), timeout, stage, args)
+            r = rp.record(d, rp.session_keys(s), s.get('feed', 40), timeout, stage, args)
         else:
-            r = rp.replay(rp.session_rec(name), d, timeout, stage)
+            r = rp.replay(rp.session_rec(name), d, timeout, stage, args)
             shutil.copy(rp.session_rec(name), rec)
         for ext, f in got.items():
             shutil.move(f, os.path.join(d, 'dos.' + ext))
