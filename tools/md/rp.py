@@ -819,8 +819,26 @@ def frame_png(frame, path):
                            + chunk(b'IDAT', zlib.compress(rows, 6)) + chunk(b'IEND', b''))
 
 
+def martian_stage(s):
+    """the stage a MARTIAN.EXE session starts from, None for the game folder's own saved game"""
+    return stage_for(s.get('setup', '')) if s.get('saved') == 'stage' else None
+
+
+def martian_woman(d, s):
+    """woman = true: the avatar in D's OBJLIST a woman (the shape MARTIAN.EXE's CreateCharacter gives
+    her, 158h; a man's is 157h), whose pictures are others in the endgame"""
+    if s.get('woman'):
+        p = os.path.join(d, 'SAVEGAME', 'OBJLIST')
+        b = bytearray(open(p, 'rb').read())
+        v, = struct.unpack_from('<H', b, 0x402)
+        assert v & 0x3ff == 0x157, hex(v)
+        struct.pack_into('<H', b, 0x402, v & 0xfc00 | 0x158)
+        open(p, 'wb').write(b)
+
+
 def martian_dos(s, out, timeout=600):
-    """the MARTIAN.EXE session s in DOSBox-X from a fresh copy of the game: its frames (KEYFEED.COM's
+    """the MARTIAN.EXE session s in DOSBox-X from a fresh copy of the game (with saved = "stage", the
+    saved game of [_chargen]'s character, changed by its `setup`, over it): its frames (KEYFEED.COM's
     dump) to OUT/dos.bin"""
     d = [int(x) for x in s['date'].split('-')]
     dow = (datetime.date(*d).weekday() + 1) % 7
@@ -831,6 +849,10 @@ def martian_dos(s, out, timeout=600):
     try:
         g = os.path.join(tmp, 'c')
         shutil.copytree(gamedata(), g)
+        stage = martian_stage(s)
+        if stage:
+            shutil.copytree(stage, g, dirs_exist_ok=True)
+            martian_woman(g, s)
         open(os.path.join(g, 'KEYFEED.COM'), 'wb').write(com)
         print('rp: in DOS: MARTIAN.EXE %s, %d keys, the screen at each' % (s.get('args', ''), len(keys)))
         secs = run_dosbox(g, ['KEYFEED.COM', ('MARTIAN.EXE ' + s.get('args', '')).strip(), 'echo done > DONE.TXT'],
@@ -846,7 +868,8 @@ def martian_dos(s, out, timeout=600):
 def martian_port(s, out, timeout=600):
     """the MARTIAN.EXE session s in the port: its frames (--dump-screens) to OUT/port.bin"""
     exe = port_build()
-    home = fresh_home(out)
+    home = fresh_home(out, martian_stage(s))
+    martian_woman(home, s)
     pbin = os.path.join(out, 'port.bin')
     a = ['--data', gamedata(), '--home', home, '--hidden', '--game-args', s.get('args', ''),
          '--dump-screens', pbin] + martian_args(s)
@@ -947,7 +970,7 @@ def suite(out, only=None, dos=False, timeout=1800):
 # golden/screens/NAME.json). `golden` makes them in DOSBox-X; `verify` checks the port against
 # them with no DOS, as CI does.
 GOLDEN = os.path.join(ROOT, 'tests', 'replay', 'golden')
-MARTIAN_SESSIONS = ('_chargen',)
+MARTIAN_SESSIONS = ('_chargen', '_menu', '_story', '_intro', '_ending', '_ending_woman')
 
 
 def session_rec(name):

@@ -57,6 +57,9 @@ for _i in range(10):
     NAMED['f%d' % (_i + 1)] = (0x3b + _i) << 8
 
 
+SHOT = 0x0100       # a script's entry that is no key but a dump of the screen (mode dos)
+
+
 def key_ax(tok):
     """the BIOS's AX for one key: a NAMED name, one character, ctrl+X / alt+X for a letter X,
     altnum+NNN, the character NNN typed with Alt and the keypad's digits (scan code 0: GAME's
@@ -85,24 +88,36 @@ def parse_keys(text, gap=30, mode='dos'):
     ...), one character as typed (a, A, 1, ...), ctrl+X or alt+X for a letter, or t:TEXT (each
     character of TEXT, GAP polls apart). GAP is the number of polls that say "no key" before this
     key is offered (default: the script's gap). value is the BIOS's AX in mode bios; in mode dos
-    the byte getch gives, and a key without ASCII is two entries, 0 then its scan code."""
+    the byte getch gives, and a key without ASCII is two entries, 0 then its scan code. KEY/GAP*N is
+    the same N times. In mode dos the KEY shot is none: after its GAP polls the screen is dumped
+    (code()'s dump) and the poll says "no key" like the others, so an animation goes on undisturbed
+    and each of its frames can be compared (value SHOT)."""
     toks = []
     for tok in text.split():
-        g = gap
+        g, n = gap, 1
         if '/' in tok[1:]:
             tok, g = tok.rsplit('/', 1)
+            if '*' in g:
+                g, n = g.split('*')
+                n = int(n)
             g = int(g)
-        if tok.startswith('t:'):
+        if tok == 'shot':
+            if mode != 'dos':
+                sys.exit('keyfeed: shot is for mode dos')
+            toks += [(g, None)] * n
+        elif tok.startswith('t:'):
             toks += [(g, key_ax(ch)) for ch in tok[2:]]
         else:
-            toks.append((g, key_ax(tok)))
+            toks += [(g, key_ax(tok))] * n
     out = []
     for g, ax in toks:
         if not (1 if mode == 'bios' else 0) <= g < 0xffff:
             # (in mode bios a gap of 0 would let KBD_GetKey's "keep the last key" loop read two
             # keys in one call and drop the first)
             sys.exit('keyfeed: gap %d out of range' % g)
-        if mode == 'bios':
+        if ax is None:
+            out.append((g, SHOT))
+        elif mode == 'bios':
             out.append((g, ax))
         elif ax & 0xff:
             out.append((g, ax & 0xff))
@@ -126,6 +141,8 @@ def code(keys, date=(1990, 1, 1, 1), clock=(12, 0, 0), mode='dos', dump=False, t
     the whole run, so what MARTIAN.EXE times with it (CreateCharacter's text cursor and the
     dialogue's animation) is the same in every run (the port's --clock-tick does the same)"""
     assert not dump or mode == 'dos'
+    shots = any(v == SHOT for _, v in keys) and mode == 'dos'
+    assert dump or not shots
     year, month, day, dow = date
     hh, mm, ss = clock
     vec = 0x21 if mode == 'dos' else 0x16
@@ -206,6 +223,10 @@ def code(keys, date=(1990, 1, 1, 1), clock=(12, 0, 0), mode='dos', dump=False, t
         op(b'\xb0\x00', 'mov al,0                ; no key')
         jcc(0xeb, 'pout', 'jmp short pout')
         at('pyes')
+        if shots:
+            ref([0x2e, 0x80, 0xbc], 'script', [0], 'cmp byte ptr cs:[si+script+3],0', add=3)
+            op(b'\x74\x03', 'je $+5')
+            op(lambda L, o: b'\xe9' + w(L['pshot'] - (o + 3)), 'jmp pshot               ; no key: a dump')
         op(b'\xb0\xff', 'mov al,0FFh             ; a key')
         at('pout')
         op(b'\x5b', 'pop bx')
@@ -292,6 +313,12 @@ def code(keys, date=(1990, 1, 1, 1), clock=(12, 0, 0), mode='dos', dump=False, t
             at('hour'); op(bytes([hh]), 'db %d' % hh)
             at('min'); op(bytes([mm]), 'db %d' % mm)
             at('sec'); op(bytes([ss]), 'db %d' % ss)
+
+    if shots:
+        at('pshot')
+        op(lambda L, o: b'\xe8' + w(L['dump'] - (o + 3)), 'call dump')
+        take()
+        op(lambda L, o: b'\xe9' + w(L['pno'] - (o + 3)), 'jmp pno')
 
     if dump:
         at('dump')                   # every register kept; DS and ES set as needed

@@ -237,7 +237,7 @@ The port is proved equal to the original DOS program, not just tested by playing
   port with the same game state, memory, screen and saved games as in DOS, at every step. A few masked ranges the
   port has no counterpart for, such as Turbo C's run-time data, are left out of the comparison.
 - **MARTIAN.EXE**: character creation writes DOS's character byte for byte and shows DOS's
-  screens, frame by frame; the switch from `GAME.EXE` to `MARTIAN.EXE` and back works in one run.
+  screens, the main menu, its two introductions, the ending and the credits, frame by frame; the switch from `GAME.EXE` to `MARTIAN.EXE` and back works in one run.
 - **Builds**: both DOS programs still rebuild byte for byte from the same sources. CI
   (`.github/workflows/accuracy.yml`) runs the checks on Linux (gcc, clang, and gcc with
   AddressSanitizer), Windows (gcc, clang) and macOS.

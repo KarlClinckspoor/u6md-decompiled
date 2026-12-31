@@ -41,6 +41,64 @@ timeout = 300
 objlist_sha1 = "dcf0000402f5bf2ba4e7929e2c6589e99e998c9f"
 keys = "down enter space space space space t:Avatar enter space a space space space space a space space a space a a space space space space ctrl+q"
 
+[_menu]
+# MARTIAN.EXE N X from a fresh copy of the game: a key ends the title; the main menu's four entries,
+# down past the last one and up past the first, the screen at each; the fourth (About Martian Dreams)
+# scrolls the credits, every frame, to their end; back at the menu, then ^Q
+args = "N X"
+date = "1991-06-01"
+time = "12:00:00"
+gap = 30
+tick = 3000
+keys = "space shot down shot right shot down shot down shot up shot enter shot/1*1285 up shot left shot ctrl+q"
+
+[_story]
+# the main menu's first entry, Run Introduction (PlayIntro): its four scenes to their end, every
+# frame of each animation, then ^Q at the menu
+args = "N X"
+date = "1991-06-01"
+time = "12:00:00"
+gap = 30
+tick = 3000
+keys = "space enter shot/1*940 ctrl+q"
+
+[_intro]
+# MARTIAN.EXE N: the title as far as it goes without music (its next part waits for a point of the
+# song, and only the sound card's timer gets there), a key, then the introduction that starts the
+# program (Intro: the logos, the fair, the flight), every frame, to its end; ^Q at the menu
+args = "N"
+date = "1991-06-01"
+time = "12:00:00"
+gap = 30
+tick = 3000
+keys = "shot/1*200 space shot/1*330 ctrl+q"
+
+[_ending]
+# MARTIAN.EXE N ! as GAME.EXE runs it at the end (cutscene.c; N: no music), from the character's saved
+# game: the endgame (Endgame: seven scenes; the picture has the avatar, a man), then the credits, to
+# their end; it quits by itself. No key is typed: every "shot" is a dump of the screen at one of
+# the program's own looks at the keyboard (every second one), so each frame of each animation is
+# compared, at least once
+args = "N !"
+saved = "stage"
+date = "1991-06-01"
+time = "12:00:00"
+gap = 30
+tick = 3000
+keys = "shot/1*1573"
+
+[_ending_woman]
+# the endgame as in _ending with a woman (woman = true: her shape in the saved game's OBJLIST), whose
+# pictures are others in four of its scenes; Esc at the credits
+args = "N !"
+saved = "stage"
+woman = true
+date = "1991-06-01"
+time = "12:00:00"
+gap = 30
+tick = 3000
+keys = "shot/1*300 esc/5"
+
 # the party in the space capsule, where the game opens: four passes, then a few steps
 [smoke]
 feed = 40

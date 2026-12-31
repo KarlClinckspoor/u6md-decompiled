@@ -30,7 +30,7 @@ From the repository's root (`tools/md/rp.py --help` has them all):
 | `python3 tools/md/rp.py golden [--only NAME ...]` | each session's golden from DOSBox-X (below, "Goldens") |
 | `python3 tools/md/rp.py verify [OUT] [--variant V]` | every check against the goldens, no DOS needed |
 | `python3 tools/md/rp.py port-dgroup` | regenerate the port's DGROUP table and its masks from a port build (`port/tools/gen_dgroup.py`) |
-| `python3 tools/md/rp.py martian-screens OUT` | MARTIAN.EXE's `_chargen` in DOS and in the port: the screen and the DAC at each key it reads, compared frame by frame |
+| `python3 tools/md/rp.py martian-screens OUT [--session NAME]` | a MARTIAN.EXE session (`_chargen`, `_menu`, `_story`, `_intro`, `_ending`, `_ending_woman`) in DOS and in the port: the screen and the DAC at each key it reads and at each `shot` of its script, compared frame by frame |
 | `python3 tools/md/rp.py port-chargen OUT` | MARTIAN.EXE's character creation in the port, as `chargen` runs it in DOS; its OBJLIST must be DOS's, byte for byte |
 | `python3 tools/md/rp.py port-switch OUT` | two program switches in one run of the port: GAME.EXE without a character runs MARTIAN.EXE, whose character creation runs GAME.EXE again |
 | `python3 tools/md/rp.py port-orphans OUT` | a save with things whose container is gone, where DOS hangs (docs/port/FIXES.md, "A save that hangs"); the port must finish it and keep them |
@@ -152,8 +152,8 @@ game's inputs and the values it read from outside, no game data. What DOS made o
 as digests: `tests/replay/golden/NAME/golden.json` (`tools/md/mdgolden.py`, over Exhume's
 `golden.py`). It holds a 64-bit BLAKE2b of each dump section at each checkpoint, taken as the port
 is compared with DOS (the masks, the far pointers' segments by the block they name), a SHA-256 of
-each saved-game file and of each file of the session's stage. MARTIAN.EXE's `_chargen` gets a
-digest of each frame, `golden/screens/_chargen.json`.
+each saved-game file and of each file of the session's stage. MARTIAN.EXE's sessions get
+a digest of each frame, `golden/screens/NAME.json`.
 
 - `python3 tools/md/rp.py golden [--only NAME ...]` makes them: each recording replayed twice in
   DOSBox-X, the two runs required identical, and once in the port. The words that hold far

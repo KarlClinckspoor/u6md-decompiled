@@ -43,10 +43,11 @@ static uint16_t ahead;     /* a word taken by kbhit, for getch */
 /* --feed-dos SCRIPT (tests): KEYFEED.COM's mode dos (tools/md/keyfeed.py) in the port. SCRIPT is
  * "GAP:BYTE ..." (decimal, hex), keyfeed.parse_keys(..., 'dos')'s entries. kbhit says "a key"
  * once it has been asked GAP times since the last key was read (counting the "no"s), getch gives
- * the byte at once; a key without ASCII is two entries, 0 then the scan code. So the port is
+ * the byte at once; a key without ASCII is two entries, 0 then the scan code. An entry of 100h is
+ * no key: that kbhit dumps the screen (--dump-screens) and says "no" too. So the port is
  * typed at the polls DOS was, whatever the host's speed. With the script used up, the keyboard is
  * the host's (KEYFEED says "no key" for ever then: a test ends before). */
-static struct { uint16_t gap; uint8_t b; } *feed;
+static struct { uint16_t gap, b; } *feed;
 #define FEED_POLL_MS 25    /* --video: a poll's time, as GAME.EXE's (runtime/wou/timer.c) */
 static int feed_n, feed_i, feed_cnt;
 
@@ -71,12 +72,13 @@ void m_set_feed(const char *script)
 			feed = realloc(feed, (size_t)cap * sizeof *feed);
 		}
 		feed[feed_n].gap = (uint16_t)g;
-		feed[feed_n++].b = (uint8_t)b;
+		feed[feed_n++].b = (uint16_t)b;
 		p = e;
 	}
 }
 
-/* --dump-screens FILE (tests): at each key read from the feed, before it is given, the screen
+/* --dump-screens FILE (tests): at each key read from the feed, before it is given, and at each
+ * entry of the feed that is no key, the screen
  * (A000:0000, 64000 bytes) and the DAC (768 bytes, 6 bits each) appended to FILE, as KEYFEED.COM's
  * dump does in DOS (tools/md/keyfeed.py; rp.py martian-screens compares the two) */
 static const char *dump_path;
@@ -108,8 +110,14 @@ int kbhit(void)
 {
 	plat_pump();
 	if (feed_i < feed_n) {
-		if (feed_cnt >= feed[feed_i].gap)
-			return -1;
+		if (feed_cnt >= feed[feed_i].gap) {
+			if (feed[feed_i].b != 0x100)
+				return -1;
+			dump_screen();
+			feed_i++;
+			feed_cnt = 0;
+			return 0;
+		}
 		feed_cnt++;
 		return 0;
 	}
@@ -139,7 +147,7 @@ int getch(void)
 		plat_pump();
 		dump_screen();
 		feed_cnt = 0;
-		return feed[feed_i++].b;
+		return (uint8_t)feed[feed_i++].b;
 	}
 	if (pending >= 0) {
 		w = (uint16_t)pending;
