@@ -410,6 +410,24 @@ window*/
 /*C_120E_029B*/TileDamage(int16 npc, int16 tile) {
 }
 
+/*a trap's bomb near the party, and its shot at it from up to 2 squares aside and 1-5 north. Turbo
+  C's -p works the arguments out from the left: the x draws its random numbers first. C leaves the
+  order open (gcc starts from the right), so the port takes the x before the call (CODE_REVIEW CR-077)*/
+#ifdef __TURBOC__
+#define TRAP_BOMB(tile) Explosion(MapX + OSI_rand(0, 2) - 1, MapY + OSI_rand(0, 1) - 1, tile)
+#define TRAP_SHOT(tile) Missiles(MapX + OSI_rand(0, 2) + OSI_rand(0, 2) - 2, MapY + OSI_rand(0, 4) - 5, 1, &a, &b, 8, tile, 0)
+#else
+#define TRAP_BOMB(tile) do { \
+	int16 trapX = MapX + OSI_rand(0, 2) - 1; \
+	Explosion(trapX, MapY + OSI_rand(0, 1) - 1, tile); \
+} while(0)
+#define TRAP_SHOT(tile) do { \
+	int16 trapX = MapX + OSI_rand(0, 2); \
+	trapX += OSI_rand(0, 2) - 2; \
+	Missiles(trapX, MapY + OSI_rand(0, 4) - 5, 1, &a, &b, 8, tile, 0); \
+} while(0)
+#endif
+
 /*the effect of object obj on creature npc (it stands on it)*/
 /*C_120E_02A2*/TerrainDamage(register int16 npc, int16 obj) {
 	int16 objTyp, objCls, kind;
@@ -475,12 +493,12 @@ window*/
 					CON_printf("Fire bomb!\n");
 					MUS_PlaySfx(0xb);
 					kind = 3;
-					Explosion(MapX + OSI_rand(0, 2) - 1, MapY + OSI_rand(0, 1) - 1, 0x107);
+					TRAP_BOMB(0x107);
 				break;
 				case 4:
 					CON_printf("Fragmentation bomb!\n");
 					MUS_PlaySfx(0xb);
-					Explosion(MapX + OSI_rand(0, 2) - 1, MapY + OSI_rand(0, 1) - 1, 0x106);
+					TRAP_BOMB(0x106);
 				break;
 				case 5:
 					CON_printf("Steam jet!\n");
@@ -488,7 +506,7 @@ window*/
 					kind = 3;
 					a = MapX;
 					b = MapY;
-					Missiles(MapX + OSI_rand(0, 2) + OSI_rand(0, 2) - 2, MapY + OSI_rand(0, 4) - 5, 1, &a, &b, 8, 0x104, 0);
+					TRAP_SHOT(0x104);
 				break;
 				case 6:
 					CON_printf("Heat Ray!\n");
@@ -496,14 +514,14 @@ window*/
 					kind = 3;
 					a = MapX;
 					b = MapY;
-					Missiles(MapX + OSI_rand(0, 2) + OSI_rand(0, 2) - 2, MapY + OSI_rand(0, 4) - 5, 1, &a, &b, 8, 0x16b, 0);
+					TRAP_SHOT(0x16b);
 				break;
 				case 7:
 					CON_printf("Freeze Ray!\n");
 					MUS_PlaySfx(10);
 					a = MapX;
 					b = MapY;
-					Missiles(MapX + OSI_rand(0, 2) + OSI_rand(0, 2) - 2, MapY + OSI_rand(0, 4) - 5, 1, &a, &b, 8, 0x16a, 0);
+					TRAP_SHOT(0x16a);
 					kind = 1;
 				break;
 				case 8:

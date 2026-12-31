@@ -197,9 +197,11 @@ is stated with each one.
 | CR-073 | low | B | new | port/martian/supertm.c:7915, 7999 | A driver fault leaves the busy word set |
 | CR-074 | low | B | new | port/martian (LoadTM) | Adapter letter E/T not forced to VGA |
 | CR-075 | low | A | FINDINGS | various | Bugs already listed in FINDINGS, confirmed still present |
-| CR-076 | low | A | new | object.c:959; npctrack.c:501 | AddInvObj's `SubMov(owner)` for a container writes past MovePts |
+| CR-076 | high | A | new | object.c:959; npctrack.c:501 | AddInvObj's `SubMov(owner)` for a container writes past MovePts; on a pointer it hangs DOS |
+| CR-077 | medium | B | new | gameloop.c (TerrainDamage) | Two arguments of one call draw random numbers; the host's order differs (fixed in the port) |
 
-Totals: 6 critical, 2 high, 21 medium, 46 low (75 in all). By group: 49 in A, 11 in B and 15 in
+Totals of the review itself, CR-001 to CR-075 (the two after them were found later, by recorded
+sessions): 6 critical, 2 high, 21 medium, 46 low. By group: 49 in A, 11 in B and 15 in
 both. 63 are new; the other 12 were already recorded, at least in part, in a source comment,
 `FINDINGS.md`, `MECHANICS.md`, `GAME_NOTES.md` or `PORT_PLAN.md`.
 
@@ -677,7 +679,11 @@ hit depends on bleeding and kill order.
 the row can only be 0x3ff, 0 or 1. Row 0x3ff reads `ScratchBuf->PTH_map[1023][x]`, about 10 KB past
 the 0x7900-byte block; at (x, 1023) with an unvisited (x, 0) the loop stays on the same cell. Same
 bytes in the port's arena if the arena matches. Possible hang; instrument `PTH_BuildPath` in a town
-replay to settle.
+replay to settle. **Settled on 2026-12-31 in the port: it hangs.** With the party at 122,23 on level 4
+and NPC 75h in mode 81h (`npc 0x75 schedindex 0; npc 0x75 mode 0x81`), `PTH_FindPath` finds a path and
+`PTH_BuildPath` never ends. Ordinary play seldom gets there: `PTH_FindPath`'s own slip (`y =
+WrapDelta(x - area_y)`) puts nearly every goal outside the area, so the search is not started or
+finds nothing. So no session can reach `PTH_BuildPath`'s end, `PTH_ReversePath` or `__DoOnPath`.
 
 **CR-035 (A, new).** rest.c:384-397. `NextSleep = 6` is set before the 3-steps-per-hour loop, and
 gameloop.c:897-898 counts it down hourly, so a rest of 6 hours or more wakes with the cooldown over:
@@ -904,7 +910,30 @@ number reaches, from the memory map: 100h-10Bh the pointers `SchedIndex`, `PathD
 10Ch-20Bh `DEXTE`; 20Ch-20Fh the pointer `NPCMode`; 210h-84Fh `AreaTiles`; 850h-9DFh
 `ScreenScanlines`; 9E0h-9F1h `Party`; 9F2h-9F9h the pointers `Level`, `Schedule`; 9FAh-BFBh
 `SchedPointer`; BFCh-BFFh the pointer `ScratchBuf`. For the pointers the port drops the write, so
-there it differs from DOS, whose pointer is then off. No session reaches one.
+there it differs from DOS, whose pointer is then off.
+
+**It can hang the game** (seen in DOS on 2026-12-31, recording the whole quest). At the end of Earp's
+dream ("All your friends have been killed!") the dollars of a dead friend go into a body, and in that
+run the body was object 525 (20Dh): `SubMov(525, 3)` took 3 from DS:46D1, the high byte of the far
+pointer `NPCMode`'s offset, which went from 0000h to FD00h. Every A.I. mode was then read from the
+wrong place, and `RunNPCTurns` never ended: the game stops there, with the picture on the screen and
+no answer to any key. The port, which drops that write, goes on. Whether it happens depends only on
+the number the free list gives the body, so on everything made and deleted before; four numbers (20Ch
+to 20Fh) reach `NPCMode`, twelve (100h to 10Bh) `SchedIndex`, `PathData` and `NPCFlag`, eight (9F2h to
+9F9h) `Level` and `Schedule`, four `ScratchBuf`. The session `quest` holds two knives more, in a
+corner of level 2, so that no container gets one of them, and there DOS and the port agree from the
+start to the hand-over; the hang itself has no session, since DOS never finishes it. Savage Empire's
+AddInvObj has the same line and should be looked at.
+
+**CR-077 (B, found by the `quest` session, fixed in the port).** gameloop.c, `TerrainDamage`. The
+traps' bombs and shots start at a random place: `Missiles(MapX + OSI_rand(0, 2) + OSI_rand(0, 2) - 2,
+MapY + OSI_rand(0, 4) - 5, ...)`, two arguments of one call that both draw. Turbo C (`-p`) works the
+arguments out from the left, so the x draws first; C leaves the order open, and gcc starts from the
+right. The port drew y first: the same number of draws, but another starting place, so another flight,
+a different number of display ticks and other palette cycling (checkpoint 6308 of `quest`, a heat ray
+in a tower). The port now takes the x before the call (`TRAP_BOMB`, `TRAP_SHOT`); under Turbo C the
+code is unchanged. No other call in GAME's C has draws in two of its arguments. Where two draws are
+added in one expression (`OSI_rand(1, 10) + OSI_rand(1, 10)`) the order does not matter.
 
 ### 5.5 Cross-file declarations
 

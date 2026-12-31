@@ -796,6 +796,9 @@ The sources reproduce these, marked `/*sic*/` or described in a comment:
   - ApplyTerrainEffects is called with the area-relative coordinates.
   - InsertObj tests `QuanType(objTyp)` before objTyp is set.
   - TakeObj skips the object after each one it deletes.
+  - AddInvObj charges the owner movement, a container too: past MovePts[], and for object numbers
+    20Ch-20Fh onto the pointer NPCMode, which hangs the game (CODE_REVIEW CR-076; met at the end
+    of Earp's dream).
 - **objcmd.c**
   - ShowPortrait sets objNum to 0x1d for type 0x179 and returns, and tests
     `objNum > 0xbf` after `objNum >= 0xc0`.
