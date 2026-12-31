@@ -53,9 +53,10 @@ the usual GOG folders on Windows.
 - **Saving and loading** are the game's own: Ctrl+S saves (it asks first). Quitting or closing
   the window does not save.
 - **F11**: the settings screen, in the title and the menu too. The game is paused while it is open.
-  - Display: fullscreen (also Alt+Enter), window scale, 4:3 aspect, whole-number scaling, at once.
+  - Display: fullscreen (also Alt+Enter), window scale, 4:3 aspect, whole-number scaling, at once; the
+    port's version.
   - Sound: the sound effects and their volume; the music and its volume, at once.
-  - Game: the game folder; recording on/off and the Hero's journey on/off (below); Open in
+  - Game: the game speed and the map animation limit (below); the game folder; recording on/off and the Hero's journey on/off (below); Open in
     Cartographer (below); the main menu at start, and this screen at start; New game.
   - Replay: the ten newest recordings, to watch (below).
   - Fixes and Enhance: each fix and each enhancement on or off (below), from the next start.
@@ -131,6 +132,29 @@ port then exits with code 3. A recording is only sure to replay exactly on the b
 The hooks are `HOOK_JOURNEY` in `SRC/hookgame.h`, nothing in the DOS builds, and
 `port/game/journey.c`, which only reads the game's variables, so the log does not change a game or
 its replay.
+
+## Game speed and map animation
+
+Both are rows of F11's Game tab, take effect at once and are off by default.
+
+**Game speed** (`game-speed=` in `mdport.cfg`): 100% (DOS) to 800%. The game's own waits are that much shorter: missiles in
+flight, the pauses of a fight, the bridge, rest, dreams, a follower's step, a talk's pause. These keep their pace: the
+music; the waits that make a sound or keep two sounds apart (all of `SRC/sound.c`, and
+those left as `TimerDelay` in `combat.c`, `canmove.c`, `map.c`, `npctrack.c`, `useact2.c` and `useact3.c`); a replay, which
+has its own speed; the title, the menu, the introduction and the ending.
+
+**Map animation limit** (`map-limit=` in `mdport.cfg`, the Game tab): on the map the game draws a picture, looks for a key and
+starts again, with no wait of its own, so its water, lights and people move as fast as the machine draws. In the port that
+is 7 or 8 pictures a second in a window: the game looks at the mouse at each of the map's 121 tiles, and the port rests a
+millisecond at each (hundreds a second with no mouse, as in a run with no window). Off, the default, leaves that as it is.
+At 10 to 70 the port draws that many a second, evenly, if the PC can. A key or a click never waits for the next picture.
+
+Idle pictures draw from the game's random numbers, as in DOS, where a faster PC or a longer wait gives other dice rolls.
+Recordings are not affected: a session played at any setting, or with the setting changed on the way, replays the same.
+
+The code is in `runtime/wou/kbd.c` (`osi_set_map_limit`) and
+`runtime/wou/pit.c` (`OSI_gameDelay`); the sources mark a wait that follows the speed with `GAME_DELAY` (`SRC/mdport.h`),
+which is plain `TimerDelay` in the DOS build.
 
 ## Fixes of the original's faults
 

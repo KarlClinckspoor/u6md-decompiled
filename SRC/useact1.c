@@ -642,7 +642,7 @@ extern int16 TargetDist;/*distance of the last target (use.c)*/
 			ShowObjects();
 			MapAnimEnabled = 1;
 			DisplayTick();
-			TimerDelay(0x3a2dcL);
+			GAME_DELAY(0x3a2dcL);
 			TalkFlags[0x56] |= 0x88;
 			TALK_talkTo(1, 0x56, 0);
 			DreamReleaseNpc(0x56);

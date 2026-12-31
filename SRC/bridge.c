@@ -133,7 +133,7 @@ extern uint16 ObjShapeType[];
 			}
 			ShowObjects();
 			DisplayTick();
-			TimerDelay(0x249f0L);
+			GAME_DELAY(0x249f0L);
 		}
 	} else {
 		for(x = BridgeX2; x >= BridgeX1; x--) {
@@ -145,7 +145,7 @@ extern uint16 ObjShapeType[];
 			}
 			ShowObjects();
 			DisplayTick();
-			TimerDelay(0x249f0L);
+			GAME_DELAY(0x249f0L);
 		}
 	}
 	CON_printf("The drawbridge slides out to cross the canal.\n");
@@ -165,7 +165,7 @@ extern uint16 ObjShapeType[];
 		for(y = BridgeY1 + 1; y <= BridgeY2; y++) {
 			ShowObjects();
 			DisplayTick();
-			TimerDelay(0x249f0L);
+			GAME_DELAY(0x249f0L);
 			for(x = BridgeX1; x <= BridgeX2; x++) {
 				for(objNum = FindLoc(x, y, MapZ); objNum >= 0; objNum = NextLoc()) {
 					if(GetType(objNum) == 0xc3 && GetFrame(objNum) != 0)
@@ -183,7 +183,7 @@ extern uint16 ObjShapeType[];
 		for(x = BridgeX1 + 1; x <= BridgeX2; x++) {
 			ShowObjects();
 			DisplayTick();
-			TimerDelay(0x249f0L);
+			GAME_DELAY(0x249f0L);
 			for(y = BridgeY1; y <= BridgeY2; y++) {
 				for(objNum = FindLoc(x, y, MapZ); objNum >= 0; objNum = NextLoc()) {
 					if(GetType(objNum) == 0xc3 && GetFrame(objNum) != 0)

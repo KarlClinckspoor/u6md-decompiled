@@ -42,12 +42,20 @@ static void set_music(void)
 		strax_set_volume(settings.music ? settings.music_volume : 0);
 }
 
+/* the pace settings: for a live game only (runtime/wou/osi.h) */
+static void set_pace(void)
+{
+	osi_set_game_speed(settings.game_speed);
+	osi_set_map_limit(settings.map_limit);
+}
+
 void session_set_config(const PlatConfig *cfg, int music)
 {
 	config = *cfg;
 	applied = settings;
 	music_on = music;
 	set_music();
+	set_pace();
 }
 
 /* only what changed: --scale and the like last until their own row is changed */
@@ -65,6 +73,7 @@ void session_apply_settings(void)
 		window = 1;	/* the platform layer takes the volume with the rest */
 	}
 	set_music();
+	set_pace();
 	applied = settings;
 	if (window)
 		plat_apply_config(&config);

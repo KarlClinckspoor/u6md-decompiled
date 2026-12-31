@@ -1366,7 +1366,7 @@ extern unsigned char TalkFlags[];
 			} else {
 				ShowObjects();
 				DisplayTick();
-				TimerDelay(0x5744aL);
+				GAME_DELAY(0x5744aL);
 				if(!(TalkFlags[0x76] & 0x20) || !(TalkFlags[0x76] & 0x40)) {
 					MUS_SweepSfx();
 					switch(GetTileAtXYZ(x, y, z)) {

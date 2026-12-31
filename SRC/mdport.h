@@ -19,6 +19,16 @@
 
 #include "portable.h"
 
+/*GAME_DELAY(n): one of the game's waits that the port's Game speed (F11) makes shorter; at 100% and in
+  a replay, TimerDelay(n) as it is (runtime/wou/pit.c). Under Turbo C it is TimerDelay itself, the same
+  bytes. The waits that make a sound or keep two apart stay plain TimerDelay's (docs/port/PORT.md)*/
+#ifdef __TURBOC__
+#define GAME_DELAY TimerDelay
+#else
+void OSI_gameDelay(uint32_t n);
+#define GAME_DELAY(n) OSI_gameDelay(n)
+#endif
+
 /*a string literal the game writes into (DOS has no read-only data; a host keeps literals
   read-only): the port gives it a writable copy of its own. Exhume's WRITABLE_STR is a block-scope
   compound literal, which dies with its block; this one is static, so the pointer may outlive the

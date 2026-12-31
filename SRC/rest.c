@@ -345,7 +345,7 @@ extern int16 LinesBeforeMore;
 	tent[4] = AddMapObj(0x2086, 0, 1, x, y, MapZ);
 	DisplayTick();
 	PartyEnter(1);
-	TimerDelay(0xe8b70L);
+	GAME_DELAY(0xe8b70L);
 	ObjShapeType[tent[4]] = GetType(tent[4]) + 0x1c00;
 	ShowObjects();
 
@@ -430,14 +430,14 @@ extern int16 LinesBeforeMore;
 wakeUp:
 	IsResting = 0;
 	CON_mouseOn(mouseState);
-	TimerDelay(0xe8b70L);
+	GAME_DELAY(0xe8b70L);
 	ObjShapeType[tent[4]] = GetType(tent[4]) + 0x2000;
 	ShowObjects();
 	DisplayTick();
 	if(SoundFlag && soundCard != 3)
 		MUS_MorningSong(0);
 	else
-		TimerDelay(0xe8b70L);
+		GAME_DELAY(0xe8b70L);
 	PartyExit(x, y, MapZ, 1);
 
 	/*the tent is taken down*/

@@ -638,7 +638,7 @@ stop:
 		}
 		}
 		if(num_dst == 1)
-			TimerDelay((MissileRefresh[misType] + 1) * 0x94fL);
+			GAME_DELAY((MissileRefresh[misType] + 1) * 0x94fL);
 	}
 
 	if(projTile && !(attr & 2) && !(attr & 8))

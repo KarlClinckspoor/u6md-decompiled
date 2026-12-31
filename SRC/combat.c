@@ -2625,7 +2625,7 @@ static int EnhCanFire(int16 att_objNum, int16 weap) {
 				ClrInvisible(objNum);
 				ShowObjects();
 				DisplayTick();
-				TimerDelay(0x745b8L);
+				GAME_DELAY(0x745b8L);
 				ObjShapeType[objNum] = 0x16a | ((OSI_rand(0, 2) ? 3 : 7) << 10);
 				ShowObjects();
 				DisplayTick();
@@ -2640,7 +2640,7 @@ static int EnhCanFire(int16 att_objNum, int16 weap) {
 			ObjShapeType[objNum] = 0xfe;
 			ShowObjects();
 			DisplayTick();
-			TimerDelay(0x745b8L);
+			GAME_DELAY(0x745b8L);
 			if(weak)
 				DeleteObj(objNum);
 			else
@@ -2657,7 +2657,7 @@ static int EnhCanFire(int16 att_objNum, int16 weap) {
 				ClrInvisible(objNum);
 				ShowObjects();
 				DisplayTick();
-				TimerDelay(0x745b8L);
+				GAME_DELAY(0x745b8L);
 				ObjShapeType[objNum] = 0x16a | ((OSI_rand(0, 2) ? 3 : 7) << 10);
 				ShowObjects();
 				DisplayTick();
@@ -3017,12 +3017,12 @@ static int EnhCanFire(int16 att_objNum, int16 weap) {
 			SetFrame(attacker, (oldFrame >> 4) % 4 * 8 + 3);
 			ShowObjects();
 			DisplayTick();
-			TimerDelay(0xdbba0L);
+			GAME_DELAY(0xdbba0L);
 			for(frame = 0x23; frame <= 0x30; frame += 4) {
 				SetFrame(attacker, frame);
 				ShowObjects();
 				DisplayTick();
-				TimerDelay(0x927c0L);
+				GAME_DELAY(0x927c0L);
 			}
 			SetFrame(attacker, oldFrame);
 			ShowObjects();
@@ -3124,7 +3124,7 @@ static int EnhCanFire(int16 att_objNum, int16 weap) {
 			MUS_PlaySfx(0x1a);
 			VIS_UpdateView();
 			ShowObjects();
-			TimerDelay(0x5744aL);
+			GAME_DELAY(0x5744aL);
 		}
 	}
 	if(!noLine)
@@ -3149,7 +3149,7 @@ static int EnhCanFire(int16 att_objNum, int16 weap) {
 		TimerDelay(0xba2cL);
 		if(target == 0x66) {
 			COMBAT_showHit(0x66);
-			TimerDelay(0x122e4cL);
+			GAME_DELAY(0x122e4cL);
 			Cutscene9();
 			DreamWakeUp();
 			TalkFlags[0x46] |= 8;

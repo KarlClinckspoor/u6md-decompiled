@@ -182,7 +182,7 @@ extern char DirIncrX[8], DirIncrY[8];
 	VIS_UpdateView();
 	ShowObjects();
 	DisplayTick();
-	TimerDelay(0x245c98L);
+	GAME_DELAY(0x245c98L);
 	ResetMapView();
 	AnimateAtPrompt = 0;
 	if(PartySize > 1) {
@@ -267,7 +267,7 @@ extern char DirIncrX[8], DirIncrY[8];
 	MapZ = 2;
 	MAP_LoadAround();
 	ObjShapeType[0] = GetType(1) | 0x2c00;
-	TimerDelay(0x48b930L);
+	GAME_DELAY(0x48b930L);
 	AnimateAtPrompt = 1;
 	VIS_UpdateView();
 	ShowObjects();
@@ -459,7 +459,7 @@ extern char DirIncrX[8], DirIncrY[8];
 	}
 	DeleteObj(obj);
 	AnimateTiles();
-	TimerDelay(0x1d16eL);
+	GAME_DELAY(0x1d16eL);
 }
 
 /*the chain: obj at (x, y) goes off, then every object 0x85 of quality q,

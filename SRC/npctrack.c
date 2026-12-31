@@ -720,7 +720,7 @@ extern int16 AreaX, AreaY;
 				ShowObjects();
 				OBJ_ShowMultiTile(TILE_FRAME(obj), 0x1000, 5, 4);
 				DisplayTick();
-				TimerDelay(238300L);
+				GAME_DELAY(238300L);
 			}
 			if((ObjStatus[objNum] & 0xe5) == 0xa5 && HitPoints[0] <= 4)
 				break;

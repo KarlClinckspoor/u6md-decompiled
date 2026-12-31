@@ -379,7 +379,7 @@ char *TALK_GetCharName(int16);
 							SetTypeUnconscious(0x68);
 							VisibilityDirty = 1;
 							DisplayTick();
-							TimerDelay(0x122e4cL);
+							GAME_DELAY(0x122e4cL);
 							ObjShapeType[0] = OrigShapeType[1];
 							ObjShapeType[0x68] = OrigShapeType[0x68];
 							PartyTeleport(WakeX, WakeY, MapZ, 0);
