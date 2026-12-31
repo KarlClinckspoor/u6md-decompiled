@@ -8,7 +8,8 @@
 # last key was read (default `feed`), and the clock reads 1990-01-01 12:00:00 (so GAME's seed,
 # gettime's seconds, is fixed). The run is then the same on every host and every time.
 # Names: tools/md/keyfeed.py (esc enter space left right up down home end pageup pagedown f1..f10,
-# one character as typed, ctrl+X, alt+X, t:TEXT).
+# one character as typed, ctrl+X, alt+X, t:TEXT). A long script can be a file here instead:
+# `keys_file`, a line GAP:AX for each key (the BIOS's AX in hex), and # notes.
 
 [_chargen]
 # MARTIAN.EXE N X (no music, so the title ends at the first key and not at a point of its song;
@@ -474,3 +475,252 @@ keys = "d right enter home enter space space space d right enter t:5 enter right
 feed = 40
 setup = "teleport 230 489 0; give avatar 0x39 20; give avatar 0x50; give avatar 0x31; place 0x50 230 488 0; place 0x33 231 488 0; place 0x10c 229 489 0; place 0x31 229 488 0; place 0x19b 231 489 0 0 0"
 keys = "space space space space m up up m pageup left m left left m right m end left up m up up f1 m tab right enter t:5 enter 2 m tab right right enter tab left enter space ctrl+s y"
+
+# The Use command (docs/MECHANICS.md, "The use command"), a group of actions a session, with the
+# Avatar alone on the canal's south bank so nobody walks into a square: U, the thing (a direction
+# key for the square beside the Avatar; Tab, the slot cursor and Enter for the pack), then what it
+# is used on, the same way. A space after each one takes the wait of a long message, or passes.
+
+# Berries (UsePickBerries, UseEatBerries): a hammer on an oxium geode (20 or so blobs fall out) and
+# on one already broken; the pink, green and brown berries twice each ("an increase in"), the blue
+# one (sick and drunk); a berry that is not edible; the geode by hand
+[use-berries]
+feed = 40
+setup = "party 1 2 3; teleport 230 489 0; give avatar 0x33; give avatar 0x49 2; give avatar 0x4a 2; give avatar 0x4b 2; give avatar 0x4c 1; place 0x82 230 488 0 1 0 0; place 0x82 231 489 0 1 0 1; place 0x4e 229 489 0 3"
+keys = "space space space space u tab right enter up space u tab enter right space u tab right enter space u tab enter space u tab enter space u tab enter space u tab enter space u tab enter space u tab enter space space u left space u up space f1 space space ctrl+s y"
+
+# The shovel (UseDigHole, UseLoadDirt, UseUnloadCart, UseDirtOnBelt, UseFillHole): a hole dug to the
+# north-east, and tried deeper; dirt into the wheel barrow, and no more room; the barrow emptied
+# into the hole, dirt into a rail car (its seventh load), nothing left in the barrow, no more room
+# in the car, a load out of it, ore with dirt ("You can't mix"), another load out; coal, dirt and
+# ore onto the belt
+[use-dig]
+feed = 40
+setup = "party 1; teleport 230 491 0; give avatar 0x42; place 0x102 230 490 0 1; place 0x10c 229 490 0; place 0x19a 229 491 0 6 1 0; place 0x1bb 231 492 0 1; place 0x1bc 230 492 0 1; place 0xe9 229 492 0"
+keys = "space space space space u tab right enter pageup space u tab enter pageup space u tab enter up home space u tab enter right home space u tab enter home pageup space u tab enter right left space u tab enter home up space u tab enter pagedown left space u tab enter left up space u tab enter pagedown left space u tab enter left right space u tab enter down end space u tab enter left end space u tab enter pagedown end space space ctrl+s y"
+
+# Burying (UseBury, UseMoveDirt, UseFillHole, SearchHole): two things in a hole; a hole with things
+# in it filled (they come out); no more dirt on dirt; the Avatar himself ("Don't bury people on
+# Mars!"); a knife that is in no hole; dirt and ore moved; a hole dug, the hatchet dropped into it
+# and covered
+[use-bury]
+feed = 40
+setup = "party 1; teleport 230 491 0; give avatar 0x42; give avatar 0x31; place 0x101 231 491 0 1; place 0x36 231 491 0; place 0x31 231 491 0; place 0x102 230 490 0 1; place 0x101 229 491 0 1; put 0x3b 5; put 0x36; place 0x102 229 490 0 1; place 0x102 230 492 0 1; place 0x1ba 231 490 0 1 0 1; place 0x36 231 492 0"
+keys = "space space space space u tab right enter up right space u tab enter home left space u tab enter down right space u tab enter down enter space u tab enter down pagedown space u tab enter down end space u tab enter pageup up space u tab enter down space d right right enter down enter space u tab right enter pageup down space space space ctrl+s y"
+
+# The Martian seeds (UseBury, UseUprootPlant, UseOpenPod, UseChemicals, UseBucket): a seed planted;
+# a pod plant uprooted, and one with no hole under it; a ripe pod opened (an unconscious Martian),
+# one not grown and one open already; water, nitrogen (twice), phosphorous and potash for the seed;
+# lamp oil and acid on another; nitrogen where there is no seed
+[use-plant]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x42; give avatar 0x36; give avatar 0xa0 1 0 1; give avatar 0xeb 1 0 3; give avatar 0xeb 1 0 3; give avatar 0xeb 1 0 1; give avatar 0xeb 1 0 0; give avatar 0xeb 1 0 4; give avatar 0xeb 1 0 2; give avatar 0xeb 1 0 3; place 0x101 231 489 0 1; place 0xfc 231 489 0 1; place 0x102 230 488 0 1; place 0x101 229 489 0 1; put 0xfc 1; place 0xfb 229 489 0 1 0 3; place 0x101 230 490 0 1; put 0xfc 1; place 0xfb 230 490 0 1 0 1; place 0x101 231 488 0 1; put 0xfc 1; put 0x36; place 0xfb 231 488 0 1 0 1; place 0xfb 229 488 0 1 0 2; place 0xfb 229 490 0 1 0 4"
+keys = "space space space space u tab right enter up right space u tab enter pageup space u tab enter home space u tab right enter left space u tab enter down space u tab enter end space u tab right enter right space u tab down left left left enter right space u tab enter right space u tab enter right space u tab enter right space u tab enter down space u tab enter down space u tab enter home space space space ctrl+s y"
+
+# Wormsbane and buckets (UseHarvestSeed, UsePlantSeed, UseBucket, UsePourBucket): ice dumped from a
+# bucket before it melts, and the bucket empty; a seed harvested, no more; one planted, one nowhere;
+# water on a seed (it sprouts), on the plant (it grows a seed) and on it again; the fountain; a
+# bucket poured into one on the ground and back, into one in the pack, into itself; water on the
+# Avatar, into a full bucket, on the ground (twice); then up to the canal, whose pumps run
+[use-seed]
+feed = 40
+setup = "party 1; teleport 230 491 0; npc 0x76 talkflags |0x60; give avatar 0x9e 2; give avatar 0xa0 1 0 1; give avatar 0xa0 1 0 1; give avatar 0xa0 1 0 2; give avatar 0xa0 1 0 0; give avatar 0xa0 1 0 1; give avatar 0xa0 1 0 1; give avatar 0xa0 1 0 1; give avatar 0xa0 1 0 1; place 0x9d 229 491 0 1 0 1; place 0x112 231 490 0; place 0x9e 231 491 0 1; place 0xa0 229 490 0"
+keys = "u tab down enter down y space u tab enter up space u left space u left space u tab up right enter down space u tab enter esc space u tab right enter right space u tab right enter right space u tab down enter right space u tab left enter pageup space u tab enter home space u tab enter home space u tab enter tab right enter space u tab enter tab enter space u tab right enter enter space u tab left left left down enter tab right enter space u tab enter end space u tab left enter left space up up up up u tab enter up space space ctrl+s y"
+
+# Lights in the hands (UseLightWithMatch, UseLight, UsePutOutLight): a torch with nothing to light it
+# with; matches got; a torch from the stack lit, and not put out ("No.")
+[use-torch]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x6d 3; give avatar 0x6f; give avatar 0x71; give avatar 0x73; give avatar 0x75; give avatar 0x7c 3; place 0x6b 231 489 0 9"
+keys = "space space space space u tab right enter space g right space u tab right enter space u tab left left left down enter tab enter space space space ctrl+s y"
+
+# The same with a tinder box: a candle and a lantern (its can of oil goes) in the two hands, no hand
+# left for the candelabra; the lantern put out
+[use-lamps]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x6c; give avatar 0x6f; give avatar 0x75; give avatar 0x71; give avatar 0x73; give avatar 0x7c 1"
+keys = "space space space space u tab right right enter space u tab enter space u tab enter space u tab left left left down enter tab enter space space space ctrl+s y"
+
+# Fire and oil (UseBurn, BurnMoney, UseRefuelLantern): a lit lantern on the ground used on a lit lamp,
+# a book, paper money, a hatchet, a candle and a candelabra; a torch burnt out; oil into a full
+# lamp and into the lantern, which is put out; a lamp from the pack lit, and a lantern with no oil
+# left; the last match on a candle
+[use-fire]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x7c 2; give avatar 0x73; give avatar 0x75; give avatar 0x6c; give avatar 0x6b 1; place 0x94 231 489 0; place 0x6f 229 489 0; place 0x84 229 489 0 20; place 0x31 230 490 0; place 0x6f 230 488 0; place 0x76 231 488 0 1 60; place 0x74 229 488 0 1 200; place 0x71 231 490 0; place 0x6e 229 490 0 1 90"
+keys = "space space space space u pageup home space u pageup right space u pageup left space u pageup down space u pageup up space u pageup pagedown space u end end space u tab right enter home space u tab enter pageup space u pageup pageup space u tab right enter space u tab left enter space u tab right enter left space f1 space space ctrl+s y"
+
+# Tools (UseSwitch, UseFastenSwitch, UseInstallDrill, UseFixRail, UseOnCrate, UseInstallHeartstone,
+# UseDrill): a loose switch turned, fastened, turned (the turntable's rails too), loosened, turned; a
+# drill onto its cart; a rail mended; a box and a crate opened and nailed shut by the sledge
+# hammer, tried by hand, the crate opened by the pry bar; a heartstone into a metal woman, and a
+# second; the drill with nothing to drill
+[use-tools]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x87; give avatar 0x34; give avatar 0x111; give avatar 0x66; give avatar 0x1aa 1; give avatar 0x1aa 1; place 0x19b 231 489 0 0 1 0; place 0x19d 230 488 0 0 0 1; place 0x1b7 229 489 0; place 0x1b8 229 489 0; place 0x55 230 490 0 1 0 2; place 0x56 231 490 0 1 0 2; place 0x11f 229 490 0 0 0; place 0x194 231 488 0; place 0x195 229 488 0"
+keys = "space space space space u right space u tab right enter right space u right space u tab enter right space u right space u tab enter left space u tab right enter pageup home space u tab right enter down space u tab enter down space u down space u tab enter down space u tab enter pagedown space u tab enter pagedown space u pagedown space u tab down left left left enter pagedown space u tab right enter end space u tab enter end space u left space f1 space space ctrl+s y"
+
+# Panels and the wrench (UseFastenPanel, UseCabinetPanel): loosened, used, fastened again; one of the
+# right shape, one of the wrong shape; a broken one, one with no cabinet; the kinds 4, 5 and 0; one in
+# the pack; then those used by hand
+[use-fasten]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x87; give avatar 0x1ca 0 1; place 0x1c9 231 489 0 0 0; place 0x1ca 231 489 0 0 0; place 0x1c9 229 489 0 0 2; place 0x1ca 229 489 0 0 1 1; place 0x1c9 230 490 0 0 1; place 0x1ca 230 490 0 0 1 2; place 0x1ca 231 490 0 0 2; place 0x1ca 229 490 0 0 1; place 0x1c9 231 488 0 0 4; place 0x1ca 231 488 0 4 4; place 0x1c9 229 488 0 0 5; place 0x1ca 229 488 0 7 1; place 0x1c9 230 488 0 0 0; place 0x1ca 230 488 0 3 1"
+keys = "space space space space u right space u tab right enter right space u right space u tab enter right space u tab enter left space u tab enter down space u tab enter pagedown space u tab enter end space u tab enter pageup space u tab enter home space u tab enter up space u tab enter tab right enter space u left space u down space u pagedown space u end space f1 space space ctrl+s y"
+
+# The panels of cabinets 1, 3, 7 (no water pressure), 6 (lenses), 5 (no sprayer), 4 (no dream machine)
+# and 9
+[use-panels]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x1c9 231 489 0 0 1; place 0x1ca 231 489 0 0 0; place 0x1c9 229 489 0 0 3; place 0x1ca 229 489 0 0 0 2; place 0x1c9 230 488 0 0 7; place 0x1ca 230 488 0 7 0; place 0x1c9 230 490 0 0 6; place 0x1ca 230 490 0 6 0; place 0x1c9 231 488 0 0 5; place 0x1ca 231 488 0 5 0; place 0x1c9 229 488 0 0 4; place 0x1ca 229 488 0 4 0; place 0x1c9 231 490 0 0 9; place 0x1ca 231 490 0 9 0"
+keys = "space space space space u right space u left space u up space u down space u pageup space u home space u pagedown space space space ctrl+s y"
+
+# The canals' valve (UseValve, BargePumps, Cutscene7), then it and the panels 7 and 6, all done
+[use-canals]
+feed = 40
+setup = "party 1; teleport 230 489 0; npc 0x76 talkflags |0x20; place 0xdc 231 489 0; place 0x1c9 230 488 0 0 7; place 0x1ca 230 488 0 7 0; place 0x1c9 230 490 0 0 6; place 0x1ca 230 490 0 6 0"
+keys = "space space space space u right space space space space space space space u right space u up space u down space space space ctrl+s y"
+
+# Things to read and look at (UseRead, UseMap, UseSextant, UseMirror, UseWrongTool): the affidavit
+# with its three signatures, a long text, one past MDTEXT.LZC's end, the map, the sextant, the mirror;
+# then a camera, a clock, a berry, a machine, a cable, oxium and the dream machine's panel, which
+# say why they are no use
+[use-read]
+feed = 40
+setup = "party 1; teleport 230 489 0; npc 5 talkflags |8; npc 0x19 talkflags |8; npc 0x1a talkflags |8; give avatar 0x94 1 0; give avatar 0x97 1 1; give avatar 0xf3 1 5; give avatar 0x94 1 250; give avatar 0x96 1 0; give avatar 0x60; give avatar 0x93; give avatar 0xb8; give avatar 0x125; give avatar 0x4d; give avatar 0x143; give avatar 0xc7; give avatar 0x83 5; give avatar 0x120"
+keys = "space space space space u tab right enter space space space space u tab right enter space space space space space space u tab right enter space space space space space space u tab down left left left enter space space u tab right enter space space space u tab right enter space u tab right enter space u tab down left left left enter space u tab right enter space u tab right enter space u tab right enter space u tab down left left left enter space u tab right enter space u tab right enter space space ctrl+s y"
+
+# Coal, a drill, a hatch and a spittoon by hand, then the instruments (UseInstrument): cymbals,
+# tambourine, drum, accordion, the gong by its hammer; pool cue, rubber gloves and tongs into the
+# hands (UseTakeAndReady)
+[use-hands]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x1bc 231 489 0 1; place 0x1b8 229 489 0; place 0x1ab 230 488 0; place 0x11e 230 490 0; place 0x118 231 488 0; place 0x119 229 488 0; place 0x11a 231 490 0; place 0x11b 229 490 0; give avatar 0xe7; give avatar 0x12a; give avatar 0x191; give avatar 0x26; give avatar 0x88"
+keys = "space space space space u right space u left space u up space u down space u pageup space u home space u pagedown space u end space u tab right enter tab right enter space u tab right enter space u tab enter space u tab enter space f1 space space ctrl+s y"
+
+# Chests and gates (UseChest, UseGate, UseGateB5): a chest opened and searched, one locked, one nailed
+# shut, one closed and opened; a door opened, a locked one, a hatch closed, opened, and closed again
+# with the Avatar on it ("Blocked!"); a locked gate; a box in the pack
+[use-chests]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x68 231 489 0 0 0 1; put 0x36; put 0x3b 5; place 0x57 229 489 0 0 0 2; place 0x11c 230 488 0 0 0 2; place 0x130 230 490 0 0 0 0; place 0x98 231 488 0 0 0 1; place 0xde 229 488 0 0 128 1; place 0x1a5 231 490 0 0 0 0; place 0xb5 229 490 0 0 128 0; give avatar 0x55 1 0 1; put 0x36; give avatar 0xce 1 2; give avatar 0x13a 1 0; give avatar 0xce 1 0"
+keys = "space space space space u right space u right space u left space u up space u down space u down space u pageup space u pageup space u home space u pagedown space u pagedown space u end space u tab right enter space u tab enter space pagedown u enter space space ctrl+s y"
+
+# Gates and automatic doors, and oil (UseGateB5, UseAutoDoor, UseOil): two gates opened, one closed;
+# doors rusted, locked and without power; oil on a rusted door, on one that is not, on another, on a
+# locked one that is rusted too, on a gate, and a chemical that is no oil
+[use-doors]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0xb5 231 489 0 0 0 0; place 0xb5 230 488 0 0 0 4; place 0xe3 229 489 0 0 192; place 0xb3 230 490 0 0 192; place 0xe3 231 490 0 0 128; place 0xb3 229 490 0 0 0; place 0xe3 229 488 0 0 0; place 0x98 231 488 0 0 192 1; give avatar 0x7c 2; give avatar 0xeb 1 0 4; give avatar 0xeb 1 0 1"
+keys = "space space space space u right space u right space u up space u up space u left space u down space u pagedown space u end space u home space u tab right enter left space u tab enter left space u tab enter down space u tab enter pageup space u tab enter up space u tab enter right space u pageup space space ctrl+s y"
+
+# The ray guns (UseGunSetting, UseRadium): the settings of a combination gun, a heat ray gun and a
+# freeze ray gun; radium chips into the freeze gun and into the heat gun, which needs only one
+[use-guns]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x2d; give avatar 0xf0 200; give avatar 0xf1 10; give avatar 0x1c1 9; give avatar 0x88; place 0x166 231 489 0; place 0x31 229 489 0"
+keys = "space space space space u tab right enter s space u tab enter r space u tab enter c space u tab right enter enter enter space u tab right enter space s space u tab enter space r space u tab down left left left enter tab up right right right enter t:1 enter space u tab down left left left enter tab up right right enter t:3 enter space space space ctrl+s y"
+
+# A block of radium (UseRadium) without tongs ("OUCH"): into a power unit, on a hatchet, on itself
+[use-radium]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x122 231 489 0 0 0 0; place 0x1c0 230 488 0 1; place 0x1c0 229 489 0 1; place 0x31 230 490 0"
+keys = "space space space space u up right space u left down space u left left space f1 space space space ctrl+s y"
+
+# The spray guns (UseSprayGun, UseChargeSprayGun): empty; weed killer on a devil plant, a vine and a
+# tree, on a hatchet and on the Avatar; paint into the empty gun, sprayed at him, at the hatchet and
+# at the ground; weed killer and paint again
+[use-spray]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x81 0 0; give avatar 0x105 5 0; give avatar 0x77; give avatar 0x80; give avatar 0x77; give avatar 0x80; give avatar 0x77; place 0x12c 231 489 0; place 0xcd 229 489 0; place 0x198 230 488 0; place 0x31 230 490 0; place 0xab 231 488 0 1 0 0"
+keys = "space space space space u tab right enter right space u tab right enter right space u tab enter left space u tab enter up space u tab enter down space u tab enter enter space u tab right enter tab left enter space u tab enter enter space u tab enter down space u tab enter end space u tab right enter tab left enter space u tab right enter tab left enter space space space f1 space ctrl+s y"
+
+# Cannons (UseCannon, UseLoadCannon, Explosion): at a door with stone balls ("Splat!") and with steel
+# ones; steel balls into the first, and no second lot; the door in two shots; one at nothing. Then
+# the oxium bin and the valve without pressure
+[use-cannon]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x14d 231 489 0 0 0 1; place 0xad 234 489 0 0 0 0; place 0x14d 229 489 0 0 1 3; place 0xad 226 489 0 0 0 2; place 0x14d 230 490 0 0 0 2; give avatar 0x8a; give avatar 0x8a; place 0xd4 230 488 0; place 0xdc 231 488 0; place 0x54 229 488 0"
+keys = "space space space space u right space u left space u tab right enter right space u tab enter right space u right space u right space u down space u up space u pageup space space f1 space space ctrl+s y"
+
+# The drill on its cart (UseDrill): two loads of ore to the east, then nothing; one of coal to the west,
+# then nothing; a stone to the north, then nothing
+[use-drill]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x1b9 231 489 0 1 0 4; place 0x1bd 232 489 0 0 2; place 0x1b9 229 489 0 1 0 1; place 0x1be 228 489 0 0 1; place 0x1b9 230 488 0 1 0 3; place 0xd5 230 487 0 0 1; place 0x1b9 230 490 0 1 0 0"
+keys = "space space space space u right space u right space u right space u left space u left space u up space u up space space ctrl+s y"
+
+# Billiards without a cue and with one, and again; the organ with its seat, by the organ and by the
+# seat (MUS_PlayMelody), and one without, played on the keys
+[use-games]
+feed = 40
+setup = "party 1; teleport 230 489 0; place 0x18f 231 489 0; give avatar 0x191; place 0xa5 230 488 0; place 0x199 229 488 0; place 0xa5 230 491 0"
+keys = "space space space space u right space u tab right enter space u right space u right space u up space space u home space down u down 1 5 9 0 esc space space space ctrl+s y"
+
+# The telescope (UseTelescope) east, nowhere, and from the ground south; the elixir on the Avatar;
+# oxygenated air (UseOxygenatedAir, SPELL_ReviveNPC) on a body and on him
+[use-telescope]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x5e; place 0x5e 231 489 0; place 0x79 230 488 0; place 0x144 229 489 0 2; place 0x155 230 490 0 2; give avatar 0x144 3; place 0x155 231 490 0 1"
+keys = "space space space space u tab right enter right space u tab enter esc space u right down space u up enter space u left down space u left enter space space space f1 space ctrl+s y"
+
+# The belt's rollers (UseFixRollers) that cannot be mended, and those that can; the dreamstuff hoard
+# (UseDreamstuffHoard) without the talent, then with it (a green berry), three times; what two of
+# them hold (UseDreamstuff)
+[use-rollers]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x90; give avatar 0x90; place 0xc0 231 489 0 0 0 0; place 0xc0 232 489 0 0 0 1; place 0xc0 233 489 0 0 0 1; place 0xc0 234 489 0 0 0 1; place 0xc0 235 489 0 0 0 1; place 0xc0 236 489 0 0 0 1; place 0xc0 230 488 0 0 0 1; give avatar 0x0c; give avatar 0x1c7; place 0x1c7 230 490 0 0 1; place 0x4a 229 489 0 1; place 0x1c7 231 490 0"
+keys = "space space space space u tab right enter up space u tab enter right space u down space u left space u down space u down space u pagedown space u tab right enter space u tab enter space space space space ctrl+s y"
+
+# The lens tower (UseInstallLenses, PanelRubyLenses, Cutscene6): a lens that breaks, one put on its
+# holder, a tracking motor on the other's, the next refused; the panel with a wrong coordinate, then,
+# at night, with the time (22:08): the wait until dawn
+[use-lenses]
+feed = 40
+setup = "party 1; teleport 230 489 0; set Time_H 22; set Time_M 0; npc 0x30 talkflags |0x80; give avatar 0xce 1 2; give avatar 0xce 1 0; give avatar 0x13a 1 0; give avatar 0x13a 1 0; place 0xca 231 489 0 0 0 0; place 0xca 229 489 0 0 0 1; place 0x1c9 230 488 0 0 6; place 0x1ca 230 488 0 6 0"
+keys = "space space space space u tab right enter right space u tab right enter right space u tab enter left space u tab enter left space u up t:100 enter space u up t:2208 enter space space space space space space space space space space ctrl+s y"
+
+# A dream machine (PanelDreamMachine, UseInstallHeadgear, Cutscene12) without headgear, the headgear
+# installed, a metal woman without a heartstone in it, then with one: Chsheket, who joins; used again,
+# she dreams until dawn
+[use-dream-robot]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x128; give avatar 0x1aa; give avatar 0x128; place 0x122 228 490 0 0 0 1; place 0x121 229 490 0; place 0x11f 229 490 0; place 0x120 231 490 0 0 1; place 0x1c9 230 488 0 0 4; place 0x1ca 230 488 0 4 0"
+keys = "space space space space u up space u tab right enter pagedown space u up space u tab enter end space u up space space space space space space space space t:bye enter space space space u up space u tab right enter end space space space space f1 space ctrl+s y"
+
+# The same with a party of five: Sherman leaves to make room for her
+[use-dream-five]
+feed = 40
+setup = "party 1 2 3 4:Dibbs 5:Sherman; teleport 230 489 0; place 0x122 228 490 0 0 0 1; place 0x121 231 490 0; place 0x11f 231 490 0 0 1; place 0x64 231 490 0; place 0x120 232 490 0 0 1; place 0x1c9 230 488 0 0 4; place 0x1ca 230 488 0 4 0"
+keys = "space space space space u up space space space space space space space space space space space space space space space space space space t:bye enter space space space space space space ctrl+s y"
+
+# The rubber sprayer (PanelRubberSprayer, UseChargeSprayGun's rubber): empty; rubber without dye (the
+# metal woman says so); dye; nobody under it; the Avatar under it
+[use-rubber]
+feed = 40
+setup = "party 1; teleport 230 489 0; give avatar 0x14c; give avatar 0x7b; place 0x114 231 489 0 0 0; place 0x1c9 230 488 0 0 5; place 0x1ca 230 488 0 5 0"
+keys = "space space space space u up space u tab right enter right space u up space space space space space space space t:bye enter space space u tab enter right space u up space right u home space f1 space space ctrl+s y"
+
+# The whole quest, from a new game in the capsule to the hand-over to the ending program: the power,
+# the prisoners' dreams, the seed and the bodies, the lenses and the canals, the iron ore, the sea
+# gate, Raxachk's dream and the great cannon. Its keys are in quest.keys, whose notes say what each
+# part does; they were typed into the port on 2026-12-24. The debug teleport (NPC 1's talk flag 40h)
+# skips 122 of the ways between places. Each run writes a STATE.OUT of 3.3 GB.
+#
+# Two things differ from the run of 2026-12-24, because DOS hangs in that one: at the end of Earp's
+# dream (turn 643) a body holding dollars has object number 525, and AddInvObj's SubMov writes over
+# the pointer NPCMode (docs/CODE_REVIEW.md, CR-076; the port drops that write, so it went on). Two
+# knives in a corner nobody visits (level 2, 1,1 and 2,1) shift the object numbers, so no container
+# gets one that reaches a pointer. That shift also changes where the party walks as it leaves the
+# cannon barge (MoveFollowers takes places from CurrentBarge, whose objects are gone by then), and so
+# the random numbers after it; a second teleport beside Argyre's dream machine (turn 2508) draws the
+# eight that are missing, and Raxachk's dream then runs as it was planned.
+#
+# With the fixes on it differs from Raxachk's dream on, at 866 checkpoints, in the day to wake up on
+# and, for the last 31, in the date after waking (25 for DOS's 22), and in nothing else: it is the
+# cliff dream, whose DreamEnter sets the date only with MD-007 (dream-date, above)
+[quest]
+fix = "dream-date"
+keys_file = "quest.keys"
+setup = "npc 1 talkflags |0x40; place 0x36 1 1 2; place 0x36 2 1 2"
+timeout = 3600
