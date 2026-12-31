@@ -7,9 +7,28 @@
 /* console.c's, as gameloop.c declares them */
 extern unsigned char SelectMode;
 extern char FreeAimMode;
-extern int16 MouseMode, AllowMouseMov, CookedInput;
+extern int16 MouseMode, AllowMouseMov, CookedInput, InputToUpper, PendingCommand;
+extern unsigned char IsInConversation;      /* talkdr.c */
 
 int md_command_wait(void)
 {
 	return AllowMouseMov && MouseMode == 0 && CookedInput && !(FreeAimMode && SelectMode);
+}
+
+/* where CON_ReadCommand takes the pending command's letter for <ENTER>: the target question of a
+ * command (MouseMode) that the keyboard aims (SelectMode). InputToUpper is 0 while CON_gets reads. */
+int md_command_aimed(int key)
+{
+	if (!MouseMode || !SelectMode || !CookedInput || !InputToUpper || IsInConversation)
+		return 0;
+	switch (PendingCommand) {
+	case 0x81: return 'A';
+	case 0x82: return 'T';
+	case 0x83: return 'L';
+	case 0x84: return 'G';
+	case 0x85: return 'D';
+	case 0x86: return 'M';
+	case 0x87: return key == 'S' || key == 'R' || key == 'C' ? 0 : 'U';   /* a gun's setting (useact1.c) */
+	}
+	return 0;
 }
