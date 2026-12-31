@@ -1,0 +1,17 @@
+# Where the order of evaluation does not matter: runtime/tools/argorder.py reads this (its own help has the format).
+function | dg_init | the list of the data segment's variables, made at the first use
+variable | TerrainType | allocated at the start (main.c) and never moved; only its elements are read here
+SRC/combat.c | COMBAT_pickOpponent | MonsterDamage[GetMonsterClass(GetType(i)) + 1] > MonsterDamage[GetMonsterClass(GetType(ret)) + 1] | the function only remembers its last answer: each answer is the same in either order
+SRC/egg.c | mkRandom | (val - half) + OSI_rand(0, half) + OSI_rand(0, half) | the same draw twice, added: either order gives the same sum
+SRC/npctrack.c | __DoOnPath | GetX(objNum) + DOS_ELEM | the table of steps is constant; reading it as DOS does changes only a copy of the data segment
+SRC/npctrack.c | __DoOnPath | GetY(objNum) + DOS_ELEM | the table of steps is constant; reading it as DOS does changes only a copy of the data segment
+SRC_M/OSILIB/FADEIN.C | M_FADE_in | (*drvGetPalette)((*drvGetPixel)(dst, dst->left, dst->top), &rgb) | reading a pixel does not change the driver's table of functions
+SRC_M/main.c | M_Calibrate | time(&timeNow) == timeStart | time() writes timeNow only
+SRC_M/main.c | M_main | time(&timeNow) > timeStart + 120 | time() writes timeNow only
+port/martian/supertm.c | bb_rot | s[0] * rmul(grow, cs16(0x544), 1) | rmul leaves the high half in R.dx, which none of the factors reads
+port/martian/supertm.c | bb_rot | s[1] * rmul(grow, cs16(0x544), 0) | rmul leaves the high half in R.dx, which none of the factors reads
+port/martian/supertm.c | bb_rot | s[2] * rmul(grow, cs16(0x542), 0) | rmul leaves the high half in R.dx, which none of the factors reads
+port/martian/supertm.c | bb_rot | s[3] * rmul(grow, cs16(0x542), 1) | rmul leaves the high half in R.dx, which none of the factors reads
+port/martian/tm.c | movs | wr8(d, (*di)++, rd8(s, (*si)++)) | di, si and the byte itself are three different places
+port/martian/tm.c | draw_shape | lodsw(ds, &si) + cs16(O_SX) | lodsw moves si only; the other part is a word of the driver's own data
+port/martian/tm.c | draw_shape | lodsw(ds, &si) + cs16(O_SY) | lodsw moves si only; the other part is a word of the driver's own data

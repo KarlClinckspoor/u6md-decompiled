@@ -819,11 +819,28 @@ cannot be read, 0 if stopped by a key, -1 at its end*/
 		(*drvDrawShape)(&pictureArea, 240, 140, shapes7, i / 8 > 4 ? 4 : i / 8);
 		if(i < 56)
 			(*drvDrawShape)(&pictureArea, 0, 140, shapes8, i - 50 < 0 ? 0 : i - 50);
+#ifdef __TURBOC__
 		(*drvDrawShape)(&pictureArea, 340 - i * 10 - Random(0, 19), 24 - Random(0, 9), ship, 0);
 		(*drvDrawShape)(&pictureArea, 420 - i * 20 - Random(0, 19), 24 - Random(0, 9), ship, 0);
 		(*drvDrawShape)(&pictureArea, 500 - i * 30 - Random(0, 19), 24 - Random(0, 9), ship, 0);
 		(*drvDrawShape)(&pictureArea, 580 - i * 30 - Random(0, 19), 24 - Random(0, 9), ship, 0);
 		(*drvDrawShape)(&pictureArea, 660 - i * 20 - Random(0, 19), 24 - Random(0, 9), ship, 0);
+#else
+		{	/*MARTIAN.EXE is compiled cdecl: Turbo C evaluates the arguments right to left, y's
+			  Random before x's; C leaves the order open, and clang takes x first*/
+			int16 y_;
+			y_ = 24 - Random(0, 9);
+			(*drvDrawShape)(&pictureArea, 340 - i * 10 - Random(0, 19), y_, ship, 0);
+			y_ = 24 - Random(0, 9);
+			(*drvDrawShape)(&pictureArea, 420 - i * 20 - Random(0, 19), y_, ship, 0);
+			y_ = 24 - Random(0, 9);
+			(*drvDrawShape)(&pictureArea, 500 - i * 30 - Random(0, 19), y_, ship, 0);
+			y_ = 24 - Random(0, 9);
+			(*drvDrawShape)(&pictureArea, 580 - i * 30 - Random(0, 19), y_, ship, 0);
+			y_ = 24 - Random(0, 9);
+			(*drvDrawShape)(&pictureArea, 660 - i * 20 - Random(0, 19), y_, ship, 0);
+		}
+#endif
 		PrintText(&textWin, 0, 160, text[(i > 61) + 8], 2, 4);
 		if(i > 0) {
 			VID_waitRetrace();
